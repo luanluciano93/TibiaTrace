@@ -1,12 +1,12 @@
 #pragma once
 
-#include "extractor/worldmap/Field.hpp"
-#include "protocol/Position.hpp"
-#include <vector>
-
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <vector>
+
+#include "extractor/worldmap/Field.hpp"
+#include "protocol/Position.hpp"
 
 namespace ttrace::extractor {
 
@@ -59,9 +59,7 @@ public:
 	}
 
 	// Limpa todo o mapa
-	void clear() {
-		m_fields.clear();
-	}
+	void clear() { m_fields.clear(); }
 
 	// Retorna todas as posicoes armazenadas
 	std::vector<Position> getAllPositions() const {
@@ -76,21 +74,15 @@ public:
 	}
 
 	// Retorna o número total de tiles armazenados
-	size_t getFieldCount() const {
-		return m_fields.size();
-	}
+	size_t getFieldCount() const { return m_fields.size(); }
 
 	// Acesso direto ao mapa (para iteracao)
-	const std::map<uint64_t, std::unique_ptr<Field>>& getFields() const {
-		return m_fields;
-	}
+	const std::map<uint64_t, std::unique_ptr<Field>>& getFields() const { return m_fields; }
 
 private:
 	// Cria uma chave unica para a posicao (x, y, z)
 	static uint64_t makeKey(const Position& pos) {
-		return (static_cast<uint64_t>(pos.z) << 32) |
-			   (static_cast<uint64_t>(pos.y) << 16) |
-			   static_cast<uint64_t>(pos.x);
+		return (static_cast<uint64_t>(pos.z) << 32) | (static_cast<uint64_t>(pos.y) << 16) | static_cast<uint64_t>(pos.x);
 	}
 
 	// Converte chave de volta para posicao
@@ -105,4 +97,4 @@ private:
 	std::map<uint64_t, std::unique_ptr<Field>> m_fields;
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

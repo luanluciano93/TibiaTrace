@@ -1,25 +1,23 @@
 #pragma once
 
+#include <fmt/format.h>
 #include <functional>
 #include <mutex>
-#include <string>
-
-#include <fmt/format.h>
 #include <spdlog/details/log_msg.h>
 #include <spdlog/sinks/base_sink.h>
+#include <string>
 
 namespace ttrace::web {
 
 /// Sink customizado do spdlog que encaminha mensagens de log para um callback (para streaming SSE).
 /// Segue o mesmo padrao do FileLoggerSink em utils/Common.hpp.
 /// Usado durante a execucao de ferramentas para transmitir logs ao painel web em tempo real.
-template<typename Mutex>
+template <typename Mutex>
 class ToolLogSink : public spdlog::sinks::base_sink<Mutex> {
 public:
 	using LogCallback = std::function<void(const std::string& level, const std::string& message)>;
 
-	explicit ToolLogSink(LogCallback callback)
-		: m_callback(std::move(callback)) {}
+	explicit ToolLogSink(LogCallback callback) : m_callback(std::move(callback)) {}
 
 protected:
 	void sink_it_(const spdlog::details::log_msg& msg) override {
@@ -34,13 +32,27 @@ protected:
 
 		std::string level;
 		switch (msg.level) {
-			case spdlog::level::trace:    level = "trace"; break;
-			case spdlog::level::debug:    level = "debug"; break;
-			case spdlog::level::info:     level = "info"; break;
-			case spdlog::level::warn:     level = "warn"; break;
-			case spdlog::level::err:      level = "error"; break;
-			case spdlog::level::critical: level = "error"; break;
-			default:                      level = "info"; break;
+		case spdlog::level::trace:
+			level = "trace";
+			break;
+		case spdlog::level::debug:
+			level = "debug";
+			break;
+		case spdlog::level::info:
+			level = "info";
+			break;
+		case spdlog::level::warn:
+			level = "warn";
+			break;
+		case spdlog::level::err:
+			level = "error";
+			break;
+		case spdlog::level::critical:
+			level = "error";
+			break;
+		default:
+			level = "info";
+			break;
 		}
 
 		if (m_callback) {
@@ -56,4 +68,4 @@ private:
 
 using ToolLogSinkMt = ToolLogSink<std::mutex>;
 
-} // namespace ttrace::web
+}  // namespace ttrace::web

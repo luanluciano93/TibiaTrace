@@ -3,16 +3,14 @@
 #include <algorithm>
 #include <cstring>
 #include <fstream>
-#include <iomanip>
-#include <sstream>
-
 #include <google/protobuf/io/coded_stream.h>
+#include <iomanip>
 #include <spdlog/spdlog.h>
+#include <sstream>
 
 namespace ttrace::extractor::proto {
 
-bool ProtoExtractor::extractFromExecutable(const std::string& executablePath,
-										   const std::string& outputDir) {
+bool ProtoExtractor::extractFromExecutable(const std::string& executablePath, const std::string& outputDir) {
 	spdlog::info("[ProtoExtractor] Lendo executavel: {}", executablePath);
 
 	// Ler executavel em memoria
@@ -22,8 +20,8 @@ bool ProtoExtractor::extractFromExecutable(const std::string& executablePath,
 		return false;
 	}
 
-	spdlog::info("[ProtoExtractor] Executavel carregado: {} bytes ({:.2f} MB)",
-				 data.size(), data.size() / (1024.0 * 1024.0));
+	spdlog::info("[ProtoExtractor] Executavel carregado: {} bytes ({:.2f} MB)", data.size(),
+	             data.size() / (1024.0 * 1024.0));
 
 	// Criar diretorio de saida
 	std::error_code ec;
@@ -88,9 +86,8 @@ std::vector<uint8_t> ProtoExtractor::readBinaryFile(const std::string& filePath)
 	return buffer;
 }
 
-std::vector<google::protobuf::FileDescriptorProto> ProtoExtractor::findFileDescriptors(
-	const std::vector<uint8_t>& data) {
-
+std::vector<google::protobuf::FileDescriptorProto>
+ProtoExtractor::findFileDescriptors(const std::vector<uint8_t>& data) {
 	std::vector<google::protobuf::FileDescriptorProto> descriptors;
 	m_foundDescriptors.clear();
 
@@ -108,8 +105,7 @@ std::vector<google::protobuf::FileDescriptorProto> ProtoExtractor::findFileDescr
 		}
 	}
 
-	spdlog::info("[ProtoExtractor] Encontradas {} ocorrencias de '.proto' no binario",
-				 protoStringPositions.size());
+	spdlog::info("[ProtoExtractor] Encontradas {} ocorrencias de '.proto' no binario", protoStringPositions.size());
 
 	// Para cada ocorrencia de ".proto", tentar encontrar o inicio do nome do arquivo
 	// e depois o inicio do FileDescriptorProto
@@ -143,7 +139,8 @@ std::vector<google::protobuf::FileDescriptorProto> ProtoExtractor::findFileDescr
 			while (pos < data.size() && shift < 35) {
 				uint8_t byte = data[pos++];
 				nameLen |= static_cast<uint64_t>(byte & 0x7F) << shift;
-				if ((byte & 0x80) == 0) break;
+				if ((byte & 0x80) == 0)
+					break;
 				shift += 7;
 				if (pos >= data.size()) {
 					validVarint = false;
@@ -160,12 +157,9 @@ std::vector<google::protobuf::FileDescriptorProto> ProtoExtractor::findFileDescr
 				continue;
 			}
 
-			std::string potentialName(
-				reinterpret_cast<const char*>(data.data() + pos),
-				static_cast<size_t>(nameLen));
+			std::string potentialName(reinterpret_cast<const char*>(data.data() + pos), static_cast<size_t>(nameLen));
 
-			if (potentialName.size() < 7 ||
-				potentialName.substr(potentialName.size() - 6) != ".proto") {
+			if (potentialName.size() < 7 || potentialName.substr(potentialName.size() - 6) != ".proto") {
 				continue;
 			}
 
@@ -184,8 +178,7 @@ std::vector<google::protobuf::FileDescriptorProto> ProtoExtractor::findFileDescr
 
 			testedOffsets.insert(potentialStart);
 
-			spdlog::debug("[ProtoExtractor] Testando candidato em offset {}: '{}'",
-						 potentialStart, potentialName);
+			spdlog::debug("[ProtoExtractor] Testando candidato em offset {}: '{}'", potentialStart, potentialName);
 
 			// Tentar parsear como FileDescriptorProto
 			google::protobuf::FileDescriptorProto descriptor;
@@ -201,10 +194,8 @@ std::vector<google::protobuf::FileDescriptorProto> ProtoExtractor::findFileDescr
 						if (m_foundDescriptors.find(key) == m_foundDescriptors.end()) {
 							m_foundDescriptors.insert(key);
 							descriptors.push_back(descriptor);
-							spdlog::info("[ProtoExtractor] Descriptor encontrado: {} ({} msgs, {} enums)",
-										descriptor.name(),
-										descriptor.message_type_size(),
-										descriptor.enum_type_size());
+							spdlog::info("[ProtoExtractor] Descriptor encontrado: {} ({} msgs, {} enums)", descriptor.name(),
+							             descriptor.message_type_size(), descriptor.enum_type_size());
 							found = true;
 						}
 					}
@@ -222,8 +213,8 @@ std::vector<google::protobuf::FileDescriptorProto> ProtoExtractor::findFileDescr
 }
 
 bool ProtoExtractor::tryParseFileDescriptor(const uint8_t* data, size_t maxLen,
-											google::protobuf::FileDescriptorProto& outDescriptor,
-											size_t& bytesConsumed) {
+                                            google::protobuf::FileDescriptorProto& outDescriptor,
+                                            size_t& bytesConsumed) {
 	// Tentar parsear como FileDescriptorProto usando CodedInputStream
 	// Isso permite parsing parcial sem exigir que todo buffer seja consumido
 	google::protobuf::FileDescriptorProto tempDescriptor;
@@ -293,9 +284,7 @@ bool ProtoExtractor::isValidTibiaDescriptor(const google::protobuf::FileDescript
 	return true;
 }
 
-std::string ProtoExtractor::extractProtoFileName(
-	const google::protobuf::FileDescriptorProto& descriptor) {
-
+std::string ProtoExtractor::extractProtoFileName(const google::protobuf::FileDescriptorProto& descriptor) {
 	std::string name = descriptor.name();
 
 	// Se ja termina com .proto, usar como esta
@@ -312,9 +301,7 @@ std::string ProtoExtractor::extractProtoFileName(
 	return name + ".proto";
 }
 
-std::string ProtoExtractor::generateProtoFromDescriptor(
-	const google::protobuf::FileDescriptorProto& descriptor) {
-
+std::string ProtoExtractor::generateProtoFromDescriptor(const google::protobuf::FileDescriptorProto& descriptor) {
 	std::ostringstream ss;
 
 	// Cabecalho
@@ -356,9 +343,7 @@ std::string ProtoExtractor::generateProtoFromDescriptor(
 	return ss.str();
 }
 
-std::string ProtoExtractor::generateEnumDefinition(
-	const google::protobuf::EnumDescriptorProto& enumDesc, int indent) {
-
+std::string ProtoExtractor::generateEnumDefinition(const google::protobuf::EnumDescriptorProto& enumDesc, int indent) {
 	std::ostringstream ss;
 	std::string indentStr(indent * 2, ' ');
 
@@ -374,9 +359,7 @@ std::string ProtoExtractor::generateEnumDefinition(
 	return ss.str();
 }
 
-std::string ProtoExtractor::generateMessageDefinition(
-	const google::protobuf::DescriptorProto& msgDesc, int indent) {
-
+std::string ProtoExtractor::generateMessageDefinition(const google::protobuf::DescriptorProto& msgDesc, int indent) {
 	std::ostringstream ss;
 	std::string indentStr(indent * 2, ' ');
 
@@ -410,15 +393,15 @@ std::string ProtoExtractor::generateMessageDefinition(
 		if (field.has_default_value()) {
 			ss << " [default = ";
 			switch (field.type()) {
-				case google::protobuf::FieldDescriptorProto::TYPE_STRING:
-					ss << "\"" << field.default_value() << "\"";
-					break;
-				case google::protobuf::FieldDescriptorProto::TYPE_BOOL:
-					ss << (field.default_value() == "true" ? "true" : "false");
-					break;
-				default:
-					ss << field.default_value();
-					break;
+			case google::protobuf::FieldDescriptorProto::TYPE_STRING:
+				ss << "\"" << field.default_value() << "\"";
+				break;
+			case google::protobuf::FieldDescriptorProto::TYPE_BOOL:
+				ss << (field.default_value() == "true" ? "true" : "false");
+				break;
+			default:
+				ss << field.default_value();
+				break;
 			}
 			ss << "]";
 		}
@@ -449,77 +432,72 @@ std::string ProtoExtractor::generateMessageDefinition(
 	return ss.str();
 }
 
-std::string ProtoExtractor::fieldTypeToString(
-	const google::protobuf::FieldDescriptorProto& field) {
-
+std::string ProtoExtractor::fieldTypeToString(const google::protobuf::FieldDescriptorProto& field) {
 	switch (field.type()) {
-		case google::protobuf::FieldDescriptorProto::TYPE_DOUBLE:
-			return "double";
-		case google::protobuf::FieldDescriptorProto::TYPE_FLOAT:
-			return "float";
-		case google::protobuf::FieldDescriptorProto::TYPE_INT64:
-			return "int64";
-		case google::protobuf::FieldDescriptorProto::TYPE_UINT64:
-			return "uint64";
-		case google::protobuf::FieldDescriptorProto::TYPE_INT32:
-			return "int32";
-		case google::protobuf::FieldDescriptorProto::TYPE_FIXED64:
-			return "fixed64";
-		case google::protobuf::FieldDescriptorProto::TYPE_FIXED32:
-			return "fixed32";
-		case google::protobuf::FieldDescriptorProto::TYPE_BOOL:
-			return "bool";
-		case google::protobuf::FieldDescriptorProto::TYPE_STRING:
-			return "string";
-		case google::protobuf::FieldDescriptorProto::TYPE_GROUP:
-			return "group";
-		case google::protobuf::FieldDescriptorProto::TYPE_MESSAGE:
-		case google::protobuf::FieldDescriptorProto::TYPE_ENUM:
-			// Usa o nome do tipo (pode ser qualificado com pacote)
-			if (field.has_type_name()) {
-				std::string typeName = field.type_name();
-				// Remover ponto inicial se existir
-				if (!typeName.empty() && typeName[0] == '.') {
-					typeName = typeName.substr(1);
-				}
-				return typeName;
+	case google::protobuf::FieldDescriptorProto::TYPE_DOUBLE:
+		return "double";
+	case google::protobuf::FieldDescriptorProto::TYPE_FLOAT:
+		return "float";
+	case google::protobuf::FieldDescriptorProto::TYPE_INT64:
+		return "int64";
+	case google::protobuf::FieldDescriptorProto::TYPE_UINT64:
+		return "uint64";
+	case google::protobuf::FieldDescriptorProto::TYPE_INT32:
+		return "int32";
+	case google::protobuf::FieldDescriptorProto::TYPE_FIXED64:
+		return "fixed64";
+	case google::protobuf::FieldDescriptorProto::TYPE_FIXED32:
+		return "fixed32";
+	case google::protobuf::FieldDescriptorProto::TYPE_BOOL:
+		return "bool";
+	case google::protobuf::FieldDescriptorProto::TYPE_STRING:
+		return "string";
+	case google::protobuf::FieldDescriptorProto::TYPE_GROUP:
+		return "group";
+	case google::protobuf::FieldDescriptorProto::TYPE_MESSAGE:
+	case google::protobuf::FieldDescriptorProto::TYPE_ENUM:
+		// Usa o nome do tipo (pode ser qualificado com pacote)
+		if (field.has_type_name()) {
+			std::string typeName = field.type_name();
+			// Remover ponto inicial se existir
+			if (!typeName.empty() && typeName[0] == '.') {
+				typeName = typeName.substr(1);
 			}
-			return "unknown";
-		case google::protobuf::FieldDescriptorProto::TYPE_BYTES:
-			return "bytes";
-		case google::protobuf::FieldDescriptorProto::TYPE_UINT32:
-			return "uint32";
-		case google::protobuf::FieldDescriptorProto::TYPE_SFIXED32:
-			return "sfixed32";
-		case google::protobuf::FieldDescriptorProto::TYPE_SFIXED64:
-			return "sfixed64";
-		case google::protobuf::FieldDescriptorProto::TYPE_SINT32:
-			return "sint32";
-		case google::protobuf::FieldDescriptorProto::TYPE_SINT64:
-			return "sint64";
-		default:
-			return "unknown";
+			return typeName;
+		}
+		return "unknown";
+	case google::protobuf::FieldDescriptorProto::TYPE_BYTES:
+		return "bytes";
+	case google::protobuf::FieldDescriptorProto::TYPE_UINT32:
+		return "uint32";
+	case google::protobuf::FieldDescriptorProto::TYPE_SFIXED32:
+		return "sfixed32";
+	case google::protobuf::FieldDescriptorProto::TYPE_SFIXED64:
+		return "sfixed64";
+	case google::protobuf::FieldDescriptorProto::TYPE_SINT32:
+		return "sint32";
+	case google::protobuf::FieldDescriptorProto::TYPE_SINT64:
+		return "sint64";
+	default:
+		return "unknown";
 	}
 }
 
-std::string ProtoExtractor::fieldLabelToString(
-	google::protobuf::FieldDescriptorProto::Label label) {
-
+std::string ProtoExtractor::fieldLabelToString(google::protobuf::FieldDescriptorProto::Label label) {
 	switch (label) {
-		case google::protobuf::FieldDescriptorProto::LABEL_OPTIONAL:
-			return "optional";
-		case google::protobuf::FieldDescriptorProto::LABEL_REQUIRED:
-			return "required";
-		case google::protobuf::FieldDescriptorProto::LABEL_REPEATED:
-			return "repeated";
-		default:
-			return "optional";
+	case google::protobuf::FieldDescriptorProto::LABEL_OPTIONAL:
+		return "optional";
+	case google::protobuf::FieldDescriptorProto::LABEL_REQUIRED:
+		return "required";
+	case google::protobuf::FieldDescriptorProto::LABEL_REPEATED:
+		return "repeated";
+	default:
+		return "optional";
 	}
 }
 
-bool ProtoExtractor::inferProtoFromDatFile(const std::string& datFilePath,
-										   const std::string& outputDir,
-										   const std::string& protoName) {
+bool ProtoExtractor::inferProtoFromDatFile(const std::string& datFilePath, const std::string& outputDir,
+                                           const std::string& protoName) {
 	spdlog::info("[ProtoExtractor] Analisando arquivo: {}", datFilePath);
 
 	// Ler arquivo
@@ -560,14 +538,14 @@ bool ProtoExtractor::inferProtoFromDatFile(const std::string& datFilePath,
 	outFile << protoContent;
 	outFile.close();
 
-	spdlog::info("[ProtoExtractor] Gerado: {}.proto ({} campos inferidos)",
-				 protoName, fields.size());
+	spdlog::info("[ProtoExtractor] Gerado: {}.proto ({} campos inferidos)", protoName, fields.size());
 	return true;
 }
 
-void ProtoExtractor::analyzeUnknownFields(const uint8_t* data, size_t len,
-										  std::map<int, InferredField>& fields, int depth) {
-	if (depth > 10 || len == 0) return;  // Limita profundidade de recursao
+void ProtoExtractor::analyzeUnknownFields(const uint8_t* data, size_t len, std::map<int, InferredField>& fields,
+                                          int depth) {
+	if (depth > 10 || len == 0)
+		return;  // Limita profundidade de recursao
 
 	size_t pos = 0;
 	while (pos < len) {
@@ -577,16 +555,19 @@ void ProtoExtractor::analyzeUnknownFields(const uint8_t* data, size_t len,
 		while (pos < len && shift < 64) {
 			uint8_t byte = data[pos++];
 			tag |= static_cast<uint64_t>(byte & 0x7F) << shift;
-			if ((byte & 0x80) == 0) break;
+			if ((byte & 0x80) == 0)
+				break;
 			shift += 7;
 		}
 
-		if (pos > len) break;
+		if (pos > len)
+			break;
 
 		int fieldNumber = static_cast<int>(tag >> 3);
 		int wireType = static_cast<int>(tag & 0x07);
 
-		if (fieldNumber <= 0 || fieldNumber > 536870911) break;  // Numero de campo invalido, para o parsing
+		if (fieldNumber <= 0 || fieldNumber > 536870911)
+			break;  // Numero de campo invalido, para o parsing
 
 		// Verificar se o campo ja foi visto antes (para detectar repeated)
 		bool fieldAlreadyExists = fields.count(fieldNumber) > 0;
@@ -598,90 +579,101 @@ void ProtoExtractor::analyzeUnknownFields(const uint8_t* data, size_t len,
 
 		// Processar valor baseado no wire type
 		switch (wireType) {
-			case 0: {  // Varint (inteiro de tamanho variavel)
-				uint64_t value = 0;
-				shift = 0;
-				while (pos < len && shift < 64) {
-					uint8_t byte = data[pos++];
-					value |= static_cast<uint64_t>(byte & 0x7F) << shift;
-					if ((byte & 0x80) == 0) break;
-					shift += 7;
-				}
-				// Tentar determinar se e bool, int32, uint32, int64, uint64
-				if (value <= 1) {
-					field.inferredType = "bool";
-				} else if (value <= 0xFFFFFFFF) {
-					field.inferredType = "uint32";
-				} else {
-					field.inferredType = "uint64";
-				}
-				break;
+		case 0: {  // Varint (inteiro de tamanho variavel)
+			uint64_t value = 0;
+			shift = 0;
+			while (pos < len && shift < 64) {
+				uint8_t byte = data[pos++];
+				value |= static_cast<uint64_t>(byte & 0x7F) << shift;
+				if ((byte & 0x80) == 0)
+					break;
+				shift += 7;
 			}
-			case 1: {  // 64-bit (fixed64, sfixed64, double)
-				if (pos + 8 > len) { pos = len; break; }
-				pos += 8;
-				field.inferredType = "fixed64";
-				break;
+			// Tentar determinar se e bool, int32, uint32, int64, uint64
+			if (value <= 1) {
+				field.inferredType = "bool";
+			} else if (value <= 0xFFFFFFFF) {
+				field.inferredType = "uint32";
+			} else {
+				field.inferredType = "uint64";
 			}
-			case 2: {  // Delimitado por comprimento (string, bytes, mensagem embutida, repeated packed)
-				uint64_t length = 0;
-				shift = 0;
-				while (pos < len && shift < 64) {
-					uint8_t byte = data[pos++];
-					length |= static_cast<uint64_t>(byte & 0x7F) << shift;
-					if ((byte & 0x80) == 0) break;
-					shift += 7;
-				}
-
-				if (pos + length > len) { pos = len; break; }
-
-				const uint8_t* fieldData = data + pos;
-				size_t fieldLen = static_cast<size_t>(length);
-
-				// Tenta determinar se e string, bytes ou mensagem
-				bool hasControlChars = false;
-				for (size_t i = 0; i < fieldLen && i < 100; i++) {
-					uint8_t c = fieldData[i];
-					if (c < 0x20 && c != '\t' && c != '\n' && c != '\r') {
-						hasControlChars = true;
-					}
-				}
-
-				// Tenta parsear como mensagem aninhada
-				std::map<int, InferredField> nestedFields;
-				if (fieldLen > 0 && hasControlChars) {
-					analyzeUnknownFields(fieldData, fieldLen, nestedFields, depth + 1);
-				}
-
-				if (!nestedFields.empty() && nestedFields.size() >= 1) {
-					// Aparenta ser uma mensagem aninhada
-					field.isMessage = true;
-					field.inferredType = "Message_" + std::to_string(fieldNumber);
-					// Mescla campos aninhados
-					for (const auto& [num, nested] : nestedFields) {
-						field.nestedFields[num] = nested;
-					}
-				} else if (!hasControlChars && fieldLen > 0) {
-					// Provavelmente string
-					field.inferredType = "string";
-				} else {
-					// Bytes ou mensagem que nao conseguimos parsear
-					field.inferredType = "bytes";
-				}
-
-				pos += fieldLen;
-				break;
-			}
-			case 5: {  // 32-bit (fixed32, sfixed32, float)
-				if (pos + 4 > len) { pos = len; break; }
-				pos += 4;
-				field.inferredType = "fixed32";
-				break;
-			}
-			default:
-				// Tipo de wire desconhecido, para o parsing
+			break;
+		}
+		case 1: {  // 64-bit (fixed64, sfixed64, double)
+			if (pos + 8 > len) {
 				pos = len;
 				break;
+			}
+			pos += 8;
+			field.inferredType = "fixed64";
+			break;
+		}
+		case 2: {  // Delimitado por comprimento (string, bytes, mensagem embutida, repeated packed)
+			uint64_t length = 0;
+			shift = 0;
+			while (pos < len && shift < 64) {
+				uint8_t byte = data[pos++];
+				length |= static_cast<uint64_t>(byte & 0x7F) << shift;
+				if ((byte & 0x80) == 0)
+					break;
+				shift += 7;
+			}
+
+			if (pos + length > len) {
+				pos = len;
+				break;
+			}
+
+			const uint8_t* fieldData = data + pos;
+			size_t fieldLen = static_cast<size_t>(length);
+
+			// Tenta determinar se e string, bytes ou mensagem
+			bool hasControlChars = false;
+			for (size_t i = 0; i < fieldLen && i < 100; i++) {
+				uint8_t c = fieldData[i];
+				if (c < 0x20 && c != '\t' && c != '\n' && c != '\r') {
+					hasControlChars = true;
+				}
+			}
+
+			// Tenta parsear como mensagem aninhada
+			std::map<int, InferredField> nestedFields;
+			if (fieldLen > 0 && hasControlChars) {
+				analyzeUnknownFields(fieldData, fieldLen, nestedFields, depth + 1);
+			}
+
+			if (!nestedFields.empty() && nestedFields.size() >= 1) {
+				// Aparenta ser uma mensagem aninhada
+				field.isMessage = true;
+				field.inferredType = "Message_" + std::to_string(fieldNumber);
+				// Mescla campos aninhados
+				for (const auto& [num, nested] : nestedFields) {
+					field.nestedFields[num] = nested;
+				}
+			} else if (!hasControlChars && fieldLen > 0) {
+				// Provavelmente string
+				field.inferredType = "string";
+			} else {
+				// Bytes ou mensagem que nao conseguimos parsear
+				field.inferredType = "bytes";
+			}
+
+			pos += fieldLen;
+			break;
+		}
+		case 5: {  // 32-bit (fixed32, sfixed32, float)
+			if (pos + 4 > len) {
+				pos = len;
+				break;
+			}
+			pos += 4;
+			field.inferredType = "fixed32";
+			break;
+		}
+		default:
+			// Tipo de wire desconhecido, para o parsing
+			pos = len;
+			break;
 		}
 
 		// Se vimos o mesmo campo mais de uma vez, eh repeated
@@ -692,8 +684,7 @@ void ProtoExtractor::analyzeUnknownFields(const uint8_t* data, size_t len,
 }
 
 std::string ProtoExtractor::generateProtoFromInferred(const std::string& messageName,
-													  const std::map<int, InferredField>& fields,
-													  int indent) {
+                                                      const std::map<int, InferredField>& fields, int indent) {
 	std::ostringstream ss;
 	std::string indentStr(indent * 2, ' ');
 
@@ -708,8 +699,7 @@ std::string ProtoExtractor::generateProtoFromInferred(const std::string& message
 	// Primeiro, gerar mensagens aninhadas
 	for (const auto& [fieldNum, field] : fields) {
 		if (field.isMessage && !field.nestedFields.empty()) {
-			ss << generateProtoFromInferred("Message_" + std::to_string(fieldNum),
-											field.nestedFields, indent);
+			ss << generateProtoFromInferred("Message_" + std::to_string(fieldNum), field.nestedFields, indent);
 			ss << "\n";
 		}
 	}
@@ -740,4 +730,4 @@ std::string ProtoExtractor::generateProtoFromInferred(const std::string& message
 	return ss.str();
 }
 
-} // namespace ttrace::extractor::proto
+}  // namespace ttrace::extractor::proto

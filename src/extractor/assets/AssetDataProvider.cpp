@@ -1,13 +1,12 @@
 #include "extractor/assets/AssetDataProvider.hpp"
 
-#include "map.pb.h"
-#include "staticdata.pb.h"
-
 #include <algorithm>
 #include <cctype>
 #include <fstream>
-
 #include <spdlog/spdlog.h>
+
+#include "map.pb.h"
+#include "staticdata.pb.h"
 
 namespace ttrace::extractor {
 
@@ -93,15 +92,22 @@ bool AssetDataProvider::loadStaticData(const std::string& staticDataFilePath) {
 		}
 		if (monster.has_appearance_type()) {
 			const auto& app = monster.appearance_type();
-			if (app.has_outfittype()) data.looktype = app.outfittype();
-			if (app.has_outfitaddon()) data.lookaddon = app.outfitaddon();
-			if (app.has_itemtype()) data.lookitem = app.itemtype();
+			if (app.has_outfittype())
+				data.looktype = app.outfittype();
+			if (app.has_outfitaddon())
+				data.lookaddon = app.outfitaddon();
+			if (app.has_itemtype())
+				data.lookitem = app.itemtype();
 			if (app.has_colors()) {
 				const auto& colors = app.colors();
-				if (colors.has_lookhead()) data.lookhead = colors.lookhead();
-				if (colors.has_lookbody()) data.lookbody = colors.lookbody();
-				if (colors.has_looklegs()) data.looklegs = colors.looklegs();
-				if (colors.has_lookfeet()) data.lookfeet = colors.lookfeet();
+				if (colors.has_lookhead())
+					data.lookhead = colors.lookhead();
+				if (colors.has_lookbody())
+					data.lookbody = colors.lookbody();
+				if (colors.has_looklegs())
+					data.looklegs = colors.looklegs();
+				if (colors.has_lookfeet())
+					data.lookfeet = colors.lookfeet();
 			}
 		}
 
@@ -129,15 +135,22 @@ bool AssetDataProvider::loadStaticData(const std::string& staticDataFilePath) {
 		}
 		if (boss.has_appearance_type()) {
 			const auto& app = boss.appearance_type();
-			if (app.has_outfittype()) data.looktype = app.outfittype();
-			if (app.has_outfitaddon()) data.lookaddon = app.outfitaddon();
-			if (app.has_itemtype()) data.lookitem = app.itemtype();
+			if (app.has_outfittype())
+				data.looktype = app.outfittype();
+			if (app.has_outfitaddon())
+				data.lookaddon = app.outfitaddon();
+			if (app.has_itemtype())
+				data.lookitem = app.itemtype();
 			if (app.has_colors()) {
 				const auto& colors = app.colors();
-				if (colors.has_lookhead()) data.lookhead = colors.lookhead();
-				if (colors.has_lookbody()) data.lookbody = colors.lookbody();
-				if (colors.has_looklegs()) data.looklegs = colors.looklegs();
-				if (colors.has_lookfeet()) data.lookfeet = colors.lookfeet();
+				if (colors.has_lookhead())
+					data.lookhead = colors.lookhead();
+				if (colors.has_lookbody())
+					data.lookbody = colors.lookbody();
+				if (colors.has_looklegs())
+					data.looklegs = colors.looklegs();
+				if (colors.has_lookfeet())
+					data.lookfeet = colors.lookfeet();
 			}
 		}
 
@@ -148,16 +161,17 @@ bool AssetDataProvider::loadStaticData(const std::string& staticDataFilePath) {
 	}
 
 	m_staticDataLoaded = true;
-	spdlog::info("[AssetDataProvider] Loaded {} monsters and {} bosses from static data",
-				 m_monsters.size(), m_bosses.size());
+	spdlog::info("[AssetDataProvider] Loaded {} monsters and {} bosses from static data", m_monsters.size(),
+	             m_bosses.size());
 
 	// Registra alguns nomes de monstros de exemplo para depuracao
 	if (spdlog::get_level() <= spdlog::level::debug) {
 		int sampleCount = 0;
 		for (const auto& [normalizedName, data] : m_monsters) {
-			if (sampleCount++ >= 5) break;
-			spdlog::debug("[AssetDataProvider] Sample monster: '{}' (normalized: '{}') -> raceid={}",
-						  data.name, normalizedName, data.raceid);
+			if (sampleCount++ >= 5)
+				break;
+			spdlog::debug("[AssetDataProvider] Sample monster: '{}' (normalized: '{}') -> raceid={}", data.name,
+			              normalizedName, data.raceid);
 		}
 	}
 
@@ -201,8 +215,8 @@ std::optional<uint32_t> AssetDataProvider::getMonsterRaceIdByName(const std::str
 			spdlog::debug("[AssetDataProvider] Monster '{}' found but has raceid=0", name);
 		}
 	} else {
-		spdlog::debug("[AssetDataProvider] Monster '{}' not found in staticdata (normalized: '{}')",
-					  name, normalizeName(name));
+		spdlog::debug("[AssetDataProvider] Monster '{}' not found in staticdata (normalized: '{}')", name,
+		              normalizeName(name));
 	}
 	return std::nullopt;
 }
@@ -237,4 +251,4 @@ bool AssetDataProvider::isBoss(const std::string& name) const {
 	return m_bosses.find(normalizedName) != m_bosses.end();
 }
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

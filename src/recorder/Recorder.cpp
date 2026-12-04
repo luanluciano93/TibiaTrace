@@ -30,8 +30,7 @@ std::string sanitizeFilename(const std::string& input) {
 	std::string result;
 	result.reserve(input.size());
 	for (char c : input) {
-		if (c == '\\' || c == '/' || c == ':' || c == '*' ||
-			c == '?' || c == '"' || c == '<' || c == '>' || c == '|') {
+		if (c == '\\' || c == '/' || c == ':' || c == '*' || c == '?' || c == '"' || c == '<' || c == '>' || c == '|') {
 			result += '_';
 		} else if (c == ' ') {
 			result += '_';
@@ -42,25 +41,20 @@ std::string sanitizeFilename(const std::string& input) {
 	return result;
 }
 
-} // namespace anonimo
+}  // namespace
 
-SessionRecorder::SessionRecorder(const std::string& outDir,
-				   const std::string& clientVersion,
-				   const std::string& loginUrl,
-				   int gameProxyPort)
-{
+SessionRecorder::SessionRecorder(const std::string& outDir, const std::string& clientVersion,
+                                 const std::string& loginUrl, int gameProxyPort) {
 	m_ok = openNewFile(outDir, clientVersion, loginUrl, gameProxyPort);
 }
 
 SessionRecorder::~SessionRecorder() {
-	if (m_out.is_open()) m_out.close();
+	if (m_out.is_open())
+		m_out.close();
 }
 
-bool SessionRecorder::openNewFile(const std::string& outDir,
-						   const std::string& clientVersion,
-						   const std::string& loginUrl,
-						   int gameProxyPort)
-{
+bool SessionRecorder::openNewFile(const std::string& outDir, const std::string& clientVersion,
+                                  const std::string& loginUrl, int gameProxyPort) {
 	std::error_code ec;
 	fs::create_directories(outDir, ec);
 
@@ -82,10 +76,7 @@ bool SessionRecorder::openNewFile(const std::string& outDir,
 	return true;
 }
 
-void SessionRecorder::writeHeader(const std::string& clientVersion,
-						   const std::string& loginUrl,
-						   int gameProxyPort)
-{
+void SessionRecorder::writeHeader(const std::string& clientVersion, const std::string& loginUrl, int gameProxyPort) {
 	// Formato de cabecalho simplificado (versao 2 - somente pacotes descriptografados):
 	// [4] "OXR1"
 	// [2] layout=0x0002 (versao 2: dados descriptografados, sem chaves XTEA)
@@ -94,7 +85,7 @@ void SessionRecorder::writeHeader(const std::string& clientVersion,
 	// [2] len(clientVersion) + bytes
 	// [2] len(loginUrl) + bytes
 	// NOTA: Chaves XTEA nao sao salvas - pacotes ja estao descriptografados antes da gravacao
-	const char magic[4] = {'O','X','R','1'};
+	const char magic[4] = {'O', 'X', 'R', '1'};
 	uint16_t layout = 2;  // Versao 2: pacotes descriptografados
 	uint16_t reserved = 0;
 
@@ -115,8 +106,7 @@ void SessionRecorder::writeHeader(const std::string& clientVersion,
 	m_out.write(loginUrl.data(), urlLength);
 }
 
-void SessionRecorder::writeFrame(Dir direction, const uint8_t* data, size_t len)
-{
+void SessionRecorder::writeFrame(Dir direction, const uint8_t* data, size_t len) {
 	if (!m_out) {
 		spdlog::error("[SessionRecorder] Tentativa de gravar frame mas arquivo não está aberto!");
 		return;
@@ -128,15 +118,16 @@ void SessionRecorder::writeFrame(Dir direction, const uint8_t* data, size_t len)
 	// [4] tamanho_payload (uint32)
 	// [tamanho_payload] bytes
 	const auto now = std::chrono::steady_clock::now();
-	const auto milliseconds  = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_t0).count();
-	uint8_t directionByte	= (direction == Dir::ClientToServer) ? 0u : 1u;
-	uint64_t timestampMs   = static_cast<uint64_t>(milliseconds);
-	uint32_t payloadLength   = static_cast<uint32_t>(len);
+	const auto milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_t0).count();
+	uint8_t directionByte = (direction == Dir::ClientToServer) ? 0u : 1u;
+	uint64_t timestampMs = static_cast<uint64_t>(milliseconds);
+	uint32_t payloadLength = static_cast<uint32_t>(len);
 
 	m_out.write(reinterpret_cast<const char*>(&directionByte), sizeof(directionByte));
 	m_out.write(reinterpret_cast<const char*>(&timestampMs), sizeof(timestampMs));
 	m_out.write(reinterpret_cast<const char*>(&payloadLength), sizeof(payloadLength));
-	if (len) m_out.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(len));
+	if (len)
+		m_out.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(len));
 
 	// Força a gravação no disco para garantir que os dados sejam persistidos
 	m_out.flush();
@@ -153,9 +144,8 @@ void SessionRecorder::writeFrame(Dir direction, const uint8_t* data, size_t len)
 		hexPreview += buf;
 	}
 
-	spdlog::debug("[SessionRecorder] Frame gravado: {} - {} bytes (opcode: {:#04x}) | Dados: {}{}",
-				  dirStr, len, (len > 0) ? static_cast<int>(data[0]) : 0,
-				  hexPreview, (len > previewSize) ? "..." : "");
+	spdlog::debug("[SessionRecorder] Frame gravado: {} - {} bytes (opcode: {:#04x}) | Dados: {}{}", dirStr, len,
+	              (len > 0) ? static_cast<int>(data[0]) : 0, hexPreview, (len > previewSize) ? "..." : "");
 }
 
 void SessionRecorder::renameFile(const std::string& characterName, const std::string& worldName) {
@@ -208,4 +198,4 @@ void SessionRecorder::renameFile(const std::string& characterName, const std::st
 	}
 }
 
-} // namespace ttrace::recorder
+}  // namespace ttrace::recorder

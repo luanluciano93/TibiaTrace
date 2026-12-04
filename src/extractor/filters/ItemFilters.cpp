@@ -15,7 +15,7 @@ bool ItemFilters::loadFilters(const std::string& filtersDir) {
 	if (!fs::exists(filtersDir)) {
 		spdlog::warn("[ItemFilters] Filters directory not found: {}", filtersDir);
 		spdlog::warn("[ItemFilters] No item filters will be applied");
-		return true; // Nao e erro fatal
+		return true;  // Nao e erro fatal
 	}
 
 	// Carrega ItemsIgnore.xml (opcional)
@@ -47,8 +47,7 @@ bool ItemFilters::loadIgnoreList(const std::string& filePath) {
 	tinyxml2::XMLDocument doc;
 
 	if (doc.LoadFile(filePath.c_str()) != tinyxml2::XML_SUCCESS) {
-		spdlog::error("[ItemFilters] XML parse error in {}: {}",
-					 filePath, doc.ErrorStr());
+		spdlog::error("[ItemFilters] XML parse error in {}: {}", filePath, doc.ErrorStr());
 		return false;
 	}
 
@@ -61,10 +60,8 @@ bool ItemFilters::loadIgnoreList(const std::string& filePath) {
 
 	// Itera sobre todos os elementos <item>
 	int count = 0;
-	for (tinyxml2::XMLElement* item = root->FirstChildElement("item");
-		 item != nullptr;
-		 item = item->NextSiblingElement("item"))
-	{
+	for (tinyxml2::XMLElement* item = root->FirstChildElement("item"); item != nullptr;
+	     item = item->NextSiblingElement("item")) {
 		// Lê o atributo "id"
 		int itemId;
 		if (item->QueryIntAttribute("id", &itemId) != tinyxml2::XML_SUCCESS) {
@@ -96,8 +93,7 @@ bool ItemFilters::loadReplaceList(const std::string& filePath) {
 	tinyxml2::XMLDocument doc;
 
 	if (doc.LoadFile(filePath.c_str()) != tinyxml2::XML_SUCCESS) {
-		spdlog::error("[ItemFilters] XML parse error in {}: {}",
-					 filePath, doc.ErrorStr());
+		spdlog::error("[ItemFilters] XML parse error in {}: {}", filePath, doc.ErrorStr());
 		return false;
 	}
 
@@ -110,23 +106,19 @@ bool ItemFilters::loadReplaceList(const std::string& filePath) {
 
 	// Itera sobre todos os elementos <item>
 	int count = 0;
-	for (tinyxml2::XMLElement* item = root->FirstChildElement("item");
-		 item != nullptr;
-		 item = item->NextSiblingElement("item"))
-	{
+	for (tinyxml2::XMLElement* item = root->FirstChildElement("item"); item != nullptr;
+	     item = item->NextSiblingElement("item")) {
 		// Lê os atributos "from" e "to"
 		int fromId, toId;
 		if (item->QueryIntAttribute("from", &fromId) != tinyxml2::XML_SUCCESS ||
-			item->QueryIntAttribute("to", &toId) != tinyxml2::XML_SUCCESS)
-		{
+		    item->QueryIntAttribute("to", &toId) != tinyxml2::XML_SUCCESS) {
 			spdlog::warn("[ItemFilters] Item without 'from' or 'to' attribute in {}", filePath);
 			continue;
 		}
 
 		// Valida os IDs
 		if (fromId < 0 || fromId > 65535 || toId < 0 || toId > 65535) {
-			spdlog::warn("[ItemFilters] Invalid item IDs {} -> {} in {}",
-						fromId, toId, filePath);
+			spdlog::warn("[ItemFilters] Invalid item IDs {} -> {} in {}", fromId, toId, filePath);
 			continue;
 		}
 
@@ -173,4 +165,4 @@ std::optional<uint16_t> ItemFilters::processItem(uint16_t itemId) const {
 	return finalId;
 }
 
-} // namespace ttrace::extractor::filters
+}  // namespace ttrace::extractor::filters

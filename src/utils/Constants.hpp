@@ -46,8 +46,10 @@ constexpr uint16_t LOGIN_PROXY_LISTEN_PORT = 8888;
 
 // Chaves RSA do Canary/OTServ (primos p e q)
 // Estas sao as chaves padrao usadas pelo Canary e pela maioria dos servidores OT
-constexpr const char* CANARY_RSA_P = "14299623962416399520070177382898895550795403345466153217470516082934737582776038882967213386204600674145392845853859217990626450972452084065728686565928113";
-constexpr const char* CANARY_RSA_Q = "7630979195970404721891201847792002125535401292779123937207447574596692788513647179235335529307251350570728407373705564708871762033017096809910315212884101";
+constexpr const char* CANARY_RSA_P = "142996239624163995200701773828988955507954033454661532174705160829347375827760388"
+                                     "82967213386204600674145392845853859217990626450972452084065728686565928113";
+constexpr const char* CANARY_RSA_Q = "763097919597040472189120184779200212553540129277912393720744757459669278851364717"
+                                     "9235335529307251350570728407373705564708871762033017096809910315212884101";
 
 // ============================================================================
 // Chaves RSA - Servidor (usadas para re-encriptacao)
@@ -70,20 +72,16 @@ constexpr const char* CIPSOFT_RSA_PUBLIC_KEY_MODULUS_HEX =
 constexpr unsigned long TIBIA_RSA_PUBLIC_KEY_EXPONENT = 65537ul;
 
 // Tipos de chave RSA para selecao na interface
-enum class RsaKeyType : uint8_t {
-	OpenTibiaServer = 0,
-	CipSoft = 1,
-	Custom = 2
-};
+enum class RsaKeyType : uint8_t { OpenTibiaServer = 0, CipSoft = 1, Custom = 2 };
 
 // Retorna o modulo RSA hex correspondente ao tipo
 inline const char* getRsaModulusForKeyType(RsaKeyType type) {
 	switch (type) {
-		case RsaKeyType::CipSoft:
-			return CIPSOFT_RSA_PUBLIC_KEY_MODULUS_HEX;
-		case RsaKeyType::OpenTibiaServer:
-		default:
-			return OPENTIBIA_RSA_PUBLIC_KEY_MODULUS_HEX;
+	case RsaKeyType::CipSoft:
+		return CIPSOFT_RSA_PUBLIC_KEY_MODULUS_HEX;
+	case RsaKeyType::OpenTibiaServer:
+	default:
+		return OPENTIBIA_RSA_PUBLIC_KEY_MODULUS_HEX;
 	}
 }
 
@@ -132,8 +130,8 @@ constexpr int32_t MAP_WIDTH = (MAP_MAX_CLIENT_VIEW_PORT_X + 1) * 2;   // 18 tile
 constexpr int32_t MAP_HEIGHT = (MAP_MAX_CLIENT_VIEW_PORT_Y + 1) * 2;  // 14 tiles
 
 // Constantes de camada/andar do mapa
-constexpr int8_t MAP_MAX_LAYERS = 16; // Numero total de andares (0-15)
-constexpr int8_t MAP_INIT_SURFACE_LAYER = 7;   // Nivel da superficie (andar terreo)
-constexpr int8_t MAP_LAYER_VIEW_LIMIT = 2; // Quantos andares acima/abaixo sao visiveis
+constexpr int8_t MAP_MAX_LAYERS = 16;         // Numero total de andares (0-15)
+constexpr int8_t MAP_INIT_SURFACE_LAYER = 7;  // Nivel da superficie (andar terreo)
+constexpr int8_t MAP_LAYER_VIEW_LIMIT = 2;    // Quantos andares acima/abaixo sao visiveis
 
-} // namespace ttrace::utils::constants
+}  // namespace ttrace::utils::constants

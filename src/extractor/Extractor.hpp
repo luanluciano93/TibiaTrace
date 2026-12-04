@@ -1,19 +1,5 @@
 #pragma once
 
-#include "extractor/assets/AssetDataProvider.hpp"
-#include "extractor/creatures/CreatureStorage.hpp"
-#include "extractor/extractors/ItemsDatabaseExtractor.hpp"
-#include "extractor/extractors/MonstersDatabaseExtractor.hpp"
-#include "extractor/extractors/MonsterDataExtractor.hpp"
-#include "extractor/extractors/NPCsDatabaseExtractor.hpp"
-#include "extractor/extractors/NPCDataExtractor.hpp"
-#include "extractor/extractors/QuestExtractor.hpp"
-#include "extractor/filters/ItemFilters.hpp"
-#include "extractor/otbm/OTBMWriter.hpp"
-#include "extractor/worldmap/WorldMapStorage.hpp"
-#include "protocol/parsers/NetworkMessage.hpp"
-#include "protocol/ProtocolTypes.hpp"
-
 #include <array>
 #include <cstdint>
 #include <fstream>
@@ -21,6 +7,20 @@
 #include <memory>
 #include <string>
 #include <vector>
+
+#include "extractor/assets/AssetDataProvider.hpp"
+#include "extractor/creatures/CreatureStorage.hpp"
+#include "extractor/extractors/ItemsDatabaseExtractor.hpp"
+#include "extractor/extractors/MonsterDataExtractor.hpp"
+#include "extractor/extractors/MonstersDatabaseExtractor.hpp"
+#include "extractor/extractors/NPCDataExtractor.hpp"
+#include "extractor/extractors/NPCsDatabaseExtractor.hpp"
+#include "extractor/extractors/QuestExtractor.hpp"
+#include "extractor/filters/ItemFilters.hpp"
+#include "extractor/otbm/OTBMWriter.hpp"
+#include "extractor/worldmap/WorldMapStorage.hpp"
+#include "protocol/ProtocolTypes.hpp"
+#include "protocol/parsers/NetworkMessage.hpp"
 
 namespace ttrace::extractor {
 
@@ -34,8 +34,8 @@ using CreatureData = ttrace::protocol::CreatureData;
 
 // Representa um frame gravado no arquivo .oxr
 struct RecordedFrame {
-	uint8_t direction = 0;	 // 0 = Client->Server, 1 = Server->Client
-	uint64_t timestampMs = 0; // Timestamp relativo em ms
+	uint8_t direction = 0;     // 0 = Client->Server, 1 = Server->Client
+	uint64_t timestampMs = 0;  // Timestamp relativo em ms
 	std::vector<uint8_t> payload;
 
 	RecordedFrame() = default;
@@ -93,26 +93,28 @@ private:
 
 	// Funcoes auxiliares de descricao do mapa
 	int extractGetTileDescription(NetworkMessage& msg, const Position& position);
-	int extractGetFloorDescription(NetworkMessage &msg, int positionX, int positionY, int positionZ, int width, int height, int offset, int skip);
-	void extractGetMapDescription(int positionX, int positionY, int positionZ, int width, int height, NetworkMessage &msg);
+	int extractGetFloorDescription(NetworkMessage& msg, int positionX, int positionY, int positionZ, int width,
+	                               int height, int offset, int skip);
+	void extractGetMapDescription(int positionX, int positionY, int positionZ, int width, int height,
+	                              NetworkMessage& msg);
 
 	// Manipuladores de pacotes
-	void extractServerSendMapDescription(NetworkMessage& msg); // SERVER_MAP_DESCRIPTION - 0x64
-	void extractGetMapMoveNorth(NetworkMessage& msg); // SERVER_MAP_MOVE_NORTH - 0x65
-	void extractGetMapMoveEast(NetworkMessage& msg); // SERVER_MAP_MOVE_EAST - 0x66
-	void extractGetMapMoveSouth(NetworkMessage& msg); // SERVER_MAP_MOVE_SOUTH - 0x67
-	void extractGetMapMoveWest(NetworkMessage& msg); // SERVER_MAP_MOVE_WEST - 0x68
-	void extractGetFloorChangeUp(NetworkMessage& msg); // SERVER_FLOOR_CHANGE_UP - 0xBE
-	void extractGetFloorChangeDown(NetworkMessage& msg); // SERVER_FLOOR_CHANGE_DOWN - 0xBF
-	void extractGetTileUpdateThing(NetworkMessage& msg); // SERVER_TILE_UPDATE_THING - 0x6B
-	void extractGetTileRemoveThing(NetworkMessage& msg); // SERVER_TILE_REMOVE_THING - 0x6C
-	void extractGetTileAddThing(NetworkMessage& msg); // SERVER_TILE_ADD_THING - 0x6A
-	void extractServerSendMoveCreature(NetworkMessage& msg); // SERVER_MOVE_CREATURE - 0x6D
-	void extractServerSendKillTracker(NetworkMessage& msg); // SERVER_KILL_TRACKER - 0xD1
-	void extractServerTalk(NetworkMessage& msg); // SERVER_TALK - 0xAA
-	void extractServerSendQuestList(NetworkMessage& msg); // SERVER_QUEST_LIST - 0xF0
-	void extractServerSendQuestLine(NetworkMessage& msg); // SERVER_QUEST_LINE - 0xF1
-	void extractServerSendQuestTracker(NetworkMessage& msg); // SERVER_QUEST_TRACKER - 0xD0
+	void extractServerSendMapDescription(NetworkMessage& msg);  // SERVER_MAP_DESCRIPTION - 0x64
+	void extractGetMapMoveNorth(NetworkMessage& msg);           // SERVER_MAP_MOVE_NORTH - 0x65
+	void extractGetMapMoveEast(NetworkMessage& msg);            // SERVER_MAP_MOVE_EAST - 0x66
+	void extractGetMapMoveSouth(NetworkMessage& msg);           // SERVER_MAP_MOVE_SOUTH - 0x67
+	void extractGetMapMoveWest(NetworkMessage& msg);            // SERVER_MAP_MOVE_WEST - 0x68
+	void extractGetFloorChangeUp(NetworkMessage& msg);          // SERVER_FLOOR_CHANGE_UP - 0xBE
+	void extractGetFloorChangeDown(NetworkMessage& msg);        // SERVER_FLOOR_CHANGE_DOWN - 0xBF
+	void extractGetTileUpdateThing(NetworkMessage& msg);        // SERVER_TILE_UPDATE_THING - 0x6B
+	void extractGetTileRemoveThing(NetworkMessage& msg);        // SERVER_TILE_REMOVE_THING - 0x6C
+	void extractGetTileAddThing(NetworkMessage& msg);           // SERVER_TILE_ADD_THING - 0x6A
+	void extractServerSendMoveCreature(NetworkMessage& msg);    // SERVER_MOVE_CREATURE - 0x6D
+	void extractServerSendKillTracker(NetworkMessage& msg);     // SERVER_KILL_TRACKER - 0xD1
+	void extractServerTalk(NetworkMessage& msg);                // SERVER_TALK - 0xAA
+	void extractServerSendQuestList(NetworkMessage& msg);       // SERVER_QUEST_LIST - 0xF0
+	void extractServerSendQuestLine(NetworkMessage& msg);       // SERVER_QUEST_LINE - 0xF1
+	void extractServerSendQuestTracker(NetworkMessage& msg);    // SERVER_QUEST_TRACKER - 0xD0
 
 	// Importa mapas/criaturas existentes (se disponíveis)
 	void loadExistingData(const std::string& outputDir);
@@ -174,4 +176,4 @@ private:
 	std::map<uint8_t, size_t> m_opcodeCount;
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

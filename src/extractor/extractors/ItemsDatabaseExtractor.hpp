@@ -2,10 +2,10 @@
 
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <vector>
-#include <memory>
 
 #include "extractor/extractors/ItemsXmlLoader.hpp"
 
@@ -31,59 +31,59 @@ struct ItemAttribute {
 struct ItemInfo {
 	uint16_t id = 0;
 	std::string name;
-	std::string article; // "a", "an", "" (artigos em ingles)
+	std::string article;  // "a", "an", "" (artigos em ingles)
 	std::vector<ItemAttribute> attributes;
 
 	// == Dados extraidos do appearances.dat (protobuf) ==
-	bool fromProtobuf = false; // Flag indicando que dados do protobuf foram carregados
-	std::string description; // Descricao dos assets/protobuf
+	bool fromProtobuf = false;  // Flag indicando que dados do protobuf foram carregados
+	std::string description;    // Descricao dos assets/protobuf
 
 	// Flags de tipo (para type="container", type="fluid", type="splash")
-	bool isContainer = false; // flag container
-	bool isFluidContainer = false; // flag liquidcontainer
-	bool isSplash = false; // flag liquidpool
+	bool isContainer = false;       // flag container
+	bool isFluidContainer = false;  // flag liquidcontainer
+	bool isSplash = false;          // flag liquidpool
 
 	// Flags de escrita (para writeable="1", maxtextlen="X")
-	bool isWriteable = false; // flag write -> valida atributo writeable
-	bool isWriteOnce = false; // flag write_once
-	uint32_t maxTextLength = 0; // Para itens escreviveis -> valida atributo maxtextlen
+	bool isWriteable = false;    // flag write -> valida atributo writeable
+	bool isWriteOnce = false;    // flag write_once
+	uint32_t maxTextLength = 0;  // Para itens escreviveis -> valida atributo maxtextlen
 
 	// Dados de equipamento
-	int weaponType = 0; // Enum WEAPON_TYPE -> valida atributo weaponType
-	std::string weaponTypeName; // "sword", "axe", "club", "distance", "wand", "ammunition"
-	uint32_t clothSlot = 0; // Enum de slot de equipamento -> valida atributo slot
-	std::string slotType; // "head", "body", "legs", "feet", "ring", etc
-	uint32_t minimumLevel = 0; // Requisito de nivel -> valida atributo level
-	uint32_t imbuementSlots = 0; // Quantidade de slots de imbuement -> valida atributo imbuementslot
+	int weaponType = 0;           // Enum WEAPON_TYPE -> valida atributo weaponType
+	std::string weaponTypeName;   // "sword", "axe", "club", "distance", "wand", "ammunition"
+	uint32_t clothSlot = 0;       // Enum de slot de equipamento -> valida atributo slot
+	std::string slotType;         // "head", "body", "legs", "feet", "ring", etc
+	uint32_t minimumLevel = 0;    // Requisito de nivel -> valida atributo level
+	uint32_t imbuementSlots = 0;  // Quantidade de slots de imbuement -> valida atributo imbuementslot
 
 	// Flags de validacao do protobuf (usadas para verificar se o XML base tem atributos obrigatorios)
-	bool isRotatable = false; // flag rotate -> valida existencia do atributo rotateto
-	bool isWrap = false; // flag wrap -> valida existencia do atributo wrapableto
-	bool isAmmo = false; // flag ammo -> valida existencia do atributo slot="ammo"
-	bool isCorpse = false; // flag corpse -> adiciona atributo corpse se ausente
-	int marketCategory = 0; // market.category -> valida existencia do atributo primarytype
+	bool isRotatable = false;  // flag rotate -> valida existencia do atributo rotateto
+	bool isWrap = false;       // flag wrap -> valida existencia do atributo wrapableto
+	bool isAmmo = false;       // flag ammo -> valida existencia do atributo slot="ammo"
+	bool isCorpse = false;     // flag corpse -> adiciona atributo corpse se ausente
+	int marketCategory = 0;    // market.category -> valida existencia do atributo primarytype
 
 	// Restricoes de vocacao (para vocation="knight,paladin")
-	std::vector<int> vocations;   // Valores do enum VOCATION
+	std::vector<int> vocations;  // Valores do enum VOCATION
 
 	// Classificacao de tipo (para type="key", type="magicfield", etc)
 	std::string type;
 
 	// == Dados extraidos de descricoes "look" e bytes de pacotes ==
 	// Estes sao atributos suportados pelo Canary extraidos de observacoes em tempo de execucao
-	uint16_t weight = 0;  // Peso em 1/100 oz (para weight="X")
-	int16_t armor = 0; // Valor de armadura (para armor="X")
-	int16_t attack = 0; // Valor de ataque (para attack="X")
-	int16_t defense = 0; // Valor de defesa (para defense="X")
-	int16_t extraDefense = 0; // Defesa extra (para extradef="X")
-	uint16_t charges = 0; // Cargas/usos (para charges="X")
-	uint16_t containerSize = 0; // Capacidade do container (para containersize="X")
-	uint16_t range = 0; // Alcance de ataque (para range="X")
-	int16_t hitChance = 0; // Porcentagem de chance de acerto (para hitchance="X")
+	uint16_t weight = 0;         // Peso em 1/100 oz (para weight="X")
+	int16_t armor = 0;           // Valor de armadura (para armor="X")
+	int16_t attack = 0;          // Valor de ataque (para attack="X")
+	int16_t defense = 0;         // Valor de defesa (para defense="X")
+	int16_t extraDefense = 0;    // Defesa extra (para extradef="X")
+	uint16_t charges = 0;        // Cargas/usos (para charges="X")
+	uint16_t containerSize = 0;  // Capacidade do container (para containersize="X")
+	uint16_t range = 0;          // Alcance de ataque (para range="X")
+	int16_t hitChance = 0;       // Porcentagem de chance de acerto (para hitchance="X")
 
 	// Estatisticas
-	uint32_t seenCount = 0; // Vezes visto em pacotes
-	uint32_t lookCount = 0; // Vezes "olhado"
+	uint32_t seenCount = 0;  // Vezes visto em pacotes
+	uint32_t lookCount = 0;  // Vezes "olhado"
 };
 
 /**
@@ -143,6 +143,7 @@ public:
 
 	// Estatisticas
 	size_t getKnownItemsCount() const { return m_items.size(); }
+
 	bool hasBaseXml() const { return m_baseXmlLoader.isLoaded(); }
 
 private:
@@ -192,4 +193,4 @@ private:
 	ItemsXmlLoader m_baseXmlLoader;
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

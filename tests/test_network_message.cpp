@@ -1,13 +1,12 @@
-#include "protocol/parsers/NetworkMessage.hpp"
-
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_floating_point.hpp>
-
 #include <cstdint>
 #include <limits>
 #include <stdexcept>
 #include <string>
 #include <vector>
+
+#include "protocol/parsers/NetworkMessage.hpp"
 
 using Catch::Matchers::WithinAbs;
 using ttrace::protocol::parsers::NetworkMessage;
@@ -23,14 +22,11 @@ void appendU32(std::vector<uint8_t>& buffer, uint32_t value) {
 	buffer.push_back(static_cast<uint8_t>((value >> 24) & 0xFF));
 }
 
-} // namespace
+}  // namespace
 
 TEST_CASE("NetworkMessage le inteiros sem sinal em little-endian", "[network_message]") {
 	const std::vector<uint8_t> buffer = {
-		0xAB,
-		0x34, 0x12,
-		0x78, 0x56, 0x34, 0x12,
-		0xEF, 0xCD, 0xAB, 0x89, 0x67, 0x45, 0x23, 0x01,
+	    0xAB, 0x34, 0x12, 0x78, 0x56, 0x34, 0x12, 0xEF, 0xCD, 0xAB, 0x89, 0x67, 0x45, 0x23, 0x01,
 	};
 	NetworkMessage msg(PROTOCOL_VERSION, buffer);
 
@@ -51,11 +47,7 @@ TEST_CASE("NetworkMessage le inteiros sem sinal em little-endian", "[network_mes
 
 TEST_CASE("NetworkMessage le inteiros com sinal", "[network_message]") {
 	const std::vector<uint8_t> buffer = {
-		0xFF,
-		0xFE, 0xFF,
-		0xFD, 0xFF, 0xFF, 0xFF,
-		0xFC, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
-		0x7F,
+	    0xFF, 0xFE, 0xFF, 0xFD, 0xFF, 0xFF, 0xFF, 0xFC, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F,
 	};
 	NetworkMessage msg(PROTOCOL_VERSION, buffer);
 
@@ -77,9 +69,7 @@ TEST_CASE("NetworkMessage le booleanos", "[network_message]") {
 
 TEST_CASE("NetworkMessage le strings prefixadas por tamanho", "[network_message]") {
 	const std::vector<uint8_t> buffer = {
-		0x05, 0x00, 'T', 'i', 'b', 'i', 'a',
-		0x00, 0x00,
-		0x02, 0x00, 'O', 'T',
+	    0x05, 0x00, 'T', 'i', 'b', 'i', 'a', 0x00, 0x00, 0x02, 0x00, 'O', 'T',
 	};
 	NetworkMessage msg(PROTOCOL_VERSION, buffer);
 
@@ -103,11 +93,11 @@ TEST_CASE("NetworkMessage le double no formato do protocolo", "[network_message]
 
 	std::vector<uint8_t> buffer;
 	buffer.push_back(2);
-	appendU32(buffer, base + 12345u); // 123.45
+	appendU32(buffer, base + 12345u);  // 123.45
 	buffer.push_back(1);
-	appendU32(buffer, base - 505u); // -50.5
+	appendU32(buffer, base - 505u);  // -50.5
 	buffer.push_back(3);
-	appendU32(buffer, base); // 0.0
+	appendU32(buffer, base);  // 0.0
 
 	NetworkMessage msg(PROTOCOL_VERSION, buffer);
 
@@ -141,10 +131,10 @@ TEST_CASE("NetworkMessage peek nao avanca a posicao", "[network_message]") {
 
 	msg.skipBytes(2);
 	CHECK(msg.peekU8() == 0x56);
-	CHECK(msg.peekU16() == 0); // so resta 1 byte
+	CHECK(msg.peekU16() == 0);  // so resta 1 byte
 
 	msg.skipBytes(1);
-	CHECK(msg.peekU8() == 0); // fim do buffer
+	CHECK(msg.peekU8() == 0);  // fim do buffer
 }
 
 TEST_CASE("NetworkMessage le blocos de bytes", "[network_message]") {

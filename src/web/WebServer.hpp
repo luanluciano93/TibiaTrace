@@ -1,5 +1,7 @@
 #pragma once
 
+#include <asio/io_context.hpp>
+#include <asio/ip/tcp.hpp>
 #include <atomic>
 #include <cstdint>
 #include <deque>
@@ -7,13 +9,10 @@
 #include <map>
 #include <memory>
 #include <mutex>
+#include <nlohmann/json.hpp>
 #include <string>
 #include <thread>
 #include <vector>
-
-#include <asio/io_context.hpp>
-#include <asio/ip/tcp.hpp>
-#include <nlohmann/json.hpp>
 
 #include "TrackerData.hpp"
 #include "WatchPlayer.hpp"
@@ -43,14 +42,14 @@ struct CapturedOutfitInfo {
 /// Representa um pacote capturado para o dashboard web
 struct PacketInfo {
 	uint64_t id = 0;
-	uint64_t messageId = 0;     // Agrupa pacotes da mesma mensagem de rede
-	std::string timestamp;      // "HH:MM:SS.mmm"
-	std::string direction;      // "client" ou "server"
+	uint64_t messageId = 0;  // Agrupa pacotes da mesma mensagem de rede
+	std::string timestamp;   // "HH:MM:SS.mmm"
+	std::string direction;   // "client" ou "server"
 	uint8_t opcode = 0;
 	std::string opcodeName;
 	size_t size = 0;
-	std::string hexDump;        // Primeiros N bytes em hex
-	std::string summary;        // Resumo legivel por humanos
+	std::string hexDump;                      // Primeiros N bytes em hex
+	std::string summary;                      // Resumo legivel por humanos
 	std::vector<CapturedItemInfo> items;      // Itens parseados neste pacote
 	std::vector<CapturedOutfitInfo> outfits;  // Outfits parseados neste pacote
 };
@@ -109,12 +108,13 @@ public:
 	/// @param io      io_context compartilhado (mesmo do sniffer)
 	/// @param port    Porta para escutar (padrao: 8080)
 	/// @param webRoot Caminho para o diretorio de arquivos do frontend
-	WebServer(asio::io_context& io, uint16_t port = 8080,
-			  const std::string& webRoot = "frontend");
+	WebServer(asio::io_context& io, uint16_t port = 8080, const std::string& webRoot = "frontend");
 
 	/// Tipo de callback para iniciar o sniffer pela GUI.
 	/// Recebe loginUrl, tibiaDir, rsaKeyType, rsaCustomModulus e serverType, retorna string vazia em caso de sucesso ou mensagem de erro.
-	using StartCallback = std::function<std::string(const std::string& loginUrl, const std::string& tibiaDir, int rsaKeyType, const std::string& rsaCustomModulus, const std::string& serverType)>;
+	using StartCallback =
+	    std::function<std::string(const std::string& loginUrl, const std::string& tibiaDir, int rsaKeyType,
+	                              const std::string& rsaCustomModulus, const std::string& serverType)>;
 
 	/// Tipo de callback para execucao de ferramentas.
 	/// Recebe um objeto JSON de configuracao, retorna string vazia em caso de sucesso ou mensagem de erro.
@@ -151,13 +151,11 @@ public:
 	void broadcastSystemLog(const std::string& level, const std::string& message);
 
 	/// Transmite uma linha de log de ferramenta via SSE (thread-safe, pode ser chamado de threads de ferramentas)
-	void broadcastToolLog(const std::string& toolName, const std::string& level,
-						  const std::string& message);
+	void broadcastToolLog(const std::string& toolName, const std::string& level, const std::string& message);
 
 	/// Transmite uma mudanca de status de ferramenta via SSE (thread-safe)
-	void broadcastToolStatus(const std::string& toolName, const std::string& state,
-							 const std::string& message,
-							 const nlohmann::json& extra = nlohmann::json::object());
+	void broadcastToolStatus(const std::string& toolName, const std::string& state, const std::string& message,
+	                         const nlohmann::json& extra = nlohmann::json::object());
 
 	/// Marca uma ferramenta como em execucao (chamar antes de criar a thread da ferramenta)
 	void setToolRunning(const std::string& toolName);
@@ -167,16 +165,11 @@ public:
 
 	/// Processa eventos de tracker capturados durante o parsing de pacotes e agrega no estado
 	void processTrackerEvents(
-		const std::vector<CapturedExpEvent>& expEvents,
-		const std::vector<CapturedKillEvent>& killEvents,
-		const std::vector<CapturedImpactEvent>& impactEvents,
-		const std::vector<CapturedSupplyEvent>& supplyEvents,
-		const std::vector<CapturedLootEvent>& lootEvents,
-		const std::vector<CapturedPartyAnalyzerEvent>& partyEvents,
-		const std::vector<CapturedBestiaryEvent>& bestiaryEvents,
-		const std::vector<CapturedPreyEvent>& preyEvents,
-		const std::vector<CapturedMarketEvent>& marketEvents
-	);
+	    const std::vector<CapturedExpEvent>& expEvents, const std::vector<CapturedKillEvent>& killEvents,
+	    const std::vector<CapturedImpactEvent>& impactEvents, const std::vector<CapturedSupplyEvent>& supplyEvents,
+	    const std::vector<CapturedLootEvent>& lootEvents, const std::vector<CapturedPartyAnalyzerEvent>& partyEvents,
+	    const std::vector<CapturedBestiaryEvent>& bestiaryEvents, const std::vector<CapturedPreyEvent>& preyEvents,
+	    const std::vector<CapturedMarketEvent>& marketEvents);
 
 	/// Reseta o estado dos trackers
 	void resetTrackerState();
@@ -190,18 +183,14 @@ private:
 	void handleConnection(std::shared_ptr<asio::ip::tcp::socket> socket);
 
 	// --- Parsing e respostas HTTP ---
-	void readRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
-					 std::shared_ptr<std::string> buffer);
-	void routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
-					  const std::string& method, const std::string& path,
-					  const std::string& headers, const std::string& body);
-	void sendResponseAndClose(std::shared_ptr<asio::ip::tcp::socket> socket,
-							  int statusCode, const std::string& contentType,
-							  const std::string& body);
+	void readRequest(std::shared_ptr<asio::ip::tcp::socket> socket, std::shared_ptr<std::string> buffer);
+	void routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket, const std::string& method, const std::string& path,
+	                  const std::string& headers, const std::string& body);
+	void sendResponseAndClose(std::shared_ptr<asio::ip::tcp::socket> socket, int statusCode,
+	                          const std::string& contentType, const std::string& body);
 
 	// --- Servico de arquivos estaticos ---
-	bool serveStaticFile(std::shared_ptr<asio::ip::tcp::socket> socket,
-						 const std::string& path);
+	bool serveStaticFile(std::shared_ptr<asio::ip::tcp::socket> socket, const std::string& path);
 	static std::string getMimeType(const std::string& path);
 
 	// --- Handlers da API ---
@@ -212,13 +201,12 @@ private:
 	struct SSEClient {
 		std::shared_ptr<asio::ip::tcp::socket> socket;
 		bool alive = true;
-		bool writing = false;  // true enquanto um async_write esta em andamento
+		bool writing = false;                // true enquanto um async_write esta em andamento
 		std::deque<std::string> writeQueue;  // fila de mensagens pendentes
 	};
 
 	void startSSEStream(std::shared_ptr<asio::ip::tcp::socket> socket);
-	void sendSSEEvent(std::shared_ptr<SSEClient> client, const std::string& event,
-					  const std::string& data);
+	void sendSSEEvent(std::shared_ptr<SSEClient> client, const std::string& event, const std::string& data);
 	void drainSSEQueue(std::shared_ptr<SSEClient> client);
 	void broadcastSSE(const std::string& event, const std::string& data);
 	void cleanupDeadClients();
@@ -280,4 +268,4 @@ public:
 	void joinToolThread();
 };
 
-} // namespace ttrace::web
+}  // namespace ttrace::web

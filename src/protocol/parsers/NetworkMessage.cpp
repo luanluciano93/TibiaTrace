@@ -17,8 +17,7 @@ uint8_t NetworkMessage::getU8() {
 
 uint16_t NetworkMessage::getU16() {
 	checkCanRead(2);
-	uint16_t value = static_cast<uint16_t>(m_buffer[m_position])
-		| (static_cast<uint16_t>(m_buffer[m_position + 1]) << 8);
+	uint16_t value = static_cast<uint16_t>(m_buffer[m_position]) | (static_cast<uint16_t>(m_buffer[m_position + 1]) << 8);
 	m_position += 2;
 	return value;
 }
@@ -34,30 +33,29 @@ uint16_t NetworkMessage::peekU16() const {
 	if (!canRead(2)) {
 		return 0;
 	}
-	return static_cast<uint16_t>(m_buffer[m_position])
-		| (static_cast<uint16_t>(m_buffer[m_position + 1]) << 8);
+	return static_cast<uint16_t>(m_buffer[m_position]) | (static_cast<uint16_t>(m_buffer[m_position + 1]) << 8);
 }
 
 uint32_t NetworkMessage::getU32() {
 	checkCanRead(4);
-	uint32_t value = static_cast<uint32_t>(m_buffer[m_position])
-		| (static_cast<uint32_t>(m_buffer[m_position + 1]) << 8)
-		| (static_cast<uint32_t>(m_buffer[m_position + 2]) << 16)
-		| (static_cast<uint32_t>(m_buffer[m_position + 3]) << 24);
+	uint32_t value = static_cast<uint32_t>(m_buffer[m_position]) |
+	                 (static_cast<uint32_t>(m_buffer[m_position + 1]) << 8) |
+	                 (static_cast<uint32_t>(m_buffer[m_position + 2]) << 16) |
+	                 (static_cast<uint32_t>(m_buffer[m_position + 3]) << 24);
 	m_position += 4;
 	return value;
 }
 
 uint64_t NetworkMessage::getU64() {
 	checkCanRead(8);
-	uint64_t value = static_cast<uint64_t>(m_buffer[m_position])
-		| (static_cast<uint64_t>(m_buffer[m_position + 1]) << 8)
-		| (static_cast<uint64_t>(m_buffer[m_position + 2]) << 16)
-		| (static_cast<uint64_t>(m_buffer[m_position + 3]) << 24)
-		| (static_cast<uint64_t>(m_buffer[m_position + 4]) << 32)
-		| (static_cast<uint64_t>(m_buffer[m_position + 5]) << 40)
-		| (static_cast<uint64_t>(m_buffer[m_position + 6]) << 48)
-		| (static_cast<uint64_t>(m_buffer[m_position + 7]) << 56);
+	uint64_t value = static_cast<uint64_t>(m_buffer[m_position]) |
+	                 (static_cast<uint64_t>(m_buffer[m_position + 1]) << 8) |
+	                 (static_cast<uint64_t>(m_buffer[m_position + 2]) << 16) |
+	                 (static_cast<uint64_t>(m_buffer[m_position + 3]) << 24) |
+	                 (static_cast<uint64_t>(m_buffer[m_position + 4]) << 32) |
+	                 (static_cast<uint64_t>(m_buffer[m_position + 5]) << 40) |
+	                 (static_cast<uint64_t>(m_buffer[m_position + 6]) << 48) |
+	                 (static_cast<uint64_t>(m_buffer[m_position + 7]) << 56);
 	m_position += 8;
 	return value;
 }
@@ -124,7 +122,8 @@ void NetworkMessage::skipBytes(size_t n) {
 }
 
 bool NetworkMessage::readBytes(size_t n, std::vector<uint8_t>& out) {
-	if (!canRead(n)) return false;
+	if (!canRead(n))
+		return false;
 	out.resize(n);
 	std::memcpy(out.data(), m_buffer.data() + m_position, n);
 	m_position += n;
@@ -139,4 +138,4 @@ ttrace::protocol::Position NetworkMessage::getPosition() {
 	return pos;
 }
 
-} // namespace ttrace::protocol::parsers
+}  // namespace ttrace::protocol::parsers

@@ -20,10 +20,10 @@ namespace ttrace::protocol::enums {
 enum class OTClientFeature : uint16_t {
 	// Efeitos Visuais - Extensoes CUSTOMIZADAS do OTClient
 	OTC_GameCreatureAttachedEffect = 103,  // Efeitos customizados acoplados em criaturas
-	OTC_GameItemShader = 101,  // Efeitos de shader customizados em itens
-	OTC_GameCreatureShader = 102,  // Efeitos de shader customizados em criaturas
-	OTC_GameEnhancedAnimations = 59,   // Suporte a animacoes aprimoradas
-	OTC_GameOGLInformation = 60,   // Exibicao de informacoes OpenGL
+	OTC_GameItemShader = 101,              // Efeitos de shader customizados em itens
+	OTC_GameCreatureShader = 102,          // Efeitos de shader customizados em criaturas
+	OTC_GameEnhancedAnimations = 59,       // Suporte a animacoes aprimoradas
+	OTC_GameOGLInformation = 60,           // Exibicao de informacoes OpenGL
 
 	/**
 	 * Asas, Auras, Efeitos, Shader - Funcionalidade CUSTOMIZADA principal para extensoes de outfit
@@ -33,9 +33,9 @@ enum class OTClientFeature : uint16_t {
 	 * - uint16_t effects
 	 * - string shader
 	 */
-	OTC_GameWingsAurasEffectsShader	 = 118,
+	OTC_GameWingsAurasEffectsShader = 118,
 
 	// Adicionar mais funcionalidades CUSTOMIZADAS do OTClient conforme necessario
 };
 
-} // namespace ttrace::protocol::enums
+}  // namespace ttrace::protocol::enums

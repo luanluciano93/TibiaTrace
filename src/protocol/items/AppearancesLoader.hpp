@@ -7,10 +7,10 @@
 namespace tibia {
 namespace protobuf {
 namespace appearances {
-	class Appearances;
+class Appearances;
 }
-}
-}
+}  // namespace protobuf
+}  // namespace tibia
 
 namespace ttrace::protocol::items {
 
@@ -92,4 +92,4 @@ private:
 	std::unique_ptr<tibia::protobuf::appearances::Appearances> m_appearances;
 };
 
-} // namespace ttrace::protocol::items
+}  // namespace ttrace::protocol::items

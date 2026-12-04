@@ -6,9 +6,9 @@
 namespace ttrace::protocol::enums {
 
 enum CreatureInstanceType : uint8_t {
-	UNKNOWN_CREATURE = 97, // 0x61
-	OUTDATED_CREATURE = 98, // 0x62
-	CREATURE = 99, // 0x63
+	UNKNOWN_CREATURE = 97,   // 0x61
+	OUTDATED_CREATURE = 98,  // 0x62
+	CREATURE = 99,           // 0x63
 };
 
 // ============================================================================
@@ -29,11 +29,7 @@ enum Direction : uint8_t {
 // ============================================================================
 // MODOS DE COMBATE
 // ============================================================================
-enum FightMode_t : uint8_t {
-	FIGHTMODE_ATTACK = 1,
-	FIGHTMODE_BALANCED = 2,
-	FIGHTMODE_DEFENSE = 3
-};
+enum FightMode_t : uint8_t { FIGHTMODE_ATTACK = 1, FIGHTMODE_BALANCED = 2, FIGHTMODE_DEFENSE = 3 };
 
 // ============================================================================
 // ACOES DA LOJA
@@ -51,30 +47,30 @@ enum GameStoreActionType : uint8_t {
 // CLASSES DE FALA (CHAT) - canary utils_definitions.hpp
 // ============================================================================
 enum SpeakClasses : uint8_t {
-	TALKTYPE_NONE                     = 0,
-	TALKTYPE_SAY                      = 1,
-	TALKTYPE_WHISPER                  = 2,
-	TALKTYPE_YELL                     = 3,
-	TALKTYPE_PRIVATE_FROM             = 4,
-	TALKTYPE_PRIVATE_TO               = 5,
-	TALKTYPE_CHANNEL_MANAGER          = 6,
-	TALKTYPE_CHANNEL_Y                = 7,
-	TALKTYPE_CHANNEL_O                = 8,
-	TALKTYPE_SPELL_USE                = 9,
-	TALKTYPE_PRIVATE_NP               = 10,
-	TALKTYPE_NPC_UNKOWN               = 11,
-	TALKTYPE_PRIVATE_PN               = 12,
-	TALKTYPE_BROADCAST                = 13,
-	TALKTYPE_CHANNEL_R1               = 14,
-	TALKTYPE_PRIVATE_RED_FROM         = 15,
-	TALKTYPE_PRIVATE_RED_TO           = 16,
-	TALKTYPE_MONSTER_SAY              = 36,
-	TALKTYPE_MONSTER_YELL             = 37,
+	TALKTYPE_NONE = 0,
+	TALKTYPE_SAY = 1,
+	TALKTYPE_WHISPER = 2,
+	TALKTYPE_YELL = 3,
+	TALKTYPE_PRIVATE_FROM = 4,
+	TALKTYPE_PRIVATE_TO = 5,
+	TALKTYPE_CHANNEL_MANAGER = 6,
+	TALKTYPE_CHANNEL_Y = 7,
+	TALKTYPE_CHANNEL_O = 8,
+	TALKTYPE_SPELL_USE = 9,
+	TALKTYPE_PRIVATE_NP = 10,
+	TALKTYPE_NPC_UNKOWN = 11,
+	TALKTYPE_PRIVATE_PN = 12,
+	TALKTYPE_BROADCAST = 13,
+	TALKTYPE_CHANNEL_R1 = 14,
+	TALKTYPE_PRIVATE_RED_FROM = 15,
+	TALKTYPE_PRIVATE_RED_TO = 16,
+	TALKTYPE_MONSTER_SAY = 36,
+	TALKTYPE_MONSTER_YELL = 37,
 	TALKTYPE_MONSTER_LAST_OLDPROTOCOL = 38,
 	// Adicao customizada (nao esta no canary oficial). Observado no PaulistinhaOT
 	// seguindo o mesmo layout de SAY/WHISPER/YELL: U8 type + Position + String.
-	TALKTYPE_CUSTOM_52                = 52,
-	TALKTYPE_CHANNEL_R2               = 0xFF
+	TALKTYPE_CUSTOM_52 = 52,
+	TALKTYPE_CHANNEL_R2 = 0xFF
 };
 
 // ============================================================================
@@ -141,11 +137,7 @@ enum ObjectCategory_t : uint8_t {
 // ============================================================================
 // FILTRO DE LOOT RAPIDO
 // ============================================================================
-enum QuickLootFilter_t : uint8_t {
-	QUICKLOOTFILTER_OFF = 0,
-	QUICKLOOTFILTER_SKIPPED = 1,
-	QUICKLOOTFILTER_ACCEPTED = 2
-};
+enum QuickLootFilter_t : uint8_t { QUICKLOOTFILTER_OFF = 0, QUICKLOOTFILTER_SKIPPED = 1, QUICKLOOTFILTER_ACCEPTED = 2 };
 
 // ============================================================================
 // ACAO DO ANALISADOR DE PARTY
@@ -159,10 +151,7 @@ enum PartyAnalyzerAction_t : uint8_t {
 // ============================================================================
 // TIPO DE HIGHSCORE
 // ============================================================================
-enum HighscoreType_t : uint8_t {
-	HIGHSCORE_GETENTRIES = 0,
-	HIGHSCORE_OURRANK = 1
-};
+enum HighscoreType_t : uint8_t { HIGHSCORE_GETENTRIES = 0, HIGHSCORE_OURRANK = 1 };
 
 // ============================================================================
 // TIPO DE INSPECAO
@@ -222,18 +211,14 @@ enum CyclopediaCharacterInfoTypeEnums : uint8_t {
 // ============================================================================
 // RACA DO BESTIARIO
 // ============================================================================
-enum BestiaryType_t : uint8_t {
-	BESTY_RACE_NONE = 0,
-	BESTY_RACE_FIRST = 0,
-	BESTY_RACE_LAST = 5
-};
+enum BestiaryType_t : uint8_t { BESTY_RACE_NONE = 0, BESTY_RACE_FIRST = 0, BESTY_RACE_LAST = 5 };
 
 // ============================================================================
 // REQUISICAO DE MERCADO (canary creatures_definitions.hpp)
 // ============================================================================
 enum MarketRequest_t : uint8_t {
 	MARKETREQUEST_OWN_HISTORY = 1,
-	MARKETREQUEST_OWN_OFFERS  = 2,
+	MARKETREQUEST_OWN_OFFERS = 2,
 	MARKETREQUEST_ITEM_BROWSE = 3,
 };
 
@@ -241,9 +226,9 @@ enum MarketRequest_t : uint8_t {
 // JANELA DE IMBUEMENT (canary server_definitions.hpp)
 // ============================================================================
 enum Imbuement_Window_t : uint8_t {
-	IMBUEMENT_WINDOW_CHOICE      = 0,
+	IMBUEMENT_WINDOW_CHOICE = 0,
 	IMBUEMENT_WINDOW_SELECT_ITEM = 1,
-	IMBUEMENT_WINDOW_SCROLL      = 2,
+	IMBUEMENT_WINDOW_SCROLL = 2,
 };
 
 // ============================================================================
@@ -333,8 +318,8 @@ enum ScreenshotAndBannerTypes : uint8_t {
 enum BannerTypes : uint8_t {
 	BANNER_TYPE_NONE = 0,
 	BANNER_TYPE_BOSSDEFEATED = 1,
-	BANNER_TYPE_DEATHPVE = 2, // depreciado, agora dispara por mensagem de morte
-	BANNER_TYPE_DEATHPVP = 3, // depreciado, agora dispara por mensagem de morte
+	BANNER_TYPE_DEATHPVE = 2,  // depreciado, agora dispara por mensagem de morte
+	BANNER_TYPE_DEATHPVP = 3,  // depreciado, agora dispara por mensagem de morte
 	BANNER_TYPE_PLAYERKILLASSIST = 4,
 	BANNER_TYPE_PLAYERKILL = 5,
 	BANNER_TYPE_PLAYERATTACKING = 6,
@@ -347,7 +332,7 @@ enum BannerTypes : uint8_t {
 	BANNER_TYPE_OUTOFAMMO = 11,
 	BANNER_TYPE_TARGETTOOCLOSE = 12,
 	BANNER_TYPE_OUTOFSOULPOINTS = 13,
-	BANNER_TYPE_TUTORIALCOMPLETE = 14 // novo popup de conclusao do tutorial "off to new shores"
+	BANNER_TYPE_TUTORIALCOMPLETE = 14  // novo popup de conclusao do tutorial "off to new shores"
 };
 
 enum CyclopediaMapDataTypes : uint8_t {
@@ -468,4 +453,4 @@ enum TaskBoardEnums : uint8_t {
 	PREFERRED_LIST_UNWANTED_ASSIGN = 16,
 };
 
-} // namespace ttrace::protocol::enums
+}  // namespace ttrace::protocol::enums

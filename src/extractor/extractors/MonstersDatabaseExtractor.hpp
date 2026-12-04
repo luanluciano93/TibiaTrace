@@ -1,23 +1,23 @@
 #pragma once
 
-#include "extractor/creatures/Creature.hpp"
-#include "extractor/assets/AssetDataProvider.hpp"
-
 #include <cstdint>
 #include <string>
 #include <vector>
+
+#include "extractor/assets/AssetDataProvider.hpp"
+#include "extractor/creatures/Creature.hpp"
 
 namespace ttrace::extractor {
 
 struct MonsterSpawn {
 	std::string name;
-	int16_t x = 0;		  // Deslocamento relativo do centro
-	int16_t y = 0;		  // Deslocamento relativo do centro
-	int16_t z = 0;		  // Deslocamento relativo do centro
-	uint32_t spawntime = 60; // Tempo de respawn em segundos (padrao 60)
-	uint32_t raceid = 0; // ID de raca do monstro do staticdata.dat
-	bool isBoss = false; // Verdadeiro se esta criatura e um boss
-	uint32_t bossId = 0; // ID do boss do staticdata.dat (se isBoss for verdadeiro)
+	int16_t x = 0;            // Deslocamento relativo do centro
+	int16_t y = 0;            // Deslocamento relativo do centro
+	int16_t z = 0;            // Deslocamento relativo do centro
+	uint32_t spawntime = 60;  // Tempo de respawn em segundos (padrao 60)
+	uint32_t raceid = 0;      // ID de raca do monstro do staticdata.dat
+	bool isBoss = false;      // Verdadeiro se esta criatura e um boss
+	uint32_t bossId = 0;      // ID do boss do staticdata.dat (se isBoss for verdadeiro)
 };
 
 struct MonsterSpawnGroup {
@@ -33,9 +33,7 @@ public:
 	MonstersDatabaseExtractor() = default;
 
 	// Definir o provedor de dados de assets para buscar raceids de monstros e IDs de boss
-	void setAssetDataProvider(const AssetDataProvider* provider) {
-		m_assetProvider = provider;
-	}
+	void setAssetDataProvider(const AssetDataProvider* provider) { m_assetProvider = provider; }
 
 	// Registra uma posicao de spawn de monstro
 	void registerMonster(const Creature& creature);
@@ -48,6 +46,7 @@ public:
 
 	// Estatisticas
 	size_t getMonsterCount() const { return m_monsters.size(); }
+
 	size_t getSpawnGroupCount() const;
 
 private:
@@ -60,7 +59,7 @@ private:
 
 	static constexpr uint16_t DEFAULT_RADIUS = 5;
 	static constexpr uint32_t DEFAULT_SPAWNTIME = 60;
-	static constexpr int32_t GROUPING_DISTANCE = 15; // Quadrados
+	static constexpr int32_t GROUPING_DISTANCE = 15;  // Quadrados
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

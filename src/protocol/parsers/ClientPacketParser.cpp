@@ -1,9 +1,9 @@
 #include "protocol/parsers/ClientPacketParser.hpp"
 
-#include "crypto/Xtea.hpp"
 #include "crypto/Rsa.hpp"
-#include "protocol/enums/ClientOpcodes.hpp"
+#include "crypto/Xtea.hpp"
 #include "protocol/enums/ClientOpcodeConfig.hpp"
+#include "protocol/enums/ClientOpcodes.hpp"
 #include "protocol/parsers/ClientPackets.hpp"
 #include "protocol/parsers/NetworkMessage.hpp"
 #include "recorder/Recorder.hpp"
@@ -16,13 +16,10 @@ using ttrace::protocol::enums::shouldAddClientSpacer;
 namespace {
 
 bool tryTranslateClientLoginRsa(
-	std::vector<uint8_t>& payloadBufferWithBlockRsaEncrypted,
-	size_t rsaBlockPositionStartInPayload,
-	ttrace::crypto::XteaKey& xteaKeys,
-	std::vector<uint8_t>& payloadBufferWithBlockRsa,
-	ttrace::utils::constants::RsaKeyType rsaKeyType = ttrace::utils::constants::RsaKeyType::OpenTibiaServer,
-	const std::string& customRsaModulusHex = ""
-) {
+    std::vector<uint8_t>& payloadBufferWithBlockRsaEncrypted, size_t rsaBlockPositionStartInPayload,
+    ttrace::crypto::XteaKey& xteaKeys, std::vector<uint8_t>& payloadBufferWithBlockRsa,
+    ttrace::utils::constants::RsaKeyType rsaKeyType = ttrace::utils::constants::RsaKeyType::OpenTibiaServer,
+    const std::string& customRsaModulusHex = "") {
 	// Determina qual modulo RSA usar para re-encriptacao
 	const char* rsaModulus = nullptr;
 	std::string customModulusCopy;
@@ -33,36 +30,31 @@ bool tryTranslateClientLoginRsa(
 		rsaModulus = ttrace::utils::constants::getRsaModulusForKeyType(rsaKeyType);
 	}
 
-	spdlog::info("[{}] Using RSA key type: {} (modulus starts with: {:.16}...)",
-		__FUNCTION__,
-		rsaKeyType == ttrace::utils::constants::RsaKeyType::OpenTibiaServer ? "OpenTibiaServer" :
-		rsaKeyType == ttrace::utils::constants::RsaKeyType::CipSoft ? "CipSoft" : "Custom",
-		rsaModulus);
+	spdlog::info("[{}] Using RSA key type: {} (modulus starts with: {:.16}...)", __FUNCTION__,
+	             rsaKeyType == ttrace::utils::constants::RsaKeyType::OpenTibiaServer ? "OpenTibiaServer"
+	             : rsaKeyType == ttrace::utils::constants::RsaKeyType::CipSoft       ? "CipSoft"
+	                                                                                 : "Custom",
+	             rsaModulus);
 
 	// Inicializa contexto RSA com chaves OpenTibia e chave publica do servidor destino
 	ttrace::crypto::RsaContext rsa;
-	if (!rsa.initialize(
-		ttrace::utils::constants::CANARY_RSA_P,
-		ttrace::utils::constants::CANARY_RSA_Q,
-		rsaModulus,
-		ttrace::utils::constants::TIBIA_RSA_PUBLIC_KEY_EXPONENT
-	)) {
+	if (!rsa.initialize(ttrace::utils::constants::CANARY_RSA_P, ttrace::utils::constants::CANARY_RSA_Q, rsaModulus,
+	                    ttrace::utils::constants::TIBIA_RSA_PUBLIC_KEY_EXPONENT)) {
 		spdlog::error("[{}] Failed to initialize RSA context", __FUNCTION__);
 		return false;
 	}
 
 	// Verifica tamanho do buffer
-	if (payloadBufferWithBlockRsaEncrypted.size() < rsaBlockPositionStartInPayload + ttrace::utils::constants::RSA_BLOCK_SIZE) {
+	if (payloadBufferWithBlockRsaEncrypted.size() <
+	    rsaBlockPositionStartInPayload + ttrace::utils::constants::RSA_BLOCK_SIZE) {
 		spdlog::warn("[{}] Incomplete RSA block: need {} bytes", __FUNCTION__, ttrace::utils::constants::RSA_BLOCK_SIZE);
 		return false;
 	}
 
 	// Descriptografa o bloco RSA
 	std::vector<uint8_t> decryptedRsaBlock(ttrace::utils::constants::RSA_BLOCK_SIZE);
-	int decryptedLength = rsa.decryptClientBlock(
-		&payloadBufferWithBlockRsaEncrypted[rsaBlockPositionStartInPayload],
-		decryptedRsaBlock.data()
-	);
+	int decryptedLength = rsa.decryptClientBlock(&payloadBufferWithBlockRsaEncrypted[rsaBlockPositionStartInPayload],
+	                                             decryptedRsaBlock.data());
 
 	if (decryptedLength != static_cast<int>(ttrace::utils::constants::RSA_BLOCK_SIZE)) {
 		spdlog::warn("[{}] RSA decryption failed or unexpected length: {} bytes", __FUNCTION__, decryptedLength);
@@ -82,36 +74,24 @@ bool tryTranslateClientLoginRsa(
 	const uint8_t* xteaKeyData = &decryptedRsaBlock[1];
 	xteaKeys.setXteaKeys(xteaKeyData);
 
-	spdlog::debug(
-		"XTEA key extracted: {:08X} {:08X} {:08X} {:08X}",
-		xteaKeys.key[0],
-		xteaKeys.key[1],
-		xteaKeys.key[2],
-		xteaKeys.key[3]
-	);
+	spdlog::debug("XTEA key extracted: {:08X} {:08X} {:08X} {:08X}", xteaKeys.key[0], xteaKeys.key[1], xteaKeys.key[2],
+	              xteaKeys.key[3]);
 
 	// Re-encripta com chave publica do servidor destino (selecionada pela GUI)
 	std::vector<uint8_t> reencryptedRsaBlock(ttrace::utils::constants::RSA_BLOCK_SIZE);
-	int encryptedLength = rsa.encryptForOfficialServer(
-		decryptedRsaBlock.data(),
-		reencryptedRsaBlock.data()
-	);
+	int encryptedLength = rsa.encryptForOfficialServer(decryptedRsaBlock.data(), reencryptedRsaBlock.data());
 
 	if (encryptedLength != static_cast<int>(ttrace::utils::constants::RSA_BLOCK_SIZE)) {
-		spdlog::warn(
-			"[{}] Re-encryption failed: got {} bytes instead of {}",
-			__FUNCTION__,
-			encryptedLength,
-			ttrace::utils::constants::RSA_BLOCK_SIZE
-		);
+		spdlog::warn("[{}] Re-encryption failed: got {} bytes instead of {}", __FUNCTION__, encryptedLength,
+		             ttrace::utils::constants::RSA_BLOCK_SIZE);
 		return false;
 	}
 
 	// Substitui blocos RSA nos buffers
 	std::copy(reencryptedRsaBlock.begin(), reencryptedRsaBlock.end(),
-			  payloadBufferWithBlockRsaEncrypted.begin() + rsaBlockPositionStartInPayload);
+	          payloadBufferWithBlockRsaEncrypted.begin() + rsaBlockPositionStartInPayload);
 	std::copy(decryptedRsaBlock.begin(), decryptedRsaBlock.end(),
-			  payloadBufferWithBlockRsa.begin() + rsaBlockPositionStartInPayload);
+	          payloadBufferWithBlockRsa.begin() + rsaBlockPositionStartInPayload);
 
 	return true;
 }
@@ -151,24 +131,17 @@ size_t skipServerNamePrefix(const std::vector<uint8_t>& buffer) {
 		prefixHex += hexBuf;
 	}
 
-	spdlog::info(
-		"[skipServerNamePrefix] Found '\\n' at position {}. Bytes before: [{}]. "
-		"As string: \"{}\". All printable ASCII: {}. "
-		"Remaining bytes after skip: {}",
-		newlinePos,
-		prefixHex,
-		allPrintable ? prefixStr : "(binary data)",
-		allPrintable ? "YES" : "NO",
-		buffer.size() - (newlinePos + 1)
-	);
+	spdlog::info("[skipServerNamePrefix] Found '\\n' at position {}. Bytes before: [{}]. "
+	             "As string: \"{}\". All printable ASCII: {}. "
+	             "Remaining bytes after skip: {}",
+	             newlinePos, prefixHex, allPrintable ? prefixStr : "(binary data)", allPrintable ? "YES" : "NO",
+	             buffer.size() - (newlinePos + 1));
 
 	if (!allPrintable) {
 		// Os bytes antes do \n nao sao texto - o \n e um byte binario, nao um delimitador
-		spdlog::warn(
-			"[skipServerNamePrefix] '\\n' at position {} is NOT a server name delimiter (binary data before it). "
-			"Treating as no server name prefix.",
-			newlinePos
-		);
+		spdlog::warn("[skipServerNamePrefix] '\\n' at position {} is NOT a server name delimiter (binary data before it). "
+		             "Treating as no server name prefix.",
+		             newlinePos);
 		return 0;
 	}
 
@@ -181,23 +154,17 @@ size_t skipServerNamePrefix(const std::vector<uint8_t>& buffer) {
 	// Verifica se sobra dados suficientes apos o skip (minimo 6 bytes para header)
 	size_t remaining = buffer.size() - (newlinePos + 1);
 	if (remaining < 6) {
-		spdlog::warn(
-			"[skipServerNamePrefix] After skipping server name \"{}\", only {} bytes remain (need at least 6). "
-			"Might be incomplete data - skipping server name anyway.",
-			prefixStr,
-			remaining
-		);
+		spdlog::warn("[skipServerNamePrefix] After skipping server name \"{}\", only {} bytes remain (need at least 6). "
+		             "Might be incomplete data - skipping server name anyway.",
+		             prefixStr, remaining);
 	}
 
 	spdlog::info("[skipServerNamePrefix] Skipping server name prefix: \"{}\" ({} bytes)", prefixStr, newlinePos);
 	return newlinePos + 1;
 }
 
-bool extractOpcodeAndPayloadInClientMessage(
-	const std::vector<uint8_t>& messageBuffer,
-	uint8_t& opcode,
-	std::vector<uint8_t>& payloadBufferWithBlockRsaEncrypted
-) {
+bool extractOpcodeAndPayloadInClientMessage(const std::vector<uint8_t>& messageBuffer, uint8_t& opcode,
+                                            std::vector<uint8_t>& payloadBufferWithBlockRsaEncrypted) {
 	payloadBufferWithBlockRsaEncrypted.clear();
 
 	// Pula o prefixo "serverName\n" se existir
@@ -205,28 +172,16 @@ bool extractOpcodeAndPayloadInClientMessage(
 
 	if (messageBuffer.size() - position == 0) {
 		spdlog::info("[{}] Server Name Skipped.", __FUNCTION__, messageBuffer.size(), position);
-		ttrace::utils::common::hexdumpPacketOne(
-			"debug",
-			"[extractOpcodeAndPayloadInClientMessage][Complete Payload]",
-			messageBuffer.data(),
-			messageBuffer.size(),
-			false,
-			true
-		);
+		ttrace::utils::common::hexdumpPacketOne("debug", "[extractOpcodeAndPayloadInClientMessage][Complete Payload]",
+		                                        messageBuffer.data(), messageBuffer.size(), false, true);
 		return false;
 	}
 
 	// cabecalho minimo: 2 bytes (blocksSize) + 4 bytes (seq+flags)
 	if (messageBuffer.size() - position < 6) {
 		spdlog::error("[{}] messageBuffer.size() [{}] - position [{}] < 6.", __FUNCTION__, messageBuffer.size(), position);
-		ttrace::utils::common::hexdumpPacketOne(
-			"error",
-			"[extractOpcodeAndPayloadInClientMessage][Complete Payload]",
-			messageBuffer.data(),
-			messageBuffer.size(),
-			true,
-			false
-		);
+		ttrace::utils::common::hexdumpPacketOne("error", "[extractOpcodeAndPayloadInClientMessage][Complete Payload]",
+		                                        messageBuffer.data(), messageBuffer.size(), true, false);
 		return false;
 	}
 
@@ -262,16 +217,10 @@ bool extractOpcodeAndPayloadInClientMessage(
 	const size_t payloadSize = packetSize - bytePadding - paddingSize;
 	const uint8_t* payloadStart = &messageBuffer[position + bytePadding];
 
-	spdlog::debug(
-		"[{}] First ClientToServer envelope unwrapped: blocks = {}, sequenceAndFlags {}, packetSize = {}, "
-		"paddingSize = {}, payloadSize = {}",
-		__FUNCTION__,
-		blocksSize,
-		sequenceAndFlags,
-		packetSize,
-		static_cast<unsigned>(paddingSize),
-		payloadSize
-	);
+	spdlog::debug("[{}] First ClientToServer envelope unwrapped: blocks = {}, sequenceAndFlags {}, packetSize = {}, "
+	              "paddingSize = {}, payloadSize = {}",
+	              __FUNCTION__, blocksSize, sequenceAndFlags, packetSize, static_cast<unsigned>(paddingSize),
+	              payloadSize);
 
 	// Copia o payload extraido
 	payloadBufferWithBlockRsaEncrypted.assign(payloadStart, payloadStart + payloadSize);
@@ -279,11 +228,8 @@ bool extractOpcodeAndPayloadInClientMessage(
 	return true;
 }
 
-bool analyzeClientFirstMessage(
-	const std::vector<uint8_t>& payloadBufferWithBlockRsaEncrypted,
-	size_t& rsaBlockPositionStart,
-	uint16_t &version
-) {
+bool analyzeClientFirstMessage(const std::vector<uint8_t>& payloadBufferWithBlockRsaEncrypted,
+                               size_t& rsaBlockPositionStart, uint16_t& version) {
 	NetworkMessage msg(1511, payloadBufferWithBlockRsaEncrypted);
 
 	msg.getU8();  // opcode - pular
@@ -296,15 +242,10 @@ bool analyzeClientFirstMessage(
 	std::string assetHashIdentifier = msg.getString();
 	uint8_t gamePreviewState = msg.getU8();
 
-	spdlog::debug(
-		"[Client -> Server][ClientLogin] OperatingSystem = {}, Protocol = {}, ClientVersion = {}, VersionString = '{}', AssetHashIdentifier = '{}', GamePreviewState = {}",
-		operatingSystem,
-		protocolVersion,
-		clientVersion,
-		clientVersionString,
-		assetHashIdentifier,
-		gamePreviewState
-	);
+	spdlog::debug("[Client -> Server][ClientLogin] OperatingSystem = {}, Protocol = {}, ClientVersion = {}, "
+	              "VersionString = '{}', AssetHashIdentifier = '{}', GamePreviewState = {}",
+	              operatingSystem, protocolVersion, clientVersion, clientVersionString, assetHashIdentifier,
+	              gamePreviewState);
 
 	// Posicao do bloco RSA - NetworkMessage vai validar o acesso ao buffer
 	rsaBlockPositionStart = msg.getBufferPosition();
@@ -312,28 +253,23 @@ bool analyzeClientFirstMessage(
 
 	// Verifica se ha bytes extras ou faltando
 	if (payloadBufferWithBlockRsaEncrypted.size() > totalExpectedSize) {
-		spdlog::warn("[{}] {} extra bytes after RSA block", __FUNCTION__, payloadBufferWithBlockRsaEncrypted.size() - totalExpectedSize);
+		spdlog::warn("[{}] {} extra bytes after RSA block", __FUNCTION__,
+		             payloadBufferWithBlockRsaEncrypted.size() - totalExpectedSize);
 	} else if (payloadBufferWithBlockRsaEncrypted.size() < totalExpectedSize) {
-		spdlog::warn("[{}] {} bytes missing for complete RSA block", __FUNCTION__, totalExpectedSize - payloadBufferWithBlockRsaEncrypted.size());
+		spdlog::warn("[{}] {} bytes missing for complete RSA block", __FUNCTION__,
+		             totalExpectedSize - payloadBufferWithBlockRsaEncrypted.size());
 		return false;
 	}
 
-	spdlog::debug(
-		"[{}] Login message complete: rsaBlockPositionStart = {}, RSALength = {}, TotalSize = {} bytes",
-		__FUNCTION__,
-		rsaBlockPositionStart,
-		ttrace::utils::constants::RSA_BLOCK_SIZE,
-		totalExpectedSize
-	);
+	spdlog::debug("[{}] Login message complete: rsaBlockPositionStart = {}, RSALength = {}, TotalSize = {} bytes",
+	              __FUNCTION__, rsaBlockPositionStart, ttrace::utils::constants::RSA_BLOCK_SIZE, totalExpectedSize);
 
 	return true;
 }
 
-std::optional<std::vector<uint8_t>> parseClientFirstMessage(
-	ttrace::protocol::codec::SessionState& session,
-	const std::vector<uint8_t>& messageBuffer,
-	ttrace::recorder::SessionRecorder* recorder
-) {
+std::optional<std::vector<uint8_t>> parseClientFirstMessage(ttrace::protocol::codec::SessionState& session,
+                                                            const std::vector<uint8_t>& messageBuffer,
+                                                            ttrace::recorder::SessionRecorder* recorder) {
 	spdlog::debug("[ClientToServer][FirstMessage] Processing {} bytes.", messageBuffer.size());
 
 	// Incrementa o ID da mensagem para a primeira mensagem
@@ -365,14 +301,16 @@ std::optional<std::vector<uint8_t>> parseClientFirstMessage(
 
 	// Extrai a chave XTEA e re-criptografa o bloco RSA com a chave publica selecionada
 	ttrace::crypto::XteaKey xteaKeys{};
-	if (!tryTranslateClientLoginRsa(payloadBufferWithBlockRsaEncrypted, rsaBlockPositionStartInPayload, xteaKeys, payloadBufferWithBlockRsa, session.rsaKeyType, session.customRsaModulusHex)) {
+	if (!tryTranslateClientLoginRsa(payloadBufferWithBlockRsaEncrypted, rsaBlockPositionStartInPayload, xteaKeys,
+	                                payloadBufferWithBlockRsa, session.rsaKeyType, session.customRsaModulusHex)) {
 		spdlog::error("[{}] Failed to extract XTEA from RSA block", __FUNCTION__);
 		return std::nullopt;
 	}
 
 	// Grava os dados descriptografados (limpos) da primeira mensagem Cliente->Servidor
 	if (recorder) {
-		recorder->writeFrame(ttrace::recorder::SessionRecorder::Dir::ClientToServer, payloadBufferWithBlockRsa.data(), payloadBufferWithBlockRsa.size());
+		recorder->writeFrame(ttrace::recorder::SessionRecorder::Dir::ClientToServer, payloadBufferWithBlockRsa.data(),
+		                     payloadBufferWithBlockRsa.size());
 	}
 
 	// Spacer ANTES do log da primeira mensagem
@@ -380,10 +318,8 @@ std::optional<std::vector<uint8_t>> parseClientFirstMessage(
 
 	// Analisa o pacote e gera um log
 	ttrace::protocol::parsers::readClientPacket(
-		session.protocolVersion,
-		std::span<const uint8_t>(payloadBufferWithBlockRsa.data(), payloadBufferWithBlockRsa.size()),
-		0, {}, &session
-	);
+	    session.protocolVersion,
+	    std::span<const uint8_t>(payloadBufferWithBlockRsa.data(), payloadBufferWithBlockRsa.size()), 0, {}, &session);
 
 	// Spacer DEPOIS do log da primeira mensagem
 	ttrace::utils::common::spacer();
@@ -418,32 +354,21 @@ std::optional<std::vector<uint8_t>> parseClientFirstMessage(
 	// Calcula offset do bloco RSA no buffer completo
 	size_t rsaOffsetInPacket = payloadOffsetInPacket + rsaBlockPositionStartInPayload;
 
-	spdlog::debug(
-		"[{}] RSA block in packet at offset: {} (payload offset: {}, RSA start position in payload: {})",
-		__FUNCTION__,
-		rsaOffsetInPacket,
-		payloadOffsetInPacket,
-		rsaBlockPositionStartInPayload
-	);
+	spdlog::debug("[{}] RSA block in packet at offset: {} (payload offset: {}, RSA start position in payload: {})",
+	              __FUNCTION__, rsaOffsetInPacket, payloadOffsetInPacket, rsaBlockPositionStartInPayload);
 
 	// Verifica se o offset estÃƒÆ’Ã‚Â¡ vÃƒÆ’Ã‚Â¡lido
 	if (rsaOffsetInPacket + ttrace::utils::constants::RSA_BLOCK_SIZE > modifiedMessageBuffer.size()) {
-		spdlog::error(
-			"[{}] Invalid RSA offset calculation: {} + {} > {}",
-			__FUNCTION__,
-			rsaOffsetInPacket,
-			ttrace::utils::constants::RSA_BLOCK_SIZE,
-			modifiedMessageBuffer.size()
-		);
+		spdlog::error("[{}] Invalid RSA offset calculation: {} + {} > {}", __FUNCTION__, rsaOffsetInPacket,
+		              ttrace::utils::constants::RSA_BLOCK_SIZE, modifiedMessageBuffer.size());
 		return std::nullopt;
 	}
 
 	// Substitui o bloco RSA no buffer completo
-	std::copy(
-		payloadBufferWithBlockRsaEncrypted.begin() + rsaBlockPositionStartInPayload,
-		payloadBufferWithBlockRsaEncrypted.begin() + rsaBlockPositionStartInPayload + ttrace::utils::constants::RSA_BLOCK_SIZE,
-		modifiedMessageBuffer.begin() + rsaOffsetInPacket
-	);
+	std::copy(payloadBufferWithBlockRsaEncrypted.begin() + rsaBlockPositionStartInPayload,
+	          payloadBufferWithBlockRsaEncrypted.begin() + rsaBlockPositionStartInPayload +
+	              ttrace::utils::constants::RSA_BLOCK_SIZE,
+	          modifiedMessageBuffer.begin() + rsaOffsetInPacket);
 
 	spdlog::info("RSA block replaced in packet (OpenTibia -> Cipsoft)\n");
 
@@ -451,24 +376,14 @@ std::optional<std::vector<uint8_t>> parseClientFirstMessage(
 	// remove esses bytes do inicio para nao enviar duplicado
 	if (session.clientBytesAlreadyForwarded > 0) {
 		if (session.clientBytesAlreadyForwarded <= modifiedMessageBuffer.size()) {
-			spdlog::info(
-				"[{}] Removing {} already-forwarded bytes from packet start (total packet: {} -> {})",
-				__FUNCTION__,
-				session.clientBytesAlreadyForwarded,
-				modifiedMessageBuffer.size(),
-				modifiedMessageBuffer.size() - session.clientBytesAlreadyForwarded
-			);
-			modifiedMessageBuffer.erase(
-				modifiedMessageBuffer.begin(),
-				modifiedMessageBuffer.begin() + session.clientBytesAlreadyForwarded
-			);
+			spdlog::info("[{}] Removing {} already-forwarded bytes from packet start (total packet: {} -> {})", __FUNCTION__,
+			             session.clientBytesAlreadyForwarded, modifiedMessageBuffer.size(),
+			             modifiedMessageBuffer.size() - session.clientBytesAlreadyForwarded);
+			modifiedMessageBuffer.erase(modifiedMessageBuffer.begin(),
+			                            modifiedMessageBuffer.begin() + session.clientBytesAlreadyForwarded);
 		} else {
-			spdlog::error(
-				"[{}] clientBytesAlreadyForwarded ({}) > modifiedMessageBuffer.size() ({})",
-				__FUNCTION__,
-				session.clientBytesAlreadyForwarded,
-				modifiedMessageBuffer.size()
-			);
+			spdlog::error("[{}] clientBytesAlreadyForwarded ({}) > modifiedMessageBuffer.size() ({})", __FUNCTION__,
+			              session.clientBytesAlreadyForwarded, modifiedMessageBuffer.size());
 		}
 		session.clientBytesAlreadyForwarded = 0;
 	}
@@ -476,13 +391,9 @@ std::optional<std::vector<uint8_t>> parseClientFirstMessage(
 	return modifiedMessageBuffer;
 }
 
-bool parseEncryptedXteaClientPacket(
-	const std::vector<uint8_t>& bufferMessage,
-	ttrace::protocol::codec::SessionState& session,
-	size_t& bytesConsumed,
-	ttrace::recorder::SessionRecorder* recorder,
-	uint8_t* outOpcode = nullptr
-) {
+bool parseEncryptedXteaClientPacket(const std::vector<uint8_t>& bufferMessage,
+                                    ttrace::protocol::codec::SessionState& session, size_t& bytesConsumed,
+                                    ttrace::recorder::SessionRecorder* recorder, uint8_t* outOpcode = nullptr) {
 	size_t bufferMessageSize = bufferMessage.size();
 
 	// Minimo necessario: 2 (blockSize) + 4 (sequenceNumber/flag) + 8 (pelo menos 1 bloco)
@@ -549,7 +460,8 @@ bool parseEncryptedXteaClientPacket(
 
 	// payload: sem o byte 0 e sem o padding do final
 	if (paddingAmount + 1 > encryptedData.size()) {
-		spdlog::error("[{}] Invalid padding amount: {} (decrypted size: {})", __FUNCTION__, paddingAmount, encryptedData.size());
+		spdlog::error("[{}] Invalid padding amount: {} (decrypted size: {})", __FUNCTION__, paddingAmount,
+		              encryptedData.size());
 		return false;
 	}
 
@@ -577,7 +489,8 @@ bool parseEncryptedXteaClientPacket(
 
 	// Grava os dados descriptografados (limpos) Cliente->Servidor
 	if (recorder) {
-		recorder->writeFrame(ttrace::recorder::SessionRecorder::Dir::ClientToServer, payloadVector.data(), payloadVector.size());
+		recorder->writeFrame(ttrace::recorder::SessionRecorder::Dir::ClientToServer, payloadVector.data(),
+		                     payloadVector.size());
 	}
 
 	spdlog::debug("  [ClientPacketParser] Packet processed:");
@@ -592,13 +505,8 @@ bool parseEncryptedXteaClientPacket(
 
 	if (shouldAddSpacer) {
 		ttrace::utils::common::hexdumpPacketOne(
-				"debug",  // Alterado de "info" para "debug" para corresponder ao nivel do spdlog
-				"[CLIENT][Mensagem Limpa de Entrada do pacote]",
-				payloadVector.data(),
-				payloadVector.size(),
-				true,
-				true
-		);
+		    "debug",  // Alterado de "info" para "debug" para corresponder ao nivel do spdlog
+		    "[CLIENT][Mensagem Limpa de Entrada do pacote]", payloadVector.data(), payloadVector.size(), true, true);
 	}
 
 	// Spacer ANTES do log
@@ -608,10 +516,9 @@ bool parseEncryptedXteaClientPacket(
 
 	bool parseSuccess = true;
 	try {
-		ttrace::protocol::parsers::readClientPacket(
-			session.protocolVersion,
-			std::span<const uint8_t>(payloadVector.data(), payloadVector.size()),
-			0  // Pacotes do cliente sao processados um por vez
+		ttrace::protocol::parsers::readClientPacket(session.protocolVersion,
+		                                            std::span<const uint8_t>(payloadVector.data(), payloadVector.size()),
+		                                            0  // Pacotes do cliente sao processados um por vez
 		);
 	} catch (...) {
 		// Excecao ja foi logada
@@ -627,11 +534,9 @@ bool parseEncryptedXteaClientPacket(
 	return parseSuccess;
 }
 
-size_t parseClientEncryptionXteaPackets(
-	const std::vector<uint8_t>& bufferMessage,
-	ttrace::protocol::codec::SessionState& session,
-	ttrace::recorder::SessionRecorder* recorder
-) {
+size_t parseClientEncryptionXteaPackets(const std::vector<uint8_t>& bufferMessage,
+                                        ttrace::protocol::codec::SessionState& session,
+                                        ttrace::recorder::SessionRecorder* recorder) {
 	size_t totalOffset = 0;
 	size_t packetIndex = 0;
 
@@ -655,19 +560,16 @@ size_t parseClientEncryptionXteaPackets(
 
 		if (!parseEncryptedXteaClientPacket(remainingBuffer, session, bytesConsumed, recorder, &opcode)) {
 			if (remainingBuffer.size() > 0) {
-				spdlog::warn("[{}] Falha ao analisar o pacote no byte {}, restando {} bytes sem leitura.", __FUNCTION__, totalOffset, remainingBuffer.size());
+				spdlog::warn("[{}] Falha ao analisar o pacote no byte {}, restando {} bytes sem leitura.", __FUNCTION__,
+				             totalOffset, remainingBuffer.size());
 			}
 			break;
 		}
 
 		// Registra este pacote no historico (para diagnostico em caso de falha posterior)
-		ttrace::utils::common::recordParsedPacket({
-			packetIndex + 1,
-			totalOffset,
-			bytesConsumed,
-			opcode,
-			std::string(magic_enum::enum_name(static_cast<ttrace::protocol::enums::ClientOpcode>(opcode)))
-		});
+		ttrace::utils::common::recordParsedPacket(
+		    {packetIndex + 1, totalOffset, bytesConsumed, opcode,
+		     std::string(magic_enum::enum_name(static_cast<ttrace::protocol::enums::ClientOpcode>(opcode)))});
 
 		packetIndex++;
 		totalOffset += bytesConsumed;
@@ -678,18 +580,17 @@ size_t parseClientEncryptionXteaPackets(
 	return packetIndex;
 }
 
-} // namespace
+}  // namespace
 
 namespace ttrace::protocol::parsers {
 
-std::optional<std::vector<uint8_t>> ClientPacketParser::parseClientMessage(
-	ttrace::protocol::codec::SessionState& session,
-	std::span<const uint8_t> chunkMessageBuffer,
-	ttrace::recorder::SessionRecorder* recorder
-) {
+std::optional<std::vector<uint8_t>>
+ClientPacketParser::parseClientMessage(ttrace::protocol::codec::SessionState& session,
+                                       std::span<const uint8_t> chunkMessageBuffer,
+                                       ttrace::recorder::SessionRecorder* recorder) {
 	if (chunkMessageBuffer.empty()) {
 		spdlog::warn("[{}] Empty message received.", __FUNCTION__);
-				return std::nullopt;
+		return std::nullopt;
 	}
 
 	// Converte o chunk para vector para processamento
@@ -704,11 +605,8 @@ std::optional<std::vector<uint8_t>> ClientPacketParser::parseClientMessage(
 			return std::nullopt;
 		}
 
-		spdlog::debug(
-			"[{}] First message processed successfully, returning modified packet ({} bytes)",
-			__FUNCTION__,
-			modifiedClientFirstMessage->size()
-		);
+		spdlog::debug("[{}] First message processed successfully, returning modified packet ({} bytes)", __FUNCTION__,
+		              modifiedClientFirstMessage->size());
 
 		return modifiedClientFirstMessage;
 	}
@@ -721,15 +619,16 @@ std::optional<std::vector<uint8_t>> ClientPacketParser::parseClientMessage(
 		} else {
 			spdlog::warn("[{}] No packets could be parsed from message.", __FUNCTION__);
 		}
-	} 
+	}
 
 	return std::nullopt;
 }
 
 void ClientPacketParser::parseDecryptedClientPacket(uint16_t protocolVersion, std::span<const uint8_t> packetData) {
-	if (packetData.empty()) return;
+	if (packetData.empty())
+		return;
 	ttrace::web::nextMessage();
 	ttrace::protocol::parsers::readClientPacket(protocolVersion, packetData);
 }
 
-} // namespace ttrace::protocol::parsers
+}  // namespace ttrace::protocol::parsers

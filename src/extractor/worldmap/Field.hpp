@@ -11,24 +11,25 @@ struct ObjectInstance {
 	// AVISO: Isto armazena CLIENT ID (do protocolo Tibia), nao SERVER ID!
 	// O formato OTBM requer SERVER IDs. Conversao necessaria via arquivo OTB.
 	// Veja docs/CLIENT_ID_VS_SERVER_ID.md para detalhes.
-	uint16_t id = 0;		// ID do Item ou ID da Criatura (CLIENT ID!)
-	uint8_t data = 0;	   // Contagem da pilha, subtipo, etc
+	uint16_t id = 0;   // ID do Item ou ID da Criatura (CLIENT ID!)
+	uint8_t data = 0;  // Contagem da pilha, subtipo, etc
 	bool isCreature = false;
 
 	ObjectInstance() = default;
+
 	ObjectInstance(uint16_t id_, uint8_t data_ = 0, bool isCreature_ = false)
-		: id(id_), data(data_), isCreature(isCreature_) {}
+	    : id(id_), data(data_), isCreature(isCreature_) {}
 };
 
 // Flags do tile (podem ser combinadas com bitwise OR)
 enum class TileFlags : uint32_t {
 	NONE = 0,
 	PROTECTION_ZONE = 1 << 0,  // Zona de protecao (PZ)
-	DEPRECATED = 1 << 1,		// Descontinuado
-	NO_PVP_ZONE = 1 << 2,	   // Zona sem PvP
-	NO_LOGOUT = 1 << 3,		 // Nao permite logout
-	PVP_ZONE = 1 << 4,		  // Zona PvP
-	REFRESH = 1 << 5			// Zona de refresh
+	DEPRECATED = 1 << 1,       // Descontinuado
+	NO_PVP_ZONE = 1 << 2,      // Zona sem PvP
+	NO_LOGOUT = 1 << 3,        // Nao permite logout
+	PVP_ZONE = 1 << 4,         // Zona PvP
+	REFRESH = 1 << 5           // Zona de refresh
 };
 
 // Field representa um tile no mapa (pode conter até 10 objetos empilhados)
@@ -40,7 +41,9 @@ public:
 
 	// Flags do tile
 	void setFlags(uint32_t flags) { m_flags = flags; }
+
 	uint32_t getFlags() const { return m_flags; }
+
 	bool hasFlags() const { return m_flags != 0; }
 
 	// Adiciona um objeto ao tile
@@ -111,4 +114,4 @@ private:
 	uint32_t m_flags = 0;  // Flags do tile (protecao, PvP, etc)
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

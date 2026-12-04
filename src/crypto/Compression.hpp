@@ -1,7 +1,7 @@
 #pragma once
 
-#include <cstdint>
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 // Forward declaration para evitar incluir zlib no header
@@ -22,11 +22,7 @@ namespace ttrace::crypto {
  * - Unknown: ainda nao decidido. O parser tenta PerPacket primeiro e cai
  *   para Stream se falhar.
  */
-enum class CompressionMode {
-	Unknown,
-	PerPacket,
-	Stream
-};
+enum class CompressionMode { Unknown, PerPacket, Stream };
 
 /**
  * Contexto de compressão/descompressão para uma direção de comunicação
@@ -82,4 +78,4 @@ private:
 	bool initialized_ = false;
 };
 
-} // namespace ttrace::crypto
+}  // namespace ttrace::crypto

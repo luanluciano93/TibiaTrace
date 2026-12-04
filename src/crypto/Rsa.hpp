@@ -1,9 +1,9 @@
 #pragma once
 
-#include <cstdint>
 #include <cstddef>
-#include <vector>
+#include <cstdint>
 #include <memory>
+#include <vector>
 
 // Forward declarations para evitar incluir openssl no header
 struct evp_pkey_st;
@@ -35,12 +35,8 @@ public:
 	 * @param publicExponent Expoente público (padrão 65537)
 	 * @return true se sucesso
 	 */
-	bool initialize(
-		const char* pHex,
-		const char* qHex,
-		const char* officialModulusHex,
-		unsigned long publicExponent = 65537
-	);
+	bool initialize(const char* pHex, const char* qHex, const char* officialModulusHex,
+	                unsigned long publicExponent = 65537);
 
 	/**
 	 * Descriptografa bloco RSA do cliente
@@ -61,9 +57,9 @@ public:
 	bool isInitialized() const { return initialized_; }
 
 private:
-	EVP_PKEY* privateKey_ = nullptr;	  // Chave privada OpenTibia (EVP API)
-	EVP_PKEY* officialPublicKey_ = nullptr; // Chave pública oficial CipSoft (EVP API)
+	EVP_PKEY* privateKey_ = nullptr;         // Chave privada OpenTibia (EVP API)
+	EVP_PKEY* officialPublicKey_ = nullptr;  // Chave pública oficial CipSoft (EVP API)
 	bool initialized_ = false;
 };
 
-} // namespace ttrace::crypto
+}  // namespace ttrace::crypto

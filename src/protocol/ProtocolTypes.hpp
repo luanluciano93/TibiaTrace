@@ -20,6 +20,7 @@ struct OutfitData {
 	uint8_t lookAddons = 0;
 
 	bool hasOutfit() const { return lookType != 0 || lookTypeEx != 0; }
+
 	bool isItemOutfit() const { return lookType == 0 && lookTypeEx != 0; }
 };
 
@@ -51,6 +52,7 @@ struct CreatureIconData {
 	std::vector<CreatureIconEntry> icons;
 
 	bool hasIcons() const { return !icons.empty(); }
+
 	uint8_t count() const { return static_cast<uint8_t>(icons.size()); }
 };
 
@@ -60,13 +62,13 @@ struct CreatureIconData {
 struct ContainerData {
 	uint8_t containerType = 0;
 	uint32_t lootCategoryFlags = 0;  // Para containerType 1 (LootContainer)
-	uint32_t quiverAmount = 0;	   // Para containerType 2 (Quiver)
-	uint32_t managerLoot = 0;		// Para containerType 3, 9 (Manager)
-	uint32_t managerObtain = 0;	  // Para containerType 3, 9 (Manager)
-	uint32_t obtainObtain = 0;	   // Para containerType 8 (Obtain)
-	uint32_t lootFlags = 0;		  // Para containerType 11
-	uint32_t ammoTotal = 0;		  // Para containerType 11
-	uint32_t obtainFlags = 0;		// Para containerType 11
+	uint32_t quiverAmount = 0;       // Para containerType 2 (Quiver)
+	uint32_t managerLoot = 0;        // Para containerType 3, 9 (Manager)
+	uint32_t managerObtain = 0;      // Para containerType 3, 9 (Manager)
+	uint32_t obtainObtain = 0;       // Para containerType 8 (Obtain)
+	uint32_t lootFlags = 0;          // Para containerType 11
+	uint32_t ammoTotal = 0;          // Para containerType 11
+	uint32_t obtainFlags = 0;        // Para containerType 11
 };
 
 // ============================================================================
@@ -85,14 +87,14 @@ struct PodiumData {
 // ============================================================================
 struct ItemData {
 	uint16_t itemId = 0;
-	uint8_t count = 1;		   // Para itens empilhaveis
-	uint8_t fluidType = 0;	   // Para containers de fluido/splash
-	uint8_t tier = 0;			// Para itens com upgradeClassification
-	uint32_t decayTime = 0;	  // Para itens com clockExpire/expire/expireStop
+	uint8_t count = 1;       // Para itens empilhaveis
+	uint8_t fluidType = 0;   // Para containers de fluido/splash
+	uint8_t tier = 0;        // Para itens com upgradeClassification
+	uint32_t decayTime = 0;  // Para itens com clockExpire/expire/expireStop
 	bool isTimerBrandNew = false;
-	uint32_t charges = 0;		// Para itens com wearOut
+	uint32_t charges = 0;  // Para itens com wearOut
 	bool isChargeBrandNew = false;
-	uint16_t decoKitId = 0;	  // Para itens decoKit (ID do item embrulhado)
+	uint16_t decoKitId = 0;  // Para itens decoKit (ID do item embrulhado)
 
 	// Dados especificos de container
 	bool isContainer = false;
@@ -103,8 +105,8 @@ struct ItemData {
 	PodiumData podiumData;
 
 	// Metadados
-	bool isValid = false;		// Verdadeiro se o item foi parseado com sucesso
-	bool existsInDatabase = false; // Verdadeiro se o item existe no ItemDatabase
+	bool isValid = false;           // Verdadeiro se o item foi parseado com sucesso
+	bool existsInDatabase = false;  // Verdadeiro se o item existe no ItemDatabase
 };
 
 // ============================================================================
@@ -113,18 +115,18 @@ struct ItemData {
 // ============================================================================
 struct CreatureData {
 	// Tipo de instancia (do protocolo)
-	uint16_t instanceType = 0;   // UNKNOWN_CREATURE, OUTDATED_CREATURE, CREATURE
+	uint16_t instanceType = 0;  // UNKNOWN_CREATURE, OUTDATED_CREATURE, CREATURE
 
 	// Identificacao basica
 	uint32_t creatureId = 0;
-	uint32_t removeId = 0;	   // Para UNKNOWN_CREATURE (criatura a remover)
-	uint8_t creatureType = 0;	// Player, Monster, NPC, Summon, etc.
-	uint32_t masterId = 0;	   // Para invocacoes
+	uint32_t removeId = 0;     // Para UNKNOWN_CREATURE (criatura a remover)
+	uint8_t creatureType = 0;  // Player, Monster, NPC, Summon, etc.
+	uint32_t masterId = 0;     // Para invocacoes
 	std::string name;
 
 	// Vida e movimento
 	uint8_t healthPercent = 0;
-	uint8_t direction = 0;	   // 0=Norte, 1=Leste, 2=Sul, 3=Oeste
+	uint8_t direction = 0;  // 0=Norte, 1=Leste, 2=Sul, 3=Oeste
 	uint16_t stepSpeed = 0;
 	bool canWalkthroughEx = false;
 
@@ -140,24 +142,27 @@ struct CreatureData {
 	CreatureIconData icons;
 
 	// Indicadores de status
-	uint8_t skull = 0;		   // Caveira de PK
-	uint8_t partyShield = 0;	 // Status de party
-	uint8_t guildEmblem = 0;	 // Emblema de guild
+	uint8_t skull = 0;        // Caveira de PK
+	uint8_t partyShield = 0;  // Status de party
+	uint8_t guildEmblem = 0;  // Emblema de guild
 
 	// Informacao de tipo adicional
-	uint8_t creatureType2 = 0;   // Tipo secundario de criatura
-	uint8_t vocationClientId = 0; // Para jogadores
+	uint8_t creatureType2 = 0;     // Tipo secundario de criatura
+	uint8_t vocationClientId = 0;  // Para jogadores
 
 	// Elementos de UI
-	uint8_t speechBubble = 0;	// Tipo de balao de fala
-	uint8_t markUnmarked = 0;	// Indicador de marca
+	uint8_t speechBubble = 0;    // Tipo de balao de fala
+	uint8_t markUnmarked = 0;    // Indicador de marca
 	uint8_t inspectionType = 0;  // Tipo de inspecao
 
 	// Metadados
-	bool isValid = false;		// Verdadeiro se a criatura foi parseada com sucesso
+	bool isValid = false;  // Verdadeiro se a criatura foi parseada com sucesso
+
 	bool isKnown() const { return instanceType == 0x61; }  // OUTDATED_CREATURE
-	bool isUnknown() const { return instanceType == 0x62; } // UNKNOWN_CREATURE
+
+	bool isUnknown() const { return instanceType == 0x62; }  // UNKNOWN_CREATURE
+
 	bool isSimple() const { return instanceType == 0x63; }  // CREATURE
 };
 
-} // namespace ttrace::protocol
+}  // namespace ttrace::protocol

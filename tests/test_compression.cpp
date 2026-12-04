@@ -1,14 +1,12 @@
-#include "crypto/Compression.hpp"
-
 #include <catch2/catch_test_macros.hpp>
-
-#include <zlib.h>
-
 #include <cstdint>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
+#include <zlib.h>
+
+#include "crypto/Compression.hpp"
 
 using ttrace::crypto::CompressionMode;
 using ttrace::crypto::CompressionStream;
@@ -55,7 +53,7 @@ public:
 		if (out.size() < 4) {
 			return {};
 		}
-		out.resize(out.size() - 4); // remove o marcador 00 00 FF FF
+		out.resize(out.size() - 4);  // remove o marcador 00 00 FF FF
 		return out;
 	}
 
@@ -64,7 +62,7 @@ private:
 	bool ok_ = false;
 };
 
-} // namespace
+}  // namespace
 
 TEST_CASE("CompressionStream so funciona depois de initialize", "[compression]") {
 	CompressionStream stream;
@@ -174,9 +172,9 @@ TEST_CASE("CompressionStream descomprime pacotes consecutivos em modo Stream", "
 	// O segundo e o terceiro pacotes repetem o conteudo do primeiro: o deflate
 	// continuo gera referencias para a janela dos pacotes anteriores.
 	const std::vector<std::vector<uint8_t>> packets = {
-		toBytes("SERVER_TEXT_MESSAGE: Your last visit in Tibia"),
-		toBytes("SERVER_TEXT_MESSAGE: Your last visit in Tibia (de novo)"),
-		toBytes("Your last visit in Tibia - SERVER_TEXT_MESSAGE"),
+	    toBytes("SERVER_TEXT_MESSAGE: Your last visit in Tibia"),
+	    toBytes("SERVER_TEXT_MESSAGE: Your last visit in Tibia (de novo)"),
+	    toBytes("Your last visit in Tibia - SERVER_TEXT_MESSAGE"),
 	};
 
 	for (const auto& original : packets) {

@@ -1,17 +1,16 @@
 #include "WebServer.hpp"
 
 #include <algorithm>
+#include <asio/read_until.hpp>
+#include <asio/streambuf.hpp>
+#include <asio/write.hpp>
 #include <chrono>
 #include <csignal>
 #include <filesystem>
 #include <fstream>
-#include <sstream>
-
-#include <asio/read_until.hpp>
-#include <asio/streambuf.hpp>
-#include <asio/write.hpp>
 #include <nlohmann/json.hpp>
 #include <spdlog/spdlog.h>
+#include <sstream>
 
 namespace ttrace::web {
 
@@ -28,13 +27,9 @@ inline std::string safeDump(const nlohmann::json& j) {
 // Construcao
 // ============================================================================
 
-WebServer::WebServer(asio::io_context& io, uint16_t port,
-					 const std::string& webRoot)
-	: m_io(io)
-	, m_acceptor(io, asio::ip::tcp::endpoint(asio::ip::address_v4::loopback(), port))
-	, m_port(port)
-	, m_webRoot(webRoot)
-{
+WebServer::WebServer(asio::io_context& io, uint16_t port, const std::string& webRoot)
+    : m_io(io), m_acceptor(io, asio::ip::tcp::endpoint(asio::ip::address_v4::loopback(), port)), m_port(port),
+      m_webRoot(webRoot) {
 	m_acceptor.set_option(asio::ip::tcp::acceptor::reuse_address(true));
 	m_status.setupRequired = true;
 
@@ -138,16 +133,16 @@ void WebServer::joinToolThread() {
 // ============================================================================
 
 void WebServer::doAccept() {
-	if (!m_running) return;
+	if (!m_running)
+		return;
 
 	auto socket = std::make_shared<asio::ip::tcp::socket>(m_io);
-	m_acceptor.async_accept(*socket,
-		[this, socket](const std::error_code& ec) {
-			if (!ec && m_running) {
-				handleConnection(socket);
-			}
-			doAccept();
-		});
+	m_acceptor.async_accept(*socket, [this, socket](const std::error_code& ec) {
+		if (!ec && m_running) {
+			handleConnection(socket);
+		}
+		doAccept();
+	});
 }
 
 void WebServer::handleConnection(std::shared_ptr<asio::ip::tcp::socket> socket) {
@@ -159,99 +154,104 @@ void WebServer::handleConnection(std::shared_ptr<asio::ip::tcp::socket> socket) 
 // Leitura e Parsing de Requisicoes HTTP
 // ============================================================================
 
-void WebServer::readRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
-							std::shared_ptr<std::string> /*buffer*/) {
+void WebServer::readRequest(std::shared_ptr<asio::ip::tcp::socket> socket, std::shared_ptr<std::string> /*buffer*/) {
 	auto buf = std::make_shared<asio::streambuf>();
 	asio::async_read_until(*socket, *buf, "\r\n\r\n",
-		[this, socket, buf](const std::error_code& ec, size_t /*bytesRead*/) {
-			if (ec) return;
+	                       [this, socket, buf](const std::error_code& ec, size_t /*bytesRead*/) {
+		                       if (ec)
+			                       return;
 
-			// Extrai a requisicao
-			std::istream stream(buf.get());
-			std::string requestLine;
-			std::getline(stream, requestLine);
+		                       // Extrai a requisicao
+		                       std::istream stream(buf.get());
+		                       std::string requestLine;
+		                       std::getline(stream, requestLine);
 
-			// Remove \r final
-			if (!requestLine.empty() && requestLine.back() == '\r') {
-				requestLine.pop_back();
-			}
+		                       // Remove \r final
+		                       if (!requestLine.empty() && requestLine.back() == '\r') {
+			                       requestLine.pop_back();
+		                       }
 
-			// Parse: METHOD /path HTTP/1.1
-			std::istringstream iss(requestLine);
-			std::string method, path, version;
-			iss >> method >> path >> version;
+		                       // Parse: METHOD /path HTTP/1.1
+		                       std::istringstream iss(requestLine);
+		                       std::string method, path, version;
+		                       iss >> method >> path >> version;
 
-			// Le os headers restantes
-			std::string headers;
-			std::string line;
-			while (std::getline(stream, line)) {
-				if (line == "\r" || line.empty()) break;
-				headers += line + "\n";
-			}
+		                       // Le os headers restantes
+		                       std::string headers;
+		                       std::string line;
+		                       while (std::getline(stream, line)) {
+			                       if (line == "\r" || line.empty())
+				                       break;
+			                       headers += line + "\n";
+		                       }
 
-			if (method.empty() || path.empty()) return;
+		                       if (method.empty() || path.empty())
+			                       return;
 
-			// Para requisicoes POST, le o corpo baseado no Content-Length
-			if (method == "POST") {
-				size_t contentLength = 0;
+		                       // Para requisicoes POST, le o corpo baseado no Content-Length
+		                       if (method == "POST") {
+			                       size_t contentLength = 0;
 
-				// Parseia Content-Length (case-insensitive)
-				std::istringstream hstream(headers);
-				std::string hline;
-				while (std::getline(hstream, hline)) {
-					if (!hline.empty() && hline.back() == '\r') hline.pop_back();
-					std::string lower;
-					lower.reserve(hline.size());
-					for (char c : hline) lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-					if (lower.starts_with("content-length:")) {
-						std::string val = hline.substr(15);
-						while (!val.empty() && val.front() == ' ') val.erase(val.begin());
-						try {
-							contentLength = std::stoul(val);
-						} catch (const std::exception&) {
-							contentLength = 0;
-						}
-						break;
-					}
-				}
+			                       // Parseia Content-Length (case-insensitive)
+			                       std::istringstream hstream(headers);
+			                       std::string hline;
+			                       while (std::getline(hstream, hline)) {
+				                       if (!hline.empty() && hline.back() == '\r')
+					                       hline.pop_back();
+				                       std::string lower;
+				                       lower.reserve(hline.size());
+				                       for (char c : hline)
+					                       lower += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+				                       if (lower.starts_with("content-length:")) {
+					                       std::string val = hline.substr(15);
+					                       while (!val.empty() && val.front() == ' ')
+						                       val.erase(val.begin());
+					                       try {
+						                       contentLength = std::stoul(val);
+					                       } catch (const std::exception&) {
+						                       contentLength = 0;
+					                       }
+					                       break;
+				                       }
+			                       }
 
-				// Obtem quaisquer dados do corpo ja no buffer
-				auto bodyData = std::make_shared<std::string>();
-				size_t remaining = buf->size();
-				if (remaining > 0) {
-					bodyData->resize(remaining);
-					stream.read(bodyData->data(), static_cast<std::streamsize>(remaining));
-				}
+			                       // Obtem quaisquer dados do corpo ja no buffer
+			                       auto bodyData = std::make_shared<std::string>();
+			                       size_t remaining = buf->size();
+			                       if (remaining > 0) {
+				                       bodyData->resize(remaining);
+				                       stream.read(bodyData->data(), static_cast<std::streamsize>(remaining));
+			                       }
 
-				if (bodyData->size() >= contentLength) {
-					bodyData->resize(contentLength);
-					routeRequest(socket, method, path, headers, *bodyData);
-				} else if (contentLength > 0) {
-					size_t toRead = contentLength - bodyData->size();
-					auto extraBuf = std::make_shared<std::vector<char>>(toRead);
-					asio::async_read(*socket, asio::buffer(*extraBuf),
-						[this, socket, method, path, headers, bodyData, extraBuf]
-						(const std::error_code& ec2, size_t /*bytes*/) {
-							if (ec2) return;
-							bodyData->append(extraBuf->begin(), extraBuf->end());
-							routeRequest(socket, method, path, headers, *bodyData);
-						});
-				} else {
-					routeRequest(socket, method, path, headers, "");
-				}
-			} else {
-				routeRequest(socket, method, path, headers, "");
-			}
-		});
+			                       if (bodyData->size() >= contentLength) {
+				                       bodyData->resize(contentLength);
+				                       routeRequest(socket, method, path, headers, *bodyData);
+			                       } else if (contentLength > 0) {
+				                       size_t toRead = contentLength - bodyData->size();
+				                       auto extraBuf = std::make_shared<std::vector<char>>(toRead);
+				                       asio::async_read(*socket, asio::buffer(*extraBuf),
+				                                        [this, socket, method, path, headers, bodyData,
+				                                         extraBuf](const std::error_code& ec2, size_t /*bytes*/) {
+					                                        if (ec2)
+						                                        return;
+					                                        bodyData->append(extraBuf->begin(), extraBuf->end());
+					                                        routeRequest(socket, method, path, headers, *bodyData);
+				                                        });
+			                       } else {
+				                       routeRequest(socket, method, path, headers, "");
+			                       }
+		                       } else {
+			                       routeRequest(socket, method, path, headers, "");
+		                       }
+	                       });
 }
 
 // ============================================================================
 // Roteamento de Requisicoes
 // ============================================================================
 
-void WebServer::routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
-							 const std::string& method, const std::string& path,
-							 const std::string& /*headers*/, const std::string& body) {
+void WebServer::routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket, const std::string& method,
+                             const std::string& path, const std::string& /*headers*/, const std::string& body) {
 	spdlog::info("[WebServer] {} {}", method, path);
 
 	// --- OPTIONS (CORS Preflight) ---
@@ -259,19 +259,19 @@ void WebServer::routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
 		std::ostringstream oss;
 		std::string allowedOrigin = "http://localhost:" + std::to_string(m_port);
 		oss << "HTTP/1.1 204 No Content\r\n"
-			<< "Access-Control-Allow-Origin: " << allowedOrigin << "\r\n"
-			<< "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
-			<< "Access-Control-Allow-Headers: Content-Type\r\n"
-			<< "Access-Control-Max-Age: 86400\r\n"
-			<< "Content-Length: 0\r\n"
-			<< "Connection: close\r\n"
-			<< "\r\n";
+		    << "Access-Control-Allow-Origin: " << allowedOrigin << "\r\n"
+		    << "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+		    << "Access-Control-Allow-Headers: Content-Type\r\n"
+		    << "Access-Control-Max-Age: 86400\r\n"
+		    << "Content-Length: 0\r\n"
+		    << "Connection: close\r\n"
+		    << "\r\n";
 		auto response = std::make_shared<std::string>(oss.str());
 		asio::async_write(*socket, asio::buffer(*response),
-			[socket, response](const std::error_code& /*ec*/, size_t /*bytes*/) {
-				std::error_code shutdownEc;
-				socket->shutdown(asio::ip::tcp::socket::shutdown_both, shutdownEc);
-			});
+		                  [socket, response](const std::error_code& /*ec*/, size_t /*bytes*/) {
+			                  std::error_code shutdownEc;
+			                  socket->shutdown(asio::ip::tcp::socket::shutdown_both, shutdownEc);
+		                  });
 		return;
 	}
 
@@ -327,7 +327,7 @@ void WebServer::routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
 		// --- POST /api/tool/{name}/run ---
 		if (path.starts_with("/api/tool/") && path.ends_with("/run")) {
 			// Extrai o nome da ferramenta do caminho: /api/tool/{toolName}/run
-			std::string toolPath = path.substr(10); // after "/api/tool/"
+			std::string toolPath = path.substr(10);  // after "/api/tool/"
 			auto slashPos = toolPath.find('/');
 			std::string toolName = (slashPos != std::string::npos) ? toolPath.substr(0, slashPos) : "";
 
@@ -446,7 +446,7 @@ void WebServer::routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
 				std::string oxrPath = json.value("oxrPath", "");
 				if (oxrPath.empty()) {
 					sendResponseAndClose(socket, 400, "application/json",
-						R"({"status":"error","message":"oxrPath is required"})");
+					                     R"({"status":"error","message":"oxrPath is required"})");
 					return;
 				}
 
@@ -521,8 +521,7 @@ void WebServer::routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
 				m_watchPlayer.setSpeed(speed);
 				sendResponseAndClose(socket, 200, "application/json", R"({"status":"ok"})");
 			} catch (...) {
-				sendResponseAndClose(socket, 400, "application/json",
-					R"({"status":"error","message":"Invalid JSON"})");
+				sendResponseAndClose(socket, 400, "application/json", R"({"status":"error","message":"Invalid JSON"})");
 			}
 			return;
 		}
@@ -534,8 +533,7 @@ void WebServer::routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
 				m_watchPlayer.seek(frame);
 				sendResponseAndClose(socket, 200, "application/json", R"({"status":"ok"})");
 			} catch (...) {
-				sendResponseAndClose(socket, 400, "application/json",
-					R"({"status":"error","message":"Invalid JSON"})");
+				sendResponseAndClose(socket, 400, "application/json", R"({"status":"error","message":"Invalid JSON"})");
 			}
 			return;
 		}
@@ -546,15 +544,13 @@ void WebServer::routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
 		// fecha a janela do WebView2).
 		if (path == "/api/shutdown") {
 			spdlog::info("Encerramento solicitado via /api/shutdown");
-			sendResponseAndClose(socket, 200, "application/json",
-				R"({"status":"ok","message":"shutting down"})");
+			sendResponseAndClose(socket, 200, "application/json", R"({"status":"ok","message":"shutting down"})");
 			std::raise(SIGTERM);
 			return;
 		}
 
 		spdlog::warn("[WebServer] Unhandled POST route: {}", path);
-		sendResponseAndClose(socket, 404, "application/json",
-			R"({"status":"error","message":"POST route not found"})");
+		sendResponseAndClose(socket, 404, "application/json", R"({"status":"error","message":"POST route not found"})");
 		return;
 	}
 
@@ -580,7 +576,8 @@ void WebServer::routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
 			// Parsing simples de parametros de consulta
 			auto findParam = [&](const std::string& name) -> std::string {
 				auto pos = query.find(name + "=");
-				if (pos == std::string::npos) return "";
+				if (pos == std::string::npos)
+					return "";
 				pos += name.size() + 1;
 				auto end = query.find('&', pos);
 				return query.substr(pos, end == std::string::npos ? std::string::npos : end - pos);
@@ -588,8 +585,10 @@ void WebServer::routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
 			auto limitStr = findParam("limit");
 			auto offsetStr = findParam("offset");
 			try {
-				if (!limitStr.empty()) limit = std::clamp(std::stoi(limitStr), 1, 500);
-				if (!offsetStr.empty()) offset = std::max(0, std::stoi(offsetStr));
+				if (!limitStr.empty())
+					limit = std::clamp(std::stoi(limitStr), 1, 500);
+				if (!offsetStr.empty())
+					offset = std::max(0, std::stoi(offsetStr));
 			} catch (const std::exception&) {
 				// Ignora parametros malformados, usa valores padrao
 			}
@@ -654,51 +653,59 @@ void WebServer::routeRequest(std::shared_ptr<asio::ip::tcp::socket> socket,
 // Respostas HTTP
 // ============================================================================
 
-void WebServer::sendResponseAndClose(std::shared_ptr<asio::ip::tcp::socket> socket,
-									 int statusCode, const std::string& contentType,
-									 const std::string& body) {
+void WebServer::sendResponseAndClose(std::shared_ptr<asio::ip::tcp::socket> socket, int statusCode,
+                                     const std::string& contentType, const std::string& body) {
 	std::string statusText;
 	switch (statusCode) {
-		case 200: statusText = "OK"; break;
-		case 400: statusText = "Bad Request"; break;
-		case 404: statusText = "Not Found"; break;
-		case 405: statusText = "Method Not Allowed"; break;
-		case 409: statusText = "Conflict"; break;
-		default:  statusText = "Error"; break;
+	case 200:
+		statusText = "OK";
+		break;
+	case 400:
+		statusText = "Bad Request";
+		break;
+	case 404:
+		statusText = "Not Found";
+		break;
+	case 405:
+		statusText = "Method Not Allowed";
+		break;
+	case 409:
+		statusText = "Conflict";
+		break;
+	default:
+		statusText = "Error";
+		break;
 	}
 
 	std::string allowedOrigin = "http://localhost:" + std::to_string(m_port);
 	std::ostringstream oss;
 	oss << "HTTP/1.1 " << statusCode << " " << statusText << "\r\n"
-		<< "Content-Type: " << contentType << "\r\n"
-		<< "Content-Length: " << body.size() << "\r\n"
-		<< "Access-Control-Allow-Origin: " << allowedOrigin << "\r\n"
-		<< "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
-		<< "Access-Control-Allow-Headers: Content-Type\r\n"
-		<< "Connection: close\r\n"
-		<< "\r\n"
-		<< body;
+	    << "Content-Type: " << contentType << "\r\n"
+	    << "Content-Length: " << body.size() << "\r\n"
+	    << "Access-Control-Allow-Origin: " << allowedOrigin << "\r\n"
+	    << "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+	    << "Access-Control-Allow-Headers: Content-Type\r\n"
+	    << "Connection: close\r\n"
+	    << "\r\n"
+	    << body;
 
 	auto response = std::make_shared<std::string>(oss.str());
 	asio::async_write(*socket, asio::buffer(*response),
-		[socket, response](const std::error_code& /*ec*/, size_t /*bytes*/) {
-			std::error_code shutdownEc;
-			socket->shutdown(asio::ip::tcp::socket::shutdown_both, shutdownEc);
-		});
+	                  [socket, response](const std::error_code& /*ec*/, size_t /*bytes*/) {
+		                  std::error_code shutdownEc;
+		                  socket->shutdown(asio::ip::tcp::socket::shutdown_both, shutdownEc);
+	                  });
 }
 
 // ============================================================================
 // Servico de Arquivos Estaticos
 // ============================================================================
 
-bool WebServer::serveStaticFile(std::shared_ptr<asio::ip::tcp::socket> socket,
-								const std::string& path) {
+bool WebServer::serveStaticFile(std::shared_ptr<asio::ip::tcp::socket> socket, const std::string& path) {
 	// Seguranca: previne travessia de diretorio
 	// Rejeita caminhos com "..", componentes URL-encoded suspeitos, e caminhos absolutos
-	if (path.find("..") != std::string::npos ||
-		path.find("%2e") != std::string::npos ||
-		path.find("%2E") != std::string::npos ||
-		path.find('\0') != std::string::npos) {
+	if (path.find("..") != std::string::npos || path.find("%2e") != std::string::npos ||
+	    path.find("%2E") != std::string::npos || path.find('\0') != std::string::npos) {
 		sendResponseAndClose(socket, 403, "text/plain", "Forbidden");
 		return true;
 	}
@@ -742,8 +749,7 @@ bool WebServer::serveStaticFile(std::shared_ptr<asio::ip::tcp::socket> socket,
 	// Verifica que o arquivo esta dentro do webRoot
 	auto rootStr = canonicalRoot.string();
 	auto fileStr = canonicalFile.string();
-	if (fileStr.size() < rootStr.size() ||
-		fileStr.compare(0, rootStr.size(), rootStr) != 0) {
+	if (fileStr.size() < rootStr.size() || fileStr.compare(0, rootStr.size(), rootStr) != 0) {
 		spdlog::warn("[WebServer] Path traversal attempt blocked: {} escapes {}", fileStr, rootStr);
 		sendResponseAndClose(socket, 403, "text/plain", "Forbidden");
 		return true;
@@ -755,8 +761,7 @@ bool WebServer::serveStaticFile(std::shared_ptr<asio::ip::tcp::socket> socket,
 		return false;
 	}
 
-	std::string content((std::istreambuf_iterator<char>(file)),
-						 std::istreambuf_iterator<char>());
+	std::string content((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 
 	std::string mime = getMimeType(filePath.string());
 	sendResponseAndClose(socket, 200, mime, content);
@@ -764,14 +769,22 @@ bool WebServer::serveStaticFile(std::shared_ptr<asio::ip::tcp::socket> socket,
 }
 
 std::string WebServer::getMimeType(const std::string& path) {
-	if (path.ends_with(".html") || path.ends_with(".htm")) return "text/html; charset=utf-8";
-	if (path.ends_with(".css"))  return "text/css; charset=utf-8";
-	if (path.ends_with(".js"))   return "application/javascript; charset=utf-8";
-	if (path.ends_with(".json")) return "application/json";
-	if (path.ends_with(".png"))  return "image/png";
-	if (path.ends_with(".jpg") || path.ends_with(".jpeg")) return "image/jpeg";
-	if (path.ends_with(".svg"))  return "image/svg+xml";
-	if (path.ends_with(".ico"))  return "image/x-icon";
+	if (path.ends_with(".html") || path.ends_with(".htm"))
+		return "text/html; charset=utf-8";
+	if (path.ends_with(".css"))
+		return "text/css; charset=utf-8";
+	if (path.ends_with(".js"))
+		return "application/javascript; charset=utf-8";
+	if (path.ends_with(".json"))
+		return "application/json";
+	if (path.ends_with(".png"))
+		return "image/png";
+	if (path.ends_with(".jpg") || path.ends_with(".jpeg"))
+		return "image/jpeg";
+	if (path.ends_with(".svg"))
+		return "image/svg+xml";
+	if (path.ends_with(".ico"))
+		return "image/x-icon";
 	return "application/octet-stream";
 }
 
@@ -783,16 +796,16 @@ std::string WebServer::buildStatusJson() {
 	std::lock_guard<std::mutex> lock(m_statusMutex);
 
 	nlohmann::json j;
-	j["running"]          = m_status.running;
-	j["setupRequired"]    = m_status.setupRequired;
-	j["characterName"]    = m_status.characterName;
-	j["worldName"]        = m_status.worldName;
-	j["clientVersion"]    = m_status.clientVersion;
-	j["packetsCaptured"]  = m_status.packetsCaptured;
-	j["clientPackets"]    = m_status.clientPackets;
-	j["serverPackets"]    = m_status.serverPackets;
+	j["running"] = m_status.running;
+	j["setupRequired"] = m_status.setupRequired;
+	j["characterName"] = m_status.characterName;
+	j["worldName"] = m_status.worldName;
+	j["clientVersion"] = m_status.clientVersion;
+	j["packetsCaptured"] = m_status.packetsCaptured;
+	j["clientPackets"] = m_status.clientPackets;
+	j["serverPackets"] = m_status.serverPackets;
 	j["bytesTransferred"] = m_status.bytesTransferred;
-	j["startTime"]        = m_status.startTime;
+	j["startTime"] = m_status.startTime;
 
 	// Adiciona contagem de clientes SSE
 	{
@@ -806,40 +819,36 @@ std::string WebServer::buildStatusJson() {
 /// Serializa um PacketInfo para JSON (compartilhado entre pushPacket e buildPacketsJson)
 static nlohmann::json packetToJson(const PacketInfo& p) {
 	nlohmann::json pj;
-	pj["id"]         = p.id;
-	pj["messageId"]  = p.messageId;
-	pj["timestamp"]  = p.timestamp;
-	pj["direction"]  = p.direction;
-	pj["opcode"]     = p.opcode;
+	pj["id"] = p.id;
+	pj["messageId"] = p.messageId;
+	pj["timestamp"] = p.timestamp;
+	pj["direction"] = p.direction;
+	pj["opcode"] = p.opcode;
 	pj["opcodeName"] = p.opcodeName;
-	pj["size"]       = p.size;
-	pj["hexDump"]    = p.hexDump;
-	pj["summary"]    = p.summary;
+	pj["size"] = p.size;
+	pj["hexDump"] = p.hexDump;
+	pj["summary"] = p.summary;
 
 	// Serializa itens capturados
 	pj["items"] = nlohmann::json::array();
 	for (const auto& item : p.items) {
-		pj["items"].push_back({
-			{"id", item.itemId},
-			{"name", item.name},
-			{"isContainer", item.isContainer},
-			{"isStackable", item.isStackable},
-			{"count", item.count}
-		});
+		pj["items"].push_back({{"id", item.itemId},
+		                       {"name", item.name},
+		                       {"isContainer", item.isContainer},
+		                       {"isStackable", item.isStackable},
+		                       {"count", item.count}});
 	}
 
 	// Serializa outfits capturados
 	pj["outfits"] = nlohmann::json::array();
 	for (const auto& o : p.outfits) {
-		pj["outfits"].push_back({
-			{"lookType", o.lookType},
-			{"head", o.head},
-			{"body", o.body},
-			{"legs", o.legs},
-			{"feet", o.feet},
-			{"addons", o.addons},
-			{"mount", o.mount}
-		});
+		pj["outfits"].push_back({{"lookType", o.lookType},
+		                         {"head", o.head},
+		                         {"body", o.body},
+		                         {"legs", o.legs},
+		                         {"feet", o.feet},
+		                         {"addons", o.addons},
+		                         {"mount", o.mount}});
 	}
 
 	return pj;
@@ -851,9 +860,11 @@ std::string WebServer::buildPacketsJson(int limit, int offset) {
 	nlohmann::json j = nlohmann::json::array();
 
 	int start = static_cast<int>(m_packetHistory.size()) - offset - limit;
-	if (start < 0) start = 0;
+	if (start < 0)
+		start = 0;
 	int end = static_cast<int>(m_packetHistory.size()) - offset;
-	if (end < 0) end = 0;
+	if (end < 0)
+		end = 0;
 	if (end > static_cast<int>(m_packetHistory.size())) {
 		end = static_cast<int>(m_packetHistory.size());
 	}
@@ -873,14 +884,15 @@ std::string WebServer::buildPacketsJson(int limit, int offset) {
 void WebServer::startSSEStream(std::shared_ptr<asio::ip::tcp::socket> socket) {
 	// Envia headers SSE
 	std::string allowedOrigin = "http://localhost:" + std::to_string(m_port);
-	std::string headers =
-		"HTTP/1.1 200 OK\r\n"
-		"Content-Type: text/event-stream\r\n"
-		"Cache-Control: no-cache\r\n"
-		"Connection: keep-alive\r\n"
-		"Access-Control-Allow-Origin: " + allowedOrigin + "\r\n"
-		"X-Accel-Buffering: no\r\n"
-		"\r\n";
+	std::string headers = "HTTP/1.1 200 OK\r\n"
+	                      "Content-Type: text/event-stream\r\n"
+	                      "Cache-Control: no-cache\r\n"
+	                      "Connection: keep-alive\r\n"
+	                      "Access-Control-Allow-Origin: " +
+	                      allowedOrigin +
+	                      "\r\n"
+	                      "X-Accel-Buffering: no\r\n"
+	                      "\r\n";
 
 	auto headerBuf = std::make_shared<std::string>(std::move(headers));
 	auto client = std::make_shared<SSEClient>();
@@ -888,28 +900,27 @@ void WebServer::startSSEStream(std::shared_ptr<asio::ip::tcp::socket> socket) {
 	client->alive = true;
 
 	asio::async_write(*socket, asio::buffer(*headerBuf),
-		[this, socket, headerBuf, client](const std::error_code& ec, size_t /*bytes*/) {
-			if (ec) {
-				client->alive = false;
-				return;
-			}
+	                  [this, socket, headerBuf, client](const std::error_code& ec, size_t /*bytes*/) {
+		                  if (ec) {
+			                  client->alive = false;
+			                  return;
+		                  }
 
-			// Registra o cliente SSE
-			{
-				std::lock_guard<std::mutex> lock(m_sseClientsMutex);
-				m_sseClients.push_back(client);
-			}
+		                  // Registra o cliente SSE
+		                  {
+			                  std::lock_guard<std::mutex> lock(m_sseClientsMutex);
+			                  m_sseClients.push_back(client);
+		                  }
 
-			spdlog::info("[WebServer] SSE client connected (total: {})", m_sseClients.size());
+		                  spdlog::info("[WebServer] SSE client connected (total: {})", m_sseClients.size());
 
-			// Envia evento de status inicial
-			std::string statusJson = buildStatusJson();
-			sendSSEEvent(client, "status", statusJson);
-		});
+		                  // Envia evento de status inicial
+		                  std::string statusJson = buildStatusJson();
+		                  sendSSEEvent(client, "status", statusJson);
+	                  });
 }
 
-void WebServer::sendSSEEvent(std::shared_ptr<SSEClient> client, const std::string& event,
-							 const std::string& data) {
+void WebServer::sendSSEEvent(std::shared_ptr<SSEClient> client, const std::string& event, const std::string& data) {
 	if (!client->alive || !client->socket || !client->socket->is_open()) {
 		client->alive = false;
 		return;
@@ -935,15 +946,15 @@ void WebServer::drainSSEQueue(std::shared_ptr<SSEClient> client) {
 	client->writeQueue.pop_front();
 
 	asio::async_write(*client->socket, asio::buffer(*msgBuf),
-		[this, client, msgBuf](const std::error_code& ec, size_t /*bytes*/) {
-			if (ec) {
-				client->alive = false;
-				client->writing = false;
-				return;
-			}
-			// Continua drenando a fila
-			drainSSEQueue(client);
-		});
+	                  [this, client, msgBuf](const std::error_code& ec, size_t /*bytes*/) {
+		                  if (ec) {
+			                  client->alive = false;
+			                  client->writing = false;
+			                  return;
+		                  }
+		                  // Continua drenando a fila
+		                  drainSSEQueue(client);
+	                  });
 }
 
 void WebServer::broadcastSSE(const std::string& event, const std::string& data) {
@@ -960,7 +971,7 @@ void WebServer::broadcastSSE(const std::string& event, const std::string& data) 
 void WebServer::cleanupDeadClients() {
 	// Chamado com m_sseClientsMutex ja travado
 	auto it = std::remove_if(m_sseClients.begin(), m_sseClients.end(),
-		[](const std::shared_ptr<SSEClient>& c) { return !c->alive; });
+	                         [](const std::shared_ptr<SSEClient>& c) { return !c->alive; });
 
 	if (it != m_sseClients.end()) {
 		size_t removed = std::distance(it, m_sseClients.end());
@@ -991,9 +1002,7 @@ void WebServer::pushPacket(const PacketInfo& packet) {
 
 	// Despacha transmissao para a thread do io_context para seguranca de thread
 	auto jsonStr = std::make_shared<std::string>(safeDump(pj));
-	asio::post(m_io, [this, jsonStr]() {
-		broadcastSSE("packet", *jsonStr);
-	});
+	asio::post(m_io, [this, jsonStr]() { broadcastSSE("packet", *jsonStr); });
 }
 
 void WebServer::updateStatus(const SnifferStatus& status) {
@@ -1004,9 +1013,7 @@ void WebServer::updateStatus(const SnifferStatus& status) {
 
 	// Transmite atualizacao de status via SSE
 	auto jsonStr = std::make_shared<std::string>(buildStatusJson());
-	asio::post(m_io, [this, jsonStr]() {
-		broadcastSSE("status", *jsonStr);
-	});
+	asio::post(m_io, [this, jsonStr]() { broadcastSSE("status", *jsonStr); });
 }
 
 // ============================================================================
@@ -1018,30 +1025,24 @@ void WebServer::broadcastSystemLog(const std::string& level, const std::string& 
 	j["level"] = level;
 	j["message"] = message;
 	auto jsonStr = std::make_shared<std::string>(safeDump(j));
-	asio::post(m_io, [this, jsonStr]() {
-		broadcastSSE("system_log", *jsonStr);
-	});
+	asio::post(m_io, [this, jsonStr]() { broadcastSSE("system_log", *jsonStr); });
 }
 
 // ============================================================================
 // Suporte a Execucao de Ferramentas
 // ============================================================================
 
-void WebServer::broadcastToolLog(const std::string& toolName, const std::string& level,
-								 const std::string& message) {
+void WebServer::broadcastToolLog(const std::string& toolName, const std::string& level, const std::string& message) {
 	nlohmann::json j;
 	j["tool"] = toolName;
 	j["level"] = level;
 	j["message"] = message;
 	auto jsonStr = std::make_shared<std::string>(safeDump(j));
-	asio::post(m_io, [this, jsonStr]() {
-		broadcastSSE("tool_log", *jsonStr);
-	});
+	asio::post(m_io, [this, jsonStr]() { broadcastSSE("tool_log", *jsonStr); });
 }
 
-void WebServer::broadcastToolStatus(const std::string& toolName, const std::string& state,
-									const std::string& message,
-									const nlohmann::json& extra) {
+void WebServer::broadcastToolStatus(const std::string& toolName, const std::string& state, const std::string& message,
+                                    const nlohmann::json& extra) {
 	nlohmann::json j;
 	j["tool"] = toolName;
 	j["state"] = state;
@@ -1050,9 +1051,7 @@ void WebServer::broadcastToolStatus(const std::string& toolName, const std::stri
 		j.merge_patch(extra);
 	}
 	auto jsonStr = std::make_shared<std::string>(safeDump(j));
-	asio::post(m_io, [this, jsonStr]() {
-		broadcastSSE("tool_status", *jsonStr);
-	});
+	asio::post(m_io, [this, jsonStr]() { broadcastSSE("tool_status", *jsonStr); });
 }
 
 void WebServer::setToolRunning(const std::string& toolName) {
@@ -1072,16 +1071,11 @@ void WebServer::setToolIdle() {
 // ============================================================================
 
 void WebServer::processTrackerEvents(
-	const std::vector<CapturedExpEvent>& expEvents,
-	const std::vector<CapturedKillEvent>& killEvents,
-	const std::vector<CapturedImpactEvent>& impactEvents,
-	const std::vector<CapturedSupplyEvent>& supplyEvents,
-	const std::vector<CapturedLootEvent>& lootEvents,
-	const std::vector<CapturedPartyAnalyzerEvent>& partyEvents,
-	const std::vector<CapturedBestiaryEvent>& bestiaryEvents,
-	const std::vector<CapturedPreyEvent>& preyEvents,
-	const std::vector<CapturedMarketEvent>& marketEvents
-) {
+    const std::vector<CapturedExpEvent>& expEvents, const std::vector<CapturedKillEvent>& killEvents,
+    const std::vector<CapturedImpactEvent>& impactEvents, const std::vector<CapturedSupplyEvent>& supplyEvents,
+    const std::vector<CapturedLootEvent>& lootEvents, const std::vector<CapturedPartyAnalyzerEvent>& partyEvents,
+    const std::vector<CapturedBestiaryEvent>& bestiaryEvents, const std::vector<CapturedPreyEvent>& preyEvents,
+    const std::vector<CapturedMarketEvent>& marketEvents) {
 	bool changed = false;
 	nlohmann::json j;
 
@@ -1118,7 +1112,8 @@ void WebServer::processTrackerEvents(
 		for (const auto& s : supplyEvents) {
 			auto& entry = m_trackerState.suppliesUsed[s.itemId];
 			entry.itemId = s.itemId;
-			if (entry.name.empty()) entry.name = s.itemName;
+			if (entry.name.empty())
+				entry.name = s.itemName;
 			entry.count++;
 			changed = true;
 		}
@@ -1126,7 +1121,8 @@ void WebServer::processTrackerEvents(
 		for (const auto& l : lootEvents) {
 			auto& entry = m_trackerState.itemsLooted[l.itemId];
 			entry.itemId = l.itemId;
-			if (entry.name.empty()) entry.name = l.itemName;
+			if (entry.name.empty())
+				entry.name = l.itemName;
 			entry.count++;
 			changed = true;
 		}
@@ -1140,7 +1136,8 @@ void WebServer::processTrackerEvents(
 		for (const auto& b : bestiaryEvents) {
 			auto& entry = m_trackerState.bestiaryEntries[b.raceId];
 			entry.raceId = b.raceId;
-			if (!b.monsterName.empty()) entry.monsterName = b.monsterName;
+			if (!b.monsterName.empty())
+				entry.monsterName = b.monsterName;
 			entry.killCount = b.killCount;
 			entry.firstUnlock = b.firstUnlock;
 			entry.secondUnlock = b.secondUnlock;
@@ -1171,11 +1168,14 @@ void WebServer::processTrackerEvents(
 		for (const auto& mk : marketEvents) {
 			auto& offer = m_trackerState.marketOffers[mk.itemId];
 			offer.itemId = mk.itemId;
-			if (!mk.itemName.empty()) offer.itemName = mk.itemName;
+			if (!mk.itemName.empty())
+				offer.itemName = mk.itemName;
 			offer.buyOfferCount = mk.buyOfferCount;
 			offer.sellOfferCount = mk.sellOfferCount;
-			if (mk.bestBuyPrice > 0) offer.bestBuyPrice = mk.bestBuyPrice;
-			if (mk.bestSellPrice > 0) offer.bestSellPrice = mk.bestSellPrice;
+			if (mk.bestBuyPrice > 0)
+				offer.bestBuyPrice = mk.bestBuyPrice;
+			if (mk.bestSellPrice > 0)
+				offer.bestSellPrice = mk.bestSellPrice;
 			changed = true;
 		}
 
@@ -1186,9 +1186,7 @@ void WebServer::processTrackerEvents(
 
 	if (changed) {
 		auto jsonStr = std::make_shared<std::string>(safeDump(j));
-		asio::post(m_io, [this, jsonStr]() {
-			broadcastSSE("tracker", *jsonStr);
-		});
+		asio::post(m_io, [this, jsonStr]() { broadcastSSE("tracker", *jsonStr); });
 	}
 }
 
@@ -1200,9 +1198,7 @@ void WebServer::resetTrackerState() {
 		j = m_trackerState.toJson();
 	}
 	auto jsonStr = std::make_shared<std::string>(safeDump(j));
-	asio::post(m_io, [this, jsonStr]() {
-		broadcastSSE("tracker", *jsonStr);
-	});
+	asio::post(m_io, [this, jsonStr]() { broadcastSSE("tracker", *jsonStr); });
 }
 
-} // namespace ttrace::web
+}  // namespace ttrace::web

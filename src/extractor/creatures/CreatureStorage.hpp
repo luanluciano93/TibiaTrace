@@ -1,11 +1,11 @@
 #pragma once
 
-#include "extractor/creatures/Creature.hpp"
-
 #include <map>
 #include <memory>
 #include <optional>
 #include <vector>
+
+#include "extractor/creatures/Creature.hpp"
 
 namespace ttrace::extractor {
 
@@ -44,19 +44,13 @@ public:
 	}
 
 	// Remove uma criatura
-	bool removeCreature(uint32_t id) {
-		return m_creatures.erase(id) > 0;
-	}
+	bool removeCreature(uint32_t id) { return m_creatures.erase(id) > 0; }
 
 	// Limpa todas as criaturas
-	void clear() {
-		m_creatures.clear();
-	}
+	void clear() { m_creatures.clear(); }
 
 	// Retorna o numero de criaturas armazenadas
-	size_t getCount() const {
-		return m_creatures.size();
-	}
+	size_t getCount() const { return m_creatures.size(); }
 
 	// Obtem todas as criaturas
 	std::vector<Creature*> getAllCreatures() {
@@ -98,4 +92,4 @@ private:
 	std::map<uint32_t, std::unique_ptr<Creature>> m_creatures;
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

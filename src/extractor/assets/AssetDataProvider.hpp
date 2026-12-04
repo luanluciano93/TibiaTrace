@@ -59,7 +59,6 @@ private:
 	AssetDataProvider() = default;
 
 public:
-
 	// Carrega posicoes de NPCs do arquivo map-*.dat
 	bool loadMapData(const std::string& mapFilePath);
 
@@ -94,10 +93,13 @@ public:
 
 	// Estatisticas
 	size_t getNPCCount() const { return m_npcs.size(); }
+
 	size_t getMonsterCount() const { return m_monsters.size(); }
+
 	size_t getBossCount() const { return m_bosses.size(); }
 
 	bool hasMapData() const { return m_mapDataLoaded; }
+
 	bool hasStaticData() const { return m_staticDataLoaded; }
 
 private:
@@ -120,4 +122,4 @@ private:
 	bool m_staticDataLoaded = false;
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

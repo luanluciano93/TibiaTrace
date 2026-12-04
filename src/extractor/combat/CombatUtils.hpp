@@ -1,10 +1,11 @@
 #pragma once
 
-#include "CombatTypes.hpp"
-#include <string>
-#include <vector>
 #include <cmath>
 #include <random>
+#include <string>
+#include <vector>
+
+#include "CombatTypes.hpp"
 
 namespace ttrace::extractor::combat {
 
@@ -45,14 +46,16 @@ public:
 
 private:
 	static int32_t getRandomInt(int32_t min, int32_t max) {
-		if (min >= max) return min;
+		if (min >= max)
+			return min;
 		static thread_local std::mt19937 gen(std::random_device{}());
 		std::uniform_int_distribution<int32_t> dist(min, max);
 		return dist(gen);
 	}
 
 	static double getRandomDouble(double min, double max) {
-		if (min >= max) return min;
+		if (min >= max)
+			return min;
 		static thread_local std::mt19937 gen(std::random_device{}());
 		std::uniform_real_distribution<double> dist(min, max);
 		return dist(gen);
@@ -68,9 +71,7 @@ public:
 	 * Criar padrao de alvo unico (1x1)
 	 * Padrao: [2] (somente centro)
 	 */
-	static std::vector<std::vector<uint8_t>> createSingleTarget() {
-		return {{2}};
-	}
+	static std::vector<std::vector<uint8_t>> createSingleTarget() { return {{2}}; }
 
 	/**
 	 * Criar padrao de feixe (linha 1xN)
@@ -97,9 +98,9 @@ public:
 		std::vector<std::vector<uint8_t>> pattern;
 		for (auto i = 0; i < range; ++i) {
 			if (i == 0) {
-				pattern.push_back({1, 2, 1}); // Linha central
+				pattern.push_back({1, 2, 1});  // Linha central
 			} else {
-				pattern.push_back({1, 1, 1}); // Outras linhas
+				pattern.push_back({1, 1, 1});  // Outras linhas
 			}
 		}
 		return pattern;
@@ -118,7 +119,7 @@ public:
 		uint8_t center = radius;
 
 		std::vector<std::vector<uint8_t>> pattern(size, std::vector<uint8_t>(size, 1));
-		pattern[center][center] = 2; // Marcar centro
+		pattern[center][center] = 2;  // Marcar centro
 
 		return pattern;
 	}
@@ -170,10 +171,10 @@ public:
 
 		// Linhas horizontal e vertical
 		for (auto i = 0; i < size; ++i) {
-			pattern[center][i] = 1; // Horizontal
-			pattern[i][center] = 1; // Vertical
+			pattern[center][i] = 1;  // Horizontal
+			pattern[i][center] = 1;  // Vertical
 		}
-		pattern[center][center] = 2; // Centro
+		pattern[center][center] = 2;  // Centro
 
 		return pattern;
 	}
@@ -194,10 +195,10 @@ public:
 
 		// Linhas diagonais
 		for (auto i = 0; i < size; ++i) {
-			pattern[i][i] = 1;                    // Superior-esquerdo ao inferior-direito
-			pattern[i][size - 1 - i] = 1;         // Superior-direito ao inferior-esquerdo
+			pattern[i][i] = 1;             // Superior-esquerdo ao inferior-direito
+			pattern[i][size - 1 - i] = 1;  // Superior-direito ao inferior-esquerdo
 		}
-		pattern[center][center] = 2; // Centro
+		pattern[center][center] = 2;  // Centro
 
 		return pattern;
 	}
@@ -249,7 +250,7 @@ public:
 		// Encontrar e marcar centro como posicao do conjurador (2) mas nao afetado pela magia
 		uint8_t center = radius;
 		if (center < pattern.size() && center < pattern[center].size()) {
-			pattern[center][center] = 2; // Posicao do conjurador
+			pattern[center][center] = 2;  // Posicao do conjurador
 		}
 
 		return pattern;
@@ -263,46 +264,46 @@ public:
 		area.type = type;
 
 		switch (type) {
-			case AreaType::SINGLE_TARGET:
-				area.customPattern = createSingleTarget();
-				area.range = 1;
-				break;
-			case AreaType::BEAM:
-				area.customPattern = createBeam(param);
-				area.range = param;
-				break;
-			case AreaType::WAVE:
-				area.customPattern = createWave(param);
-				area.range = param;
-				area.width = 3;
-				break;
-			case AreaType::SQUARE:
-				area.customPattern = createSquare(param);
-				area.radius = param;
-				break;
-			case AreaType::CIRCLE:
-				area.customPattern = createCircle(param);
-				area.radius = param;
-				break;
-			case AreaType::CROSS:
-				area.customPattern = createCross(param);
-				area.radius = param;
-				break;
-			case AreaType::DIAGONAL:
-				area.customPattern = createDiagonalCross(param);
-				area.radius = param;
-				break;
-			case AreaType::CONE:
-				area.customPattern = createCone(param);
-				area.range = param;
-				break;
-			case AreaType::RING:
-				area.customPattern = createRing(param);
-				area.radius = param;
-				break;
-			default:
-				area.customPattern = createSingleTarget();
-				break;
+		case AreaType::SINGLE_TARGET:
+			area.customPattern = createSingleTarget();
+			area.range = 1;
+			break;
+		case AreaType::BEAM:
+			area.customPattern = createBeam(param);
+			area.range = param;
+			break;
+		case AreaType::WAVE:
+			area.customPattern = createWave(param);
+			area.range = param;
+			area.width = 3;
+			break;
+		case AreaType::SQUARE:
+			area.customPattern = createSquare(param);
+			area.radius = param;
+			break;
+		case AreaType::CIRCLE:
+			area.customPattern = createCircle(param);
+			area.radius = param;
+			break;
+		case AreaType::CROSS:
+			area.customPattern = createCross(param);
+			area.radius = param;
+			break;
+		case AreaType::DIAGONAL:
+			area.customPattern = createDiagonalCross(param);
+			area.radius = param;
+			break;
+		case AreaType::CONE:
+			area.customPattern = createCone(param);
+			area.range = param;
+			break;
+		case AreaType::RING:
+			area.customPattern = createRing(param);
+			area.radius = param;
+			break;
+		default:
+			area.customPattern = createSingleTarget();
+			break;
 		}
 
 		return area;
@@ -314,13 +315,22 @@ public:
  */
 class SpellBuilder {
 public:
-	SpellBuilder(const std::string& name) {
-		spell.name = name;
+	SpellBuilder(const std::string& name) { spell.name = name; }
+
+	SpellBuilder& setInterval(uint32_t ms) {
+		spell.interval = ms;
+		return *this;
 	}
 
-	SpellBuilder& setInterval(uint32_t ms) { spell.interval = ms; return *this; }
-	SpellBuilder& setChance(uint8_t pct) { spell.chance = pct; return *this; }
-	SpellBuilder& setRange(uint8_t sqms) { spell.range = sqms; return *this; }
+	SpellBuilder& setChance(uint8_t pct) {
+		spell.chance = pct;
+		return *this;
+	}
+
+	SpellBuilder& setRange(uint8_t sqms) {
+		spell.range = sqms;
+		return *this;
+	}
 
 	SpellBuilder& setDamage(int32_t min, int32_t max, CombatType type) {
 		spell.damage.minDamage = min;
@@ -344,11 +354,30 @@ public:
 		return *this;
 	}
 
-	SpellBuilder& setTargetType(TargetType type) { spell.targetType = type; return *this; }
-	SpellBuilder& setNeedTarget(bool need) { spell.needTarget = need; return *this; }
-	SpellBuilder& setNeedDirection(bool need) { spell.needDirection = need; return *this; }
-	SpellBuilder& setBlockable(bool block) { spell.blockable = block; return *this; }
-	SpellBuilder& setAggressive(bool aggro) { spell.aggressive = aggro; return *this; }
+	SpellBuilder& setTargetType(TargetType type) {
+		spell.targetType = type;
+		return *this;
+	}
+
+	SpellBuilder& setNeedTarget(bool need) {
+		spell.needTarget = need;
+		return *this;
+	}
+
+	SpellBuilder& setNeedDirection(bool need) {
+		spell.needDirection = need;
+		return *this;
+	}
+
+	SpellBuilder& setBlockable(bool block) {
+		spell.blockable = block;
+		return *this;
+	}
+
+	SpellBuilder& setAggressive(bool aggro) {
+		spell.aggressive = aggro;
+		return *this;
+	}
 
 	SpellBuilder& setEffects(uint16_t shoot, uint16_t area, uint16_t impact = 0) {
 		spell.shootEffect = shoot;
@@ -357,12 +386,35 @@ public:
 		return *this;
 	}
 
-	SpellBuilder& setSoundEffect(uint16_t sound) { spell.soundEffect = sound; return *this; }
+	SpellBuilder& setSoundEffect(uint16_t sound) {
+		spell.soundEffect = sound;
+		return *this;
+	}
 
-	SpellBuilder& setMelee() { spell.isMelee = true; spell.range = 1; spell.needTarget = true; return *this; }
-	SpellBuilder& setDistance() { spell.isDistance = true; spell.isMelee = false; return *this; }
-	SpellBuilder& setSpell() { spell.isSpell = true; spell.isMelee = false; return *this; }
-	SpellBuilder& setSupport() { spell.isSupport = true; spell.aggressive = false; return *this; }
+	SpellBuilder& setMelee() {
+		spell.isMelee = true;
+		spell.range = 1;
+		spell.needTarget = true;
+		return *this;
+	}
+
+	SpellBuilder& setDistance() {
+		spell.isDistance = true;
+		spell.isMelee = false;
+		return *this;
+	}
+
+	SpellBuilder& setSpell() {
+		spell.isSpell = true;
+		spell.isMelee = false;
+		return *this;
+	}
+
+	SpellBuilder& setSupport() {
+		spell.isSupport = true;
+		spell.aggressive = false;
+		return *this;
+	}
 
 	SpellBuilder& addCondition(const std::string& type, uint32_t duration, int32_t tickDmg = 0, uint32_t tickInt = 0) {
 		ConditionInfo condition;
@@ -380,4 +432,4 @@ private:
 	SpellData spell;
 };
 
-} // namespace ttrace::extractor::combat
+}  // namespace ttrace::extractor::combat

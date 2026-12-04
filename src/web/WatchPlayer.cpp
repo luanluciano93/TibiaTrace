@@ -1,10 +1,10 @@
 #include "web/WatchPlayer.hpp"
 
-#include "protocol/parsers/ServerPacketParser.hpp"
-#include "protocol/parsers/ClientPacketParser.hpp"
-
 #include <cstring>
 #include <spdlog/spdlog.h>
+
+#include "protocol/parsers/ClientPacketParser.hpp"
+#include "protocol/parsers/ServerPacketParser.hpp"
 
 namespace ttrace::web {
 
@@ -17,10 +17,12 @@ WatchPlayer::~WatchPlayer() {
 // ============================================================================
 
 uint16_t WatchPlayer::clientVersionToProtocol(const std::string& clientVersion) {
-	if (clientVersion.empty()) return 1511;
+	if (clientVersion.empty())
+		return 1511;
 
 	size_t dotPos = clientVersion.find('.');
-	if (dotPos == std::string::npos) return 1511;
+	if (dotPos == std::string::npos)
+		return 1511;
 
 	try {
 		int major = std::stoi(clientVersion.substr(0, dotPos));
@@ -97,7 +99,8 @@ bool WatchPlayer::readHeader(std::ifstream& file) {
 		return false;
 	}
 
-	if (!file) return false;
+	if (!file)
+		return false;
 
 	m_protocolVersion = clientVersionToProtocol(m_clientVersion);
 	return true;
@@ -105,20 +108,25 @@ bool WatchPlayer::readHeader(std::ifstream& file) {
 
 bool WatchPlayer::readFrame(std::ifstream& file, Frame& frame) {
 	file.read(reinterpret_cast<char*>(&frame.direction), sizeof(frame.direction));
-	if (!file || file.eof()) return false;
+	if (!file || file.eof())
+		return false;
 
 	file.read(reinterpret_cast<char*>(&frame.timestampMs), sizeof(frame.timestampMs));
-	if (!file) return false;
+	if (!file)
+		return false;
 
 	uint32_t payloadSize = 0;
 	file.read(reinterpret_cast<char*>(&payloadSize), sizeof(payloadSize));
-	if (!file) return false;
+	if (!file)
+		return false;
 
-	if (payloadSize == 0 || payloadSize > 65536) return false;
+	if (payloadSize == 0 || payloadSize > 65536)
+		return false;
 
 	frame.payload.resize(payloadSize);
 	file.read(reinterpret_cast<char*>(frame.payload.data()), payloadSize);
-	if (!file) return false;
+	if (!file)
+		return false;
 
 	return true;
 }
@@ -154,8 +162,8 @@ std::string WatchPlayer::load(const std::string& oxrPath) {
 	m_loaded = true;
 	m_currentFrame = 0;
 
-	spdlog::info("[WatchPlayer] Carregado: {} frames, duracao {}ms, versao {}, protocolo {}",
-				 m_frames.size(), m_totalDurationMs, m_clientVersion, m_protocolVersion);
+	spdlog::info("[WatchPlayer] Carregado: {} frames, duracao {}ms, versao {}, protocolo {}", m_frames.size(),
+	             m_totalDurationMs, m_clientVersion, m_protocolVersion);
 
 	notifyStatus();
 	return "";
@@ -173,7 +181,8 @@ void WatchPlayer::unload() {
 }
 
 void WatchPlayer::play() {
-	if (!m_loaded) return;
+	if (!m_loaded)
+		return;
 
 	if (m_paused) {
 		// Retomar de pause
@@ -183,7 +192,8 @@ void WatchPlayer::play() {
 		return;
 	}
 
-	if (m_playing.exchange(true)) return; // Atomicamente checa e seta para evitar race condition
+	if (m_playing.exchange(true))
+		return;  // Atomicamente checa e seta para evitar race condition
 
 	// Se ja terminou, voltar ao inicio
 	if (m_currentFrame >= m_frames.size()) {
@@ -202,13 +212,15 @@ void WatchPlayer::play() {
 }
 
 void WatchPlayer::pause() {
-	if (!m_playing || m_paused) return;
+	if (!m_playing || m_paused)
+		return;
 	m_paused = true;
 	notifyStatus();
 }
 
 void WatchPlayer::stop() {
-	if (!m_playing && !m_paused) return;
+	if (!m_playing && !m_paused)
+		return;
 
 	m_stopRequested = true;
 	m_paused = false;
@@ -225,14 +237,17 @@ void WatchPlayer::stop() {
 }
 
 void WatchPlayer::setSpeed(double speed) {
-	if (speed < 0.25) speed = 0.25;
-	if (speed > 16.0) speed = 16.0;
+	if (speed < 0.25)
+		speed = 0.25;
+	if (speed > 16.0)
+		speed = 16.0;
 	m_speed = speed;
 	notifyStatus();
 }
 
 void WatchPlayer::seek(size_t frameIndex) {
-	if (!m_loaded) return;
+	if (!m_loaded)
+		return;
 	if (frameIndex >= m_frames.size()) {
 		frameIndex = m_frames.size() > 0 ? m_frames.size() - 1 : 0;
 	}
@@ -289,7 +304,8 @@ void WatchPlayer::playbackLoop() {
 		if (m_paused) {
 			std::unique_lock lock(m_pauseMutex);
 			m_pauseCv.wait(lock, [this] { return !m_paused || m_stopRequested; });
-			if (m_stopRequested) break;
+			if (m_stopRequested)
+				break;
 			continue;
 		}
 
@@ -309,8 +325,10 @@ void WatchPlayer::playbackLoop() {
 				sleepMs -= chunk;
 			}
 
-			if (m_stopRequested) break;
-			if (m_paused) continue;
+			if (m_stopRequested)
+				break;
+			if (m_paused)
+				continue;
 		}
 
 		// Parsear o pacote atraves dos parsers de protocolo
@@ -319,12 +337,10 @@ void WatchPlayer::playbackLoop() {
 
 			if (frame.direction == 1) {
 				// Servidor -> Cliente
-				ttrace::protocol::parsers::ServerPacketParser::parseDecryptedServerPacket(
-					m_protocolVersion, packetSpan);
+				ttrace::protocol::parsers::ServerPacketParser::parseDecryptedServerPacket(m_protocolVersion, packetSpan);
 			} else {
 				// Cliente -> Servidor
-				ttrace::protocol::parsers::ClientPacketParser::parseDecryptedClientPacket(
-					m_protocolVersion, packetSpan);
+				ttrace::protocol::parsers::ClientPacketParser::parseDecryptedClientPacket(m_protocolVersion, packetSpan);
 			}
 		} catch (const std::exception& e) {
 			spdlog::debug("[WatchPlayer] Erro ao parsear frame {}: {}", frameIdx, e.what());
@@ -346,4 +362,4 @@ void WatchPlayer::playbackLoop() {
 	notifyStatus();
 }
 
-} // namespace ttrace::web
+}  // namespace ttrace::web

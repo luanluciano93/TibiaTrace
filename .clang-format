@@ -1,8 +1,9 @@
 # Configuração Clang-Format para Visual Studio 2026
+# O CI confere a formatação com o clang-format 19.1.7 (ver .github/workflows/build.yml)
 ---
 Language: Cpp
 BasedOnStyle: LLVM
-Standard: c++23
+Standard: Latest
 
 # Indentação
 IndentWidth: 2
@@ -103,7 +104,7 @@ IncludeCategories:
 # Outros
 Cpp11BracedListStyle: true
 FixNamespaceComments: true
-ReflowComments: true
+ReflowComments: false
 SortUsingDeclarations: true
 CompactNamespaces: false
 ConstructorInitializerIndentWidth: 4
@@ -127,9 +128,9 @@ BitFieldColonSpacing: Both
 InsertBraces: false
 InsertNewlineAtEOF: true
 IntegerLiteralSeparator:
-  Binary: 4
-  Decimal: 3
-  Hex: 4
+  Binary: 0
+  Decimal: 0
+  Hex: 0
 LambdaBodyIndentation: Signature
 LineEnding: LF
 PackConstructorInitializers: BinPack

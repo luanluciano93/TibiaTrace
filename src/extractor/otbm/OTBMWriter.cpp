@@ -1,4 +1,5 @@
 #include "extractor/otbm/OTBMWriter.hpp"
+
 #include "protocol/items/ItemDatabase.hpp"
 
 namespace ttrace::extractor {
@@ -22,12 +23,14 @@ void OTBMWriter::close() {
 }
 
 void OTBMWriter::writeRawByte(uint8_t value) {
-	if (!m_isOpen) return;
+	if (!m_isOpen)
+		return;
 	m_file.put(static_cast<char>(value));
 }
 
 void OTBMWriter::writeByte(uint8_t value) {
-	if (!m_isOpen) return;
+	if (!m_isOpen)
+		return;
 
 	// Escapar bytes especiais
 	if (value == OTBM_NODE_START || value == OTBM_NODE_END || value == OTBM_ESCAPE) {
@@ -80,14 +83,16 @@ void OTBMWriter::writePosition(const Position& pos) {
 }
 
 void OTBMWriter::startNode(OTBMNodeType type) {
-	if (!m_isOpen) return;
+	if (!m_isOpen)
+		return;
 	// NODE_START não deve ser escapado - é um marcador estrutural
 	writeRawByte(OTBM_NODE_START);
 	writeByte(static_cast<uint8_t>(type));
 }
 
 void OTBMWriter::endNode() {
-	if (!m_isOpen) return;
+	if (!m_isOpen)
+		return;
 	// NODE_END não deve ser escapado - é um marcador estrutural
 	writeRawByte(OTBM_NODE_END);
 }
@@ -103,7 +108,8 @@ void OTBMWriter::writeAttribute(OTBMAttribute attr, uint32_t value) {
 }
 
 void OTBMWriter::writeHeader(const std::string& /*description*/, uint16_t width, uint16_t height) {
-	if (!m_isOpen) return;
+	if (!m_isOpen)
+		return;
 
 	// Magic bytes do OTBM: 0x00 0x00 0x00 0x00 (ou "OTBM")
 	// Estes bytes NÃO devem ser escapados - ficam ANTES de qualquer node
@@ -213,8 +219,7 @@ void OTBMWriter::writeTile(const Position& pos, const Field& field) {
 	size_t objectCount = field.getObjectCount();
 	bool groundWritten = false;
 
-	spdlog::debug("[OTBMWriter] Escrevendo tile ({},{},{}) com {} objetos",
-				 pos.x, pos.y, pos.z, objectCount);
+	spdlog::debug("[OTBMWriter] Escrevendo tile ({},{},{}) com {} objetos", pos.x, pos.y, pos.z, objectCount);
 
 	for (size_t i = 0; i < objectCount; ++i) {
 		const ObjectInstance* obj = field.getObject(i);
@@ -241,7 +246,7 @@ void OTBMWriter::writeTile(const Position& pos, const Field& field) {
 }
 
 void OTBMWriter::writeTileArea(uint16_t baseX, uint16_t baseY, uint8_t z,
-								const std::vector<std::pair<Position, const Field*>>& tiles) {
+                               const std::vector<std::pair<Position, const Field*>>& tiles) {
 	if (tiles.empty()) {
 		return;
 	}
@@ -264,10 +269,10 @@ void OTBMWriter::writeTileArea(uint16_t baseX, uint16_t baseY, uint8_t z,
 	endNode();
 }
 
-void OTBMWriter::writeMap(const WorldMapStorage& worldMap,
-						  const std::string& mapDescription,
-						  const filters::ItemFilters* itemFilters) {
-	if (!m_isOpen) return;
+void OTBMWriter::writeMap(const WorldMapStorage& worldMap, const std::string& mapDescription,
+                          const filters::ItemFilters* itemFilters) {
+	if (!m_isOpen)
+		return;
 
 	// Armazena filtros para uso posterior
 	m_itemFilters = itemFilters;
@@ -287,12 +292,18 @@ void OTBMWriter::writeMap(const WorldMapStorage& worldMap,
 		uint16_t y = static_cast<uint16_t>((key >> 16) & 0xFFFF);
 		uint8_t z = static_cast<uint8_t>((key >> 32) & 0xFF);
 
-		if (x < minX) minX = x;
-		if (x > maxX) maxX = x;
-		if (y < minY) minY = y;
-		if (y > maxY) maxY = y;
-		if (z < minZ) minZ = z;
-		if (z > maxZ) maxZ = z;
+		if (x < minX)
+			minX = x;
+		if (x > maxX)
+			maxX = x;
+		if (y < minY)
+			minY = y;
+		if (y > maxY)
+			maxY = y;
+		if (z < minZ)
+			minZ = z;
+		if (z > maxZ)
+			maxZ = z;
 	}
 
 	spdlog::info("[OTBMWriter] ========================================");
@@ -339,9 +350,8 @@ void OTBMWriter::writeMap(const WorldMapStorage& worldMap,
 		// Calcula area base (256x256 tiles por area)
 		uint16_t areaX = (x / 256) * 256;
 		uint16_t areaY = (y / 256) * 256;
-		uint32_t areaKey = (static_cast<uint32_t>(z) << 24) |
-						   (static_cast<uint32_t>(areaY / 256) << 12) |
-						   static_cast<uint32_t>(areaX / 256);
+		uint32_t areaKey = (static_cast<uint32_t>(z) << 24) | (static_cast<uint32_t>(areaY / 256) << 12) |
+		                   static_cast<uint32_t>(areaX / 256);
 
 		areas[areaKey].emplace_back(pos, field.get());
 	}
@@ -382,4 +392,4 @@ void OTBMWriter::finalize() {
 	}
 }
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

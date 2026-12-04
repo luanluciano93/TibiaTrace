@@ -1,16 +1,15 @@
 #pragma once
 
-#include "protocol/codec/SessionState.hpp"
-#include "utils/Constants.hpp"
-
+#include <asio/io_context.hpp>
+#include <asio/ip/tcp.hpp>
 #include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
 #include <vector>
 
-#include <asio/io_context.hpp>
-#include <asio/ip/tcp.hpp>
+#include "protocol/codec/SessionState.hpp"
+#include "utils/Constants.hpp"
 
 class GameEndpointStore;
 
@@ -20,19 +19,17 @@ class SessionRecorder;
 
 class TcpProxy {
 public:
-	TcpProxy(
-		asio::io_context& io,
-		const std::string& listenAddr,
-		int listenPort,
-		GameEndpointStore&
-		store,
-		ttrace::recorder::SessionRecorder* recorder = nullptr
-	);
+	TcpProxy(asio::io_context& io, const std::string& listenAddr, int listenPort, GameEndpointStore& store,
+	         ttrace::recorder::SessionRecorder* recorder = nullptr);
 
 	void start();
+
 	unsigned short listenPort() const { return m_listenPort; }
+
 	void setRecorder(ttrace::recorder::SessionRecorder* recorder) { m_recorder = recorder; }
+
 	void setRsaKeyType(ttrace::utils::constants::RsaKeyType type) { m_rsaKeyType = type; }
+
 	void setCustomRsaModulusHex(const std::string& modulus) { m_customRsaModulusHex = modulus; }
 
 	/// Envia um pacote bruto (ja descriptografado) para o servidor ou cliente da sessao ativa.
@@ -42,27 +39,18 @@ public:
 	bool sendRawPacket(const std::string& direction, const std::vector<uint8_t>& rawPayload);
 
 private:
-
 	void scheduleNextAccept();
 	void connectClientToGameServer(std::shared_ptr<asio::ip::tcp::socket> client);
 
-	void onClientRead(
-		std::shared_ptr<asio::ip::tcp::socket> client,
-		std::shared_ptr<asio::ip::tcp::socket> server,
-		std::shared_ptr<ttrace::protocol::codec::SessionState> session,
-		std::shared_ptr<std::vector<uint8_t>> readBufClient
-	);
+	void onClientRead(std::shared_ptr<asio::ip::tcp::socket> client, std::shared_ptr<asio::ip::tcp::socket> server,
+	                  std::shared_ptr<ttrace::protocol::codec::SessionState> session,
+	                  std::shared_ptr<std::vector<uint8_t>> readBufClient);
 
-	void onServerRead(
-		std::shared_ptr<asio::ip::tcp::socket> client,
-		std::shared_ptr<asio::ip::tcp::socket> server,
-		std::shared_ptr<ttrace::protocol::codec::SessionState> session,
-		std::shared_ptr<std::vector<uint8_t>> readBufServer
-	);
+	void onServerRead(std::shared_ptr<asio::ip::tcp::socket> client, std::shared_ptr<asio::ip::tcp::socket> server,
+	                  std::shared_ptr<ttrace::protocol::codec::SessionState> session,
+	                  std::shared_ptr<std::vector<uint8_t>> readBufServer);
 
-	void processServerAccumulationBuffer(
-		ttrace::protocol::codec::SessionState& session
-	);
+	void processServerAccumulationBuffer(ttrace::protocol::codec::SessionState& session);
 
 	asio::io_context& m_io;
 	asio::ip::tcp::acceptor m_acceptor;

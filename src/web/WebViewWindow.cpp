@@ -3,18 +3,20 @@
 #include "web/WebViewWindow.hpp"
 
 #include <atomic>
-#include <string>
-
 #include <spdlog/spdlog.h>
+#include <string>
 
 // Headers do Windows
 #include <windows.h>
+
 #include <shellapi.h>
 
-// WebView2 + WIL
+// WebView2 + WIL (a ordem importa: WebView2.h precisa vir depois de wrl.h)
+// clang-format off
 #include <wil/com.h>
 #include <wrl.h>
 #include <WebView2.h>
+// clang-format on
 
 namespace ttrace::web {
 
@@ -33,7 +35,7 @@ bool g_webviewReady = false;
 
 constexpr wchar_t WINDOW_CLASS_NAME[] = L"TibiaTraceDashboard";
 
-} // namespace anonimo
+}  // namespace
 
 // ============================================================================
 // Procedimento da Janela
@@ -70,77 +72,82 @@ static bool initWebView2(HWND hwnd) {
 	std::wstring wUrl(g_url.begin(), g_url.end());
 
 	HRESULT hr = CreateCoreWebView2EnvironmentWithOptions(
-		nullptr, nullptr, nullptr,
-		Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
-			[hwnd, wUrl](HRESULT result, ICoreWebView2Environment* env) -> HRESULT {
-				if (FAILED(result) || !env) {
-					spdlog::error("[WebView2] Failed to create environment: 0x{:08X}", static_cast<unsigned>(result));
-					PostMessageW(hwnd, WM_CLOSE, 0, 0);
-					return result;
-				}
+	    nullptr, nullptr, nullptr,
+	    Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
+	        [hwnd, wUrl](HRESULT result, ICoreWebView2Environment* env) -> HRESULT {
+		        if (FAILED(result) || !env) {
+			        spdlog::error("[WebView2] Failed to create environment: 0x{:08X}", static_cast<unsigned>(result));
+			        PostMessageW(hwnd, WM_CLOSE, 0, 0);
+			        return result;
+		        }
 
-				env->CreateCoreWebView2Controller(hwnd,
-					Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
-						[hwnd, wUrl](HRESULT result, ICoreWebView2Controller* controller) -> HRESULT {
-							if (FAILED(result) || !controller) {
-								spdlog::error("[WebView2] Failed to create controller: 0x{:08X}", static_cast<unsigned>(result));
-								PostMessageW(hwnd, WM_CLOSE, 0, 0);
-								return result;
-							}
+		        env->CreateCoreWebView2Controller(
+		            hwnd, Microsoft::WRL::Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
+		                      [hwnd, wUrl](HRESULT result, ICoreWebView2Controller* controller) -> HRESULT {
+			                      if (FAILED(result) || !controller) {
+				                      spdlog::error("[WebView2] Failed to create controller: 0x{:08X}",
+				                                    static_cast<unsigned>(result));
+				                      PostMessageW(hwnd, WM_CLOSE, 0, 0);
+				                      return result;
+			                      }
 
-							g_controller = controller;
-							g_controller->get_CoreWebView2(&g_webview);
+			                      g_controller = controller;
+			                      g_controller->get_CoreWebView2(&g_webview);
 
-							// Configura as definicoes
-							wil::com_ptr<ICoreWebView2Settings> settings;
-							g_webview->get_Settings(&settings);
-							settings->put_IsScriptEnabled(TRUE);
-							settings->put_AreDefaultScriptDialogsEnabled(TRUE);
-							settings->put_IsWebMessageEnabled(TRUE);
-							settings->put_AreDevToolsEnabled(FALSE);
-							settings->put_IsStatusBarEnabled(FALSE);
+			                      // Configura as definicoes
+			                      wil::com_ptr<ICoreWebView2Settings> settings;
+			                      g_webview->get_Settings(&settings);
+			                      settings->put_IsScriptEnabled(TRUE);
+			                      settings->put_AreDefaultScriptDialogsEnabled(TRUE);
+			                      settings->put_IsWebMessageEnabled(TRUE);
+			                      settings->put_AreDevToolsEnabled(FALSE);
+			                      settings->put_IsStatusBarEnabled(FALSE);
 
-							// Redimensiona o WebView para preencher a janela
-							RECT bounds;
-							GetClientRect(hwnd, &bounds);
-							g_controller->put_Bounds(bounds);
+			                      // Redimensiona o WebView para preencher a janela
+			                      RECT bounds;
+			                      GetClientRect(hwnd, &bounds);
+			                      g_controller->put_Bounds(bounds);
 
-							// Recarrega automaticamente em caso de falha de navegacao (o servidor pode nao estar pronto ainda)
-							EventRegistrationToken navToken;
-							g_webview->add_NavigationCompleted(
-								Microsoft::WRL::Callback<ICoreWebView2NavigationCompletedEventHandler>(
-									[wUrl](ICoreWebView2* /*sender*/, ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
-										BOOL success = FALSE;
-										args->get_IsSuccess(&success);
-										if (!success) {
-											// Servidor ainda nao esta pronto — tentar novamente apos 500ms
-											spdlog::debug("[WebView2] Navigation failed, retrying in 500ms...");
-											HWND hw = g_dashboardHwnd.load();
-											if (hw) {
-												SetTimer(hw, 1, 500, [](HWND hwnd, UINT, UINT_PTR timerId, DWORD) {
-													KillTimer(hwnd, timerId);
-													if (g_webview) {
-														std::wstring url(g_url.begin(), g_url.end());
-														g_webview->Navigate(url.c_str());
-													}
-												});
-											}
-										}
-										return S_OK;
-									}).Get(),
-								&navToken);
+			                      // Recarrega automaticamente em caso de falha de navegacao (o servidor pode nao estar pronto ainda)
+			                      EventRegistrationToken navToken;
+			                      g_webview->add_NavigationCompleted(
+			                          Microsoft::WRL::Callback<ICoreWebView2NavigationCompletedEventHandler>(
+			                              [wUrl](ICoreWebView2* /*sender*/,
+			                                     ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
+				                              BOOL success = FALSE;
+				                              args->get_IsSuccess(&success);
+				                              if (!success) {
+					                              // Servidor ainda nao esta pronto — tentar novamente apos 500ms
+					                              spdlog::debug("[WebView2] Navigation failed, retrying in 500ms...");
+					                              HWND hw = g_dashboardHwnd.load();
+					                              if (hw) {
+						                              SetTimer(hw, 1, 500, [](HWND hwnd, UINT, UINT_PTR timerId, DWORD) {
+							                              KillTimer(hwnd, timerId);
+							                              if (g_webview) {
+								                              std::wstring url(g_url.begin(), g_url.end());
+								                              g_webview->Navigate(url.c_str());
+							                              }
+						                              });
+					                              }
+				                              }
+				                              return S_OK;
+			                              })
+			                              .Get(),
+			                          &navToken);
 
-							// Navega para o dashboard
-							g_webview->Navigate(wUrl.c_str());
-							g_webviewReady = true;
+			                      // Navega para o dashboard
+			                      g_webview->Navigate(wUrl.c_str());
+			                      g_webviewReady = true;
 
-							spdlog::info("[WebView2] Dashboard window ready");
+			                      spdlog::info("[WebView2] Dashboard window ready");
 
-							return S_OK;
-						}).Get());
+			                      return S_OK;
+		                      })
+		                      .Get());
 
-				return S_OK;
-			}).Get());
+		        return S_OK;
+	        })
+	        .Get());
 
 	if (FAILED(hr)) {
 		spdlog::error("[WebView2] CreateCoreWebView2EnvironmentWithOptions failed: 0x{:08X}", static_cast<unsigned>(hr));
@@ -169,15 +176,15 @@ int runWebViewWindow(const WebViewWindowConfig& config, std::function<void()> on
 
 	// Registra classe da janela
 	WNDCLASSEXW wc = {};
-	wc.cbSize        = sizeof(WNDCLASSEXW);
-	wc.lpfnWndProc   = WndProc;
-	wc.hInstance      = GetModuleHandleW(nullptr);
-	wc.lpszClassName  = WINDOW_CLASS_NAME;
-	HINSTANCE hInst   = GetModuleHandleW(nullptr);
-	wc.hIcon          = static_cast<HICON>(LoadImageW(hInst, MAKEINTRESOURCEW(101), IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_SHARED));
-	wc.hIconSm        = static_cast<HICON>(LoadImageW(hInst, MAKEINTRESOURCEW(101), IMAGE_ICON, 16, 16, LR_SHARED));
-	wc.hCursor        = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512)); // IDC_ARROW
-	wc.hbrBackground  = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
+	wc.cbSize = sizeof(WNDCLASSEXW);
+	wc.lpfnWndProc = WndProc;
+	wc.hInstance = GetModuleHandleW(nullptr);
+	wc.lpszClassName = WINDOW_CLASS_NAME;
+	HINSTANCE hInst = GetModuleHandleW(nullptr);
+	wc.hIcon = static_cast<HICON>(LoadImageW(hInst, MAKEINTRESOURCEW(101), IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_SHARED));
+	wc.hIconSm = static_cast<HICON>(LoadImageW(hInst, MAKEINTRESOURCEW(101), IMAGE_ICON, 16, 16, LR_SHARED));
+	wc.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));  // IDC_ARROW
+	wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
 
 	if (!RegisterClassExW(&wc)) {
 		DWORD err = GetLastError();
@@ -192,17 +199,8 @@ int runWebViewWindow(const WebViewWindowConfig& config, std::function<void()> on
 	std::wstring wTitle(config.title.begin(), config.title.end());
 
 	// Cria a janela
-	HWND hwnd = CreateWindowExW(
-		0,
-		WINDOW_CLASS_NAME,
-		wTitle.c_str(),
-		WS_OVERLAPPEDWINDOW,
-		CW_USEDEFAULT, CW_USEDEFAULT,
-		config.width, config.height,
-		nullptr, nullptr,
-		GetModuleHandleW(nullptr),
-		nullptr
-	);
+	HWND hwnd = CreateWindowExW(0, WINDOW_CLASS_NAME, wTitle.c_str(), WS_OVERLAPPEDWINDOW, CW_USEDEFAULT, CW_USEDEFAULT,
+	                            config.width, config.height, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
 
 	if (!hwnd) {
 		spdlog::error("[WebView2] CreateWindowExW failed: {}", GetLastError());
@@ -214,10 +212,13 @@ int runWebViewWindow(const WebViewWindowConfig& config, std::function<void()> on
 
 	// Define explicitamente o icone da janela (garante que apareca mesmo se a classe ja foi registrada)
 	HINSTANCE hInstIcon = GetModuleHandleW(nullptr);
-	HICON hIconBig = static_cast<HICON>(LoadImageW(hInstIcon, MAKEINTRESOURCEW(101), IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_SHARED));
+	HICON hIconBig = static_cast<HICON>(
+	    LoadImageW(hInstIcon, MAKEINTRESOURCEW(101), IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_SHARED));
 	HICON hIconSmall = static_cast<HICON>(LoadImageW(hInstIcon, MAKEINTRESOURCEW(101), IMAGE_ICON, 16, 16, LR_SHARED));
-	if (hIconBig)   SendMessageW(hwnd, WM_SETICON, ICON_BIG,   reinterpret_cast<LPARAM>(hIconBig));
-	if (hIconSmall) SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hIconSmall));
+	if (hIconBig)
+		SendMessageW(hwnd, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(hIconBig));
+	if (hIconSmall)
+		SendMessageW(hwnd, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(hIconSmall));
 
 	ShowWindow(hwnd, SW_SHOW);
 	UpdateWindow(hwnd);
@@ -261,6 +262,6 @@ void requestWebViewClose() {
 	}
 }
 
-} // namespace ttrace::web
+}  // namespace ttrace::web
 
-#endif // _WIN32
+#endif  // _WIN32

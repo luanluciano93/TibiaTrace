@@ -1,14 +1,15 @@
 #include "extractor/extractors/MonsterDataExtractor.hpp"
-#include "extractor/extractors/CreatureSoundMapper.hpp"
-#include "extractor/combat/CombatUtils.hpp"
-#include "protocol/items/ItemDatabase.hpp"
-#include "utils/StringUtils.hpp"
 
 #include <algorithm>
 #include <cctype>
 #include <filesystem>
 #include <fstream>
 #include <spdlog/spdlog.h>
+
+#include "extractor/combat/CombatUtils.hpp"
+#include "extractor/extractors/CreatureSoundMapper.hpp"
+#include "protocol/items/ItemDatabase.hpp"
+#include "utils/StringUtils.hpp"
 
 namespace ttrace::extractor {
 
@@ -26,7 +27,8 @@ std::string exportAreaPattern(const combat::AreaInfo& area) {
 		result += "\t\t\t";
 		for (size_t i = 0; i < row.size(); ++i) {
 			result += std::to_string(row[i]);
-			if (i < row.size() - 1) result += ", ";
+			if (i < row.size() - 1)
+				result += ", ";
 		}
 		result += ",\n";
 	}
@@ -40,7 +42,8 @@ std::string exportAreaPattern(const combat::AreaInfo& area) {
 void exportSpellToLua(std::ofstream& file, const combat::SpellData& spell, bool isFirst) {
 	using namespace combat;
 
-	if (!isFirst) file << ",\n";
+	if (!isFirst)
+		file << ",\n";
 
 	file << "\t{\n";
 	file << "\t\tname = \"" << spell.name << "\",\n";
@@ -110,7 +113,8 @@ void exportSpellToLua(std::ofstream& file, const combat::SpellData& spell, bool 
 				file << "\t\t\t\ttickInterval = " << cond.tickInterval << ",\n";
 			}
 			file << "\t\t\t}";
-			if (i < spell.conditions.size() - 1) file << ",";
+			if (i < spell.conditions.size() - 1)
+				file << ",";
 			file << "\n";
 		}
 		file << "\t\t},\n";
@@ -126,7 +130,7 @@ void exportSpellToLua(std::ofstream& file, const combat::SpellData& spell, bool 
 
 	file << "\t}";
 }
-} // anonymous namespace
+}  // anonymous namespace
 
 void MonsterDataExtractor::registerMonster(const Creature& creature) {
 	if (creature.type != CreatureType::Monster) {
@@ -240,7 +244,7 @@ void MonsterDataExtractor::registerMonster(const Creature& creature) {
 }
 
 void MonsterDataExtractor::registerLoot(const std::string& monsterName, uint16_t lookType, uint16_t lookTypeEx,
-										 const std::vector<std::pair<uint16_t, uint8_t>>& items) {
+                                        const std::vector<std::pair<uint16_t, uint8_t>>& items) {
 	if (monsterName.empty()) {
 		return;
 	}
@@ -285,8 +289,8 @@ void MonsterDataExtractor::registerLoot(const std::string& monsterName, uint16_t
 		}
 
 		m_monsters[key] = data;
-		spdlog::debug("[MonsterDataExtractor] New monster from KillTracker: '{}' with {} loot items",
-					 monsterName, items.size());
+		spdlog::debug("[MonsterDataExtractor] New monster from KillTracker: '{}' with {} loot items", monsterName,
+		              items.size());
 	} else {
 		// Monstro existente - atualizar dados de loot
 		MonsterData& data = it->second;
@@ -340,8 +344,8 @@ void MonsterDataExtractor::registerLoot(const std::string& monsterName, uint16_t
 			}
 		}
 
-		spdlog::debug("[MonsterDataExtractor] Updated loot for '{}': {} total kills, {} unique items",
-					 monsterName, data.killCount, data.loot.size());
+		spdlog::debug("[MonsterDataExtractor] Updated loot for '{}': {} total kills, {} unique items", monsterName,
+		              data.killCount, data.loot.size());
 	}
 }
 
@@ -361,11 +365,12 @@ bool MonsterDataExtractor::exportToLuaFiles(const std::string& directory) {
 			// Criar nome de arquivo a partir do nome do monstro (minusculas, espacos para underscores)
 			std::string filename = monster.name;
 			std::transform(filename.begin(), filename.end(), filename.begin(),
-				[](unsigned char c) { return std::tolower(c); });
+			               [](unsigned char c) { return std::tolower(c); });
 			std::replace(filename.begin(), filename.end(), ' ', '_');
 			// Remover quaisquer caracteres nao alfanumericos exceto underscores
 			filename.erase(std::remove_if(filename.begin(), filename.end(),
-				[](unsigned char c) { return !std::isalnum(c) && c != '_'; }), filename.end());
+			                              [](unsigned char c) { return !std::isalnum(c) && c != '_'; }),
+			               filename.end());
 
 			std::string filepath = directory + "/" + filename + ".lua";
 
@@ -478,11 +483,12 @@ bool MonsterDataExtractor::exportToLuaFiles(const std::string& directory) {
 					// Calcular chance estimada (dropCount / killCount * 100000)
 					uint32_t estimatedChance = 100000;  // Padrao 100%
 					if (monster.killCount > 0) {
-						estimatedChance = static_cast<uint32_t>(
-							(static_cast<double>(lootItem.dropCount) / monster.killCount) * 100000
-						);
-						if (estimatedChance < 1) estimatedChance = 1;
-						if (estimatedChance > 100000) estimatedChance = 100000;
+						estimatedChance = static_cast<uint32_t>((static_cast<double>(lootItem.dropCount) / monster.killCount) *
+						                                        100000);
+						if (estimatedChance < 1)
+							estimatedChance = 1;
+						if (estimatedChance > 100000)
+							estimatedChance = 100000;
 					}
 
 					// Obter nome do item do banco de dados
@@ -565,4 +571,4 @@ bool MonsterDataExtractor::exportToLuaFiles(const std::string& directory) {
 	}
 }
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

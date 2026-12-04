@@ -1,13 +1,12 @@
 #include "protocol/items/ItemDatabase.hpp"
 
-#include "protocol/items/AppearancesLoader.hpp"
-
-#include "appearances.pb.h"
-
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <vector>
+
+#include "appearances.pb.h"
+#include "protocol/items/AppearancesLoader.hpp"
 
 namespace ttrace::protocol::items {
 
@@ -27,7 +26,6 @@ const ItemType& ItemDatabase::getItemDatabase(uint16_t itemId) const {
 bool ItemDatabase::hasItem(uint16_t itemId) const {
 	return items_.find(itemId) != items_.end();
 }
-
 
 ItemType ItemDatabase::buildItemType(const tibia::protobuf::appearances::Appearance& object) const {
 	ItemType item;
@@ -65,9 +63,7 @@ ItemType ItemDatabase::buildItemType(const tibia::protobuf::appearances::Appeara
 	}
 
 	if (flags.has_upgradeclassification()) {
-		item.upgradeClassification = static_cast<uint8_t>(
-			flags.upgradeclassification().upgrade_classification()
-		);
+		item.upgradeClassification = static_cast<uint8_t>(flags.upgradeclassification().upgrade_classification());
 	}
 
 	if (flags.expire()) {
@@ -256,7 +252,7 @@ int ItemDatabase::getWeaponType(uint16_t itemId) const {
 			return static_cast<int>(flags.weapon_type());
 		}
 	}
-	return 0; // WEAPON_TYPE_NOWEAPON (sem arma)
+	return 0;  // WEAPON_TYPE_NOWEAPON (sem arma)
 }
 
 uint32_t ItemDatabase::getMinimumLevel(uint16_t itemId) const {
@@ -348,77 +344,113 @@ void ItemDatabase::logItemStatistics() const {
 		if (item.stackable) {
 			stackableCount++;
 
-			if (item.isContainer) stackableContainer++;
-			if (item.isFluidContainer) stackableFluidContainer++;
-			if (item.isSplash) stackableSplash++;
-			if (item.upgradeClassification > 0) stackableUpgradeable++;
-			if (item.isPodium) stackablePodium++;
-			if (item.wearOut) stackableWearOut++;
-			if (item.expire || item.expireStop || item.clockExpire) stackableExpire++;
-			if (item.isDecoKit) stackableDecoKit++;
+			if (item.isContainer)
+				stackableContainer++;
+			if (item.isFluidContainer)
+				stackableFluidContainer++;
+			if (item.isSplash)
+				stackableSplash++;
+			if (item.upgradeClassification > 0)
+				stackableUpgradeable++;
+			if (item.isPodium)
+				stackablePodium++;
+			if (item.wearOut)
+				stackableWearOut++;
+			if (item.expire || item.expireStop || item.clockExpire)
+				stackableExpire++;
+			if (item.isDecoKit)
+				stackableDecoKit++;
 		}
 
 		if (item.isContainer) {
 			containerCount++;
 
-			if (item.isFluidContainer) containerFluidContainer++;
-			if (item.isSplash) containerSplash++;
-			if (item.upgradeClassification > 0) containerUpgradeable++;
-			if (item.isPodium) containerPodium++;
-			if (item.wearOut) containerWearOut++;
-			if (item.expire || item.expireStop || item.clockExpire) containerExpire++;
-			if (item.isDecoKit) containerDecoKit++;
+			if (item.isFluidContainer)
+				containerFluidContainer++;
+			if (item.isSplash)
+				containerSplash++;
+			if (item.upgradeClassification > 0)
+				containerUpgradeable++;
+			if (item.isPodium)
+				containerPodium++;
+			if (item.wearOut)
+				containerWearOut++;
+			if (item.expire || item.expireStop || item.clockExpire)
+				containerExpire++;
+			if (item.isDecoKit)
+				containerDecoKit++;
 		}
 
 		if (item.isFluidContainer) {
 			fluidContainerCount++;
 
-			if (item.isSplash) fluidContainerSplash++;
-			if (item.upgradeClassification > 0) fluidContainerUpgradeable++;
-			if (item.isPodium) fluidContainerPodium++;
-			if (item.wearOut) fluidContainerWearOut++;
-			if (item.expire || item.expireStop || item.clockExpire) fluidContainerExpire++;
-			if (item.isDecoKit) fluidContainerDecoKit++;
+			if (item.isSplash)
+				fluidContainerSplash++;
+			if (item.upgradeClassification > 0)
+				fluidContainerUpgradeable++;
+			if (item.isPodium)
+				fluidContainerPodium++;
+			if (item.wearOut)
+				fluidContainerWearOut++;
+			if (item.expire || item.expireStop || item.clockExpire)
+				fluidContainerExpire++;
+			if (item.isDecoKit)
+				fluidContainerDecoKit++;
 		}
 
 		if (item.isSplash) {
 			splashCount++;
 
-			if (item.upgradeClassification > 0) splashUpgradeable++;
-			if (item.isPodium) splashPodium++;	
-			if (item.wearOut) splashWearOut++;
-			if (item.expire || item.expireStop || item.clockExpire) splashExpire++;
-			if (item.isDecoKit) splashDecoKit++;
+			if (item.upgradeClassification > 0)
+				splashUpgradeable++;
+			if (item.isPodium)
+				splashPodium++;
+			if (item.wearOut)
+				splashWearOut++;
+			if (item.expire || item.expireStop || item.clockExpire)
+				splashExpire++;
+			if (item.isDecoKit)
+				splashDecoKit++;
 		}
 
 		if (item.upgradeClassification > 0) {
 			upgradeableCount++;
 
-			if (item.isPodium) upgradeablePodium++;
-			if (item.wearOut) upgradeableWearOut++;
-			if (item.expire || item.expireStop || item.clockExpire) upgradeableExpire++;
-			if (item.isDecoKit) upgradeableDecoKit++;
+			if (item.isPodium)
+				upgradeablePodium++;
+			if (item.wearOut)
+				upgradeableWearOut++;
+			if (item.expire || item.expireStop || item.clockExpire)
+				upgradeableExpire++;
+			if (item.isDecoKit)
+				upgradeableDecoKit++;
 		}
 
 		if (item.isPodium) {
 			podiumCount++;
 
-			if (item.wearOut) podiumWearOut++;
-			if (item.expire || item.expireStop || item.clockExpire) podiumExpire++;
-			if (item.isDecoKit) podiumDecoKit++;
+			if (item.wearOut)
+				podiumWearOut++;
+			if (item.expire || item.expireStop || item.clockExpire)
+				podiumExpire++;
+			if (item.isDecoKit)
+				podiumDecoKit++;
 		}
 
 		if (item.wearOut) {
 			wearOutCount++;
 
-			if (item.expire || item.expireStop || item.clockExpire) wearOutExpire++;
-			if (item.isDecoKit) wearOutDecoKit++;
+			if (item.expire || item.expireStop || item.clockExpire)
+				wearOutExpire++;
+			if (item.isDecoKit)
+				wearOutDecoKit++;
 		}
 
 		if (item.expire || item.expireStop || item.clockExpire) {
 			expireCount++;
 
-			if (item.isDecoKit) expireDecoKit++;
+			if (item.isDecoKit)
+				expireDecoKit++;
 		}
 
 		if (item.isDecoKit) {
@@ -426,100 +458,60 @@ void ItemDatabase::logItemStatistics() const {
 		}
 	}
 
-	spdlog::debug(
-		"[ItemDatabase] Stats Stackable: stackable count = {}, "
-		"stackable + containers = {}, stackable + fluidContainer = {}, "
-		"stackable + splashCount = {}, stackable + upgradeable = {}, "
-		"stackable + podiums = {}, stackable + wearOut = {}, "
-		"stackable + expire = {}, stackable + decoKits = {}\n",
-		stackableCount,
-		stackableContainer, stackableFluidContainer,
-		stackableSplash, stackableUpgradeable,
-		stackablePodium, stackableWearOut,
-		stackableExpire, stackableDecoKit
-	);
+	spdlog::debug("[ItemDatabase] Stats Stackable: stackable count = {}, "
+	              "stackable + containers = {}, stackable + fluidContainer = {}, "
+	              "stackable + splashCount = {}, stackable + upgradeable = {}, "
+	              "stackable + podiums = {}, stackable + wearOut = {}, "
+	              "stackable + expire = {}, stackable + decoKits = {}\n",
+	              stackableCount, stackableContainer, stackableFluidContainer, stackableSplash, stackableUpgradeable,
+	              stackablePodium, stackableWearOut, stackableExpire, stackableDecoKit);
 
-	spdlog::debug(
-		"[ItemDatabase] Stats Containers: containers count = {}, "
-		"containers + fluidContainer = {}, "
-		"containers + splashCount = {}, containers + upgradeable = {}, "
-		"containers + podiums = {}, containers + wearOut = {}, "
-		"containers + expire = {}, containers + decoKits = {}\n",
-		containerCount,
-		containerFluidContainer,
-		containerSplash, containerUpgradeable,
-		containerPodium, containerWearOut,
-		containerExpire, containerDecoKit
-	);
+	spdlog::debug("[ItemDatabase] Stats Containers: containers count = {}, "
+	              "containers + fluidContainer = {}, "
+	              "containers + splashCount = {}, containers + upgradeable = {}, "
+	              "containers + podiums = {}, containers + wearOut = {}, "
+	              "containers + expire = {}, containers + decoKits = {}\n",
+	              containerCount, containerFluidContainer, containerSplash, containerUpgradeable, containerPodium,
+	              containerWearOut, containerExpire, containerDecoKit);
 
-	spdlog::debug(
-		"[ItemDatabase] Stats fluidContainer: fluidContainer count = {}, "
-		"fluidContainer + splashCount = {}, fluidContainer + upgradeable = {}, "
-		"fluidContainer + podiums = {}, fluidContainer + wearOut = {}, "
-		"fluidContainer + expire = {}, fluidContainer + decoKits = {}\n",
-		fluidContainerCount,
-		fluidContainerSplash, fluidContainerUpgradeable,
-		fluidContainerPodium, fluidContainerWearOut,
-		fluidContainerExpire, fluidContainerDecoKit
-	);
+	spdlog::debug("[ItemDatabase] Stats fluidContainer: fluidContainer count = {}, "
+	              "fluidContainer + splashCount = {}, fluidContainer + upgradeable = {}, "
+	              "fluidContainer + podiums = {}, fluidContainer + wearOut = {}, "
+	              "fluidContainer + expire = {}, fluidContainer + decoKits = {}\n",
+	              fluidContainerCount, fluidContainerSplash, fluidContainerUpgradeable, fluidContainerPodium,
+	              fluidContainerWearOut, fluidContainerExpire, fluidContainerDecoKit);
 
-	spdlog::debug(
-		"[ItemDatabase] Stats splash: splash count = {}, "
-		"splash + upgradeable = {}, "
-		"splash + podiums = {}, splash + wearOut = {}, "
-		"splash + expire = {}, splash + decoKits = {}\n",
-		splashCount,
-		splashUpgradeable,
-		splashPodium, splashWearOut,
-		splashExpire, splashDecoKit
-	);
+	spdlog::debug("[ItemDatabase] Stats splash: splash count = {}, "
+	              "splash + upgradeable = {}, "
+	              "splash + podiums = {}, splash + wearOut = {}, "
+	              "splash + expire = {}, splash + decoKits = {}\n",
+	              splashCount, splashUpgradeable, splashPodium, splashWearOut, splashExpire, splashDecoKit);
 
-	spdlog::debug(
-		"[ItemDatabase] Stats upgradeable: upgradeable count = {}, "
-		"upgradeable + podiums = {}, upgradeable + wearOut = {}, "
-		"upgradeable + expire = {}, upgradeable + decoKits = {}\n",
-		upgradeableCount,
-		upgradeablePodium, upgradeableWearOut,
-		upgradeableExpire, upgradeableDecoKit
-	);
+	spdlog::debug("[ItemDatabase] Stats upgradeable: upgradeable count = {}, "
+	              "upgradeable + podiums = {}, upgradeable + wearOut = {}, "
+	              "upgradeable + expire = {}, upgradeable + decoKits = {}\n",
+	              upgradeableCount, upgradeablePodium, upgradeableWearOut, upgradeableExpire, upgradeableDecoKit);
 
-	spdlog::debug(
-		"[ItemDatabase] Stats podium: podium count = {}, "
-		"podium + wearOut = {}, "
-		"podium + expire = {}, podium + decoKits = {}\n",
-		podiumCount,
-		podiumWearOut,
-		podiumExpire, podiumDecoKit
-	);
+	spdlog::debug("[ItemDatabase] Stats podium: podium count = {}, "
+	              "podium + wearOut = {}, "
+	              "podium + expire = {}, podium + decoKits = {}\n",
+	              podiumCount, podiumWearOut, podiumExpire, podiumDecoKit);
 
-	spdlog::debug(
-		"[ItemDatabase] Stats wearOut: wearOut count = {}, "
-		"wearOut + expire = {}, wearOut + decoKits = {}\n",
-		wearOutCount,
-		wearOutExpire, wearOutDecoKit
-	);
+	spdlog::debug("[ItemDatabase] Stats wearOut: wearOut count = {}, "
+	              "wearOut + expire = {}, wearOut + decoKits = {}\n",
+	              wearOutCount, wearOutExpire, wearOutDecoKit);
 
-	spdlog::debug(
-		"[ItemDatabase] Stats expire: expire count = {}, "
-		"expire + decoKits = {}\n",
-		expireCount,
-		expireDecoKit
-	);
+	spdlog::debug("[ItemDatabase] Stats expire: expire count = {}, "
+	              "expire + decoKits = {}\n",
+	              expireCount, expireDecoKit);
 
-	spdlog::debug(
-		"[ItemDatabase] Stats decoKit: decoKit count = {}\n",
-		decoKitCount
-	);
+	spdlog::debug("[ItemDatabase] Stats decoKit: decoKit count = {}\n", decoKitCount);
 
-	spdlog::info(
-		"[ItemDatabase] Stats: stackable={}, containers={}, fluidContainer={}, splashCount={}, upgradeable={}",
-		stackableCount, containerCount, fluidContainerCount, splashCount, upgradeableCount
-	);
+	spdlog::info("[ItemDatabase] Stats: stackable={}, containers={}, fluidContainer={}, splashCount={}, upgradeable={}",
+	             stackableCount, containerCount, fluidContainerCount, splashCount, upgradeableCount);
 
-	spdlog::info(
-		"[ItemDatabase] Special: podiums={}, wearOut={}, expire={}, decoKits={}",
-		podiumCount, wearOutCount, expireCount, decoKitCount
-	);
+	spdlog::info("[ItemDatabase] Special: podiums={}, wearOut={}, expire={}, decoKits={}", podiumCount, wearOutCount,
+	             expireCount, decoKitCount);
 }
 
 bool ItemDatabase::exportAllItemsToFile(const std::string& filepath) const {
@@ -551,10 +543,18 @@ bool ItemDatabase::exportAllItemsToFile(const std::string& filepath) const {
 		escaped.reserve(text.size());
 		for (char c : text) {
 			switch (c) {
-				case '&':  escaped += "&amp;";  break;
-				case '<':  escaped += "&lt;";   break;
-				case '>':  escaped += "&gt;";   break;
-				default:   escaped += c;		break;
+			case '&':
+				escaped += "&amp;";
+				break;
+			case '<':
+				escaped += "&lt;";
+				break;
+			case '>':
+				escaped += "&gt;";
+				break;
+			default:
+				escaped += c;
+				break;
 			}
 		}
 		return escaped;
@@ -563,86 +563,142 @@ bool ItemDatabase::exportAllItemsToFile(const std::string& filepath) const {
 	// Auxiliar para converter enum PLAYER_ACTION para string
 	auto playerActionToString = [](int action) -> std::string {
 		switch (action) {
-			case 0: return "none";
-			case 1: return "look";
-			case 2: return "use";
-			case 3: return "open";
-			case 4: return "autowalk_highlight";
-			default: return std::to_string(action);
+		case 0:
+			return "none";
+		case 1:
+			return "look";
+		case 2:
+			return "use";
+		case 3:
+			return "open";
+		case 4:
+			return "autowalk_highlight";
+		default:
+			return std::to_string(action);
 		}
 	};
 
 	// Auxiliar para converter enum ITEM_CATEGORY para string
 	auto itemCategoryToString = [](int category) -> std::string {
 		switch (category) {
-			case 1: return "armors";
-			case 2: return "amulets";
-			case 3: return "boots";
-			case 4: return "containers";
-			case 5: return "decoration";
-			case 6: return "food";
-			case 7: return "helmets_hats";
-			case 8: return "legs";
-			case 9: return "others";
-			case 10: return "potions";
-			case 11: return "rings";
-			case 12: return "runes";
-			case 13: return "shields";
-			case 14: return "tools";
-			case 15: return "valuables";
-			case 16: return "ammunition";
-			case 17: return "axes";
-			case 18: return "clubs";
-			case 19: return "distance_weapons";
-			case 20: return "swords";
-			case 21: return "wands_rods";
-			case 22: return "premium_scrolls";
-			case 23: return "tibia_coins";
-			case 24: return "creature_products";
-			case 25: return "quiver";
-			case 26: return "soul_cores";
-			case 27: return "fist_weapons";
-			default: return std::to_string(category);
+		case 1:
+			return "armors";
+		case 2:
+			return "amulets";
+		case 3:
+			return "boots";
+		case 4:
+			return "containers";
+		case 5:
+			return "decoration";
+		case 6:
+			return "food";
+		case 7:
+			return "helmets_hats";
+		case 8:
+			return "legs";
+		case 9:
+			return "others";
+		case 10:
+			return "potions";
+		case 11:
+			return "rings";
+		case 12:
+			return "runes";
+		case 13:
+			return "shields";
+		case 14:
+			return "tools";
+		case 15:
+			return "valuables";
+		case 16:
+			return "ammunition";
+		case 17:
+			return "axes";
+		case 18:
+			return "clubs";
+		case 19:
+			return "distance_weapons";
+		case 20:
+			return "swords";
+		case 21:
+			return "wands_rods";
+		case 22:
+			return "premium_scrolls";
+		case 23:
+			return "tibia_coins";
+		case 24:
+			return "creature_products";
+		case 25:
+			return "quiver";
+		case 26:
+			return "soul_cores";
+		case 27:
+			return "fist_weapons";
+		default:
+			return std::to_string(category);
 		}
 	};
 
 	// Auxiliar para converter enum WEAPON_TYPE para string
 	auto weaponTypeToString = [](int type) -> std::string {
 		switch (type) {
-			case 0: return "none";
-			case 1: return "sword";
-			case 2: return "axe";
-			case 3: return "club";
-			case 4: return "fist";
-			case 5: return "bow";
-			case 6: return "crossbow";
-			case 7: return "wand_rod";
-			case 8: return "throw";
-			default: return std::to_string(type);
+		case 0:
+			return "none";
+		case 1:
+			return "sword";
+		case 2:
+			return "axe";
+		case 3:
+			return "club";
+		case 4:
+			return "fist";
+		case 5:
+			return "bow";
+		case 6:
+			return "crossbow";
+		case 7:
+			return "wand_rod";
+		case 8:
+			return "throw";
+		default:
+			return std::to_string(type);
 		}
 	};
 
 	// Auxiliar para converter enum VOCATION para string
 	auto vocationToString = [](int vocation) -> std::string {
 		switch (vocation) {
-			case -1: return "any";
-			case 0: return "none";
-			case 1: return "knight";
-			case 2: return "paladin";
-			case 3: return "sorcerer";
-			case 4: return "druid";
-			case 5: return "monk";
-			case 10: return "promoted";
-			default: return std::to_string(vocation);
+		case -1:
+			return "any";
+		case 0:
+			return "none";
+		case 1:
+			return "knight";
+		case 2:
+			return "paladin";
+		case 3:
+			return "sorcerer";
+		case 4:
+			return "druid";
+		case 5:
+			return "monk";
+		case 10:
+			return "promoted";
+		default:
+			return std::to_string(vocation);
 		}
 	};
 
 	// Auxiliar para converter enum HOOK_TYPE para string
 	auto hookTypeToString = [](int hook) -> std::string {
 		switch (hook) {
-			case 1: return "south";
-			case 2: return "east";
-			default: return std::to_string(hook);
+		case 1:
+			return "south";
+		case 2:
+			return "east";
+		default:
+			return std::to_string(hook);
 		}
 	};
 
@@ -681,48 +737,90 @@ bool ItemDatabase::exportAllItemsToFile(const std::string& filepath) const {
 			const auto& flags = appearance->flags();
 
 			// Flags booleanas
-			if (flags.clip()) file << " clip=\"true\"";
-			if (flags.bottom()) file << " bottom=\"true\"";
-			if (flags.top()) file << " top=\"true\"";
-			if (flags.container()) file << " container=\"true\"";
-			if (flags.cumulative()) file << " stackable=\"true\"";
-			if (flags.usable()) file << " usable=\"true\"";
-			if (flags.forceuse()) file << " forceuse=\"true\"";
-			if (flags.multiuse()) file << " multiuse=\"true\"";
-			if (flags.liquidpool()) file << " liquidpool=\"true\"";
-			if (flags.unpass()) file << " unpass=\"true\"";
-			if (flags.unmove()) file << " unmove=\"true\"";
-			if (flags.unsight()) file << " unsight=\"true\"";
-			if (flags.avoid()) file << " avoid=\"true\"";
-			if (flags.no_movement_animation()) file << " no_movement_animation=\"true\"";
-			if (flags.take()) file << " take=\"true\"";
-			if (flags.liquidcontainer()) file << " liquidcontainer=\"true\"";
-			if (flags.hang()) file << " hang=\"true\"";
-			if (flags.rotate()) file << " rotate=\"true\"";
-			if (flags.dont_hide()) file << " dont_hide=\"true\"";
-			if (flags.translucent()) file << " translucent=\"true\"";
-			if (flags.lying_object()) file << " lying_object=\"true\"";
-			if (flags.animate_always()) file << " animate_always=\"true\"";
-			if (flags.fullbank()) file << " fullbank=\"true\"";
-			if (flags.ignore_look()) file << " ignore_look=\"true\"";
-			if (flags.wrap()) file << " wrap=\"true\"";
-			if (flags.unwrap()) file << " unwrap=\"true\"";
-			if (flags.topeffect()) file << " topeffect=\"true\"";
-			if (flags.corpse()) file << " corpse=\"true\"";
-			if (flags.player_corpse()) file << " player_corpse=\"true\"";
-			if (flags.ammo()) file << " ammo=\"true\"";
-			if (flags.show_off_socket()) file << " podium=\"true\"";
-			if (flags.reportable()) file << " reportable=\"true\"";
-			if (flags.reverse_addons_east()) file << " reverse_addons_east=\"true\"";
-			if (flags.reverse_addons_west()) file << " reverse_addons_west=\"true\"";
-			if (flags.reverse_addons_south()) file << " reverse_addons_south=\"true\"";
-			if (flags.reverse_addons_north()) file << " reverse_addons_north=\"true\"";
-			if (flags.wearout()) file << " wearout=\"true\"";
-			if (flags.clockexpire()) file << " clockexpire=\"true\"";
-			if (flags.expire()) file << " expire=\"true\"";
-			if (flags.expirestop()) file << " expirestop=\"true\"";
-			if (flags.deco_item_kit()) file << " deco_item_kit=\"true\"";
-			if (flags.dual_wielding()) file << " dual_wielding=\"true\"";
+			if (flags.clip())
+				file << " clip=\"true\"";
+			if (flags.bottom())
+				file << " bottom=\"true\"";
+			if (flags.top())
+				file << " top=\"true\"";
+			if (flags.container())
+				file << " container=\"true\"";
+			if (flags.cumulative())
+				file << " stackable=\"true\"";
+			if (flags.usable())
+				file << " usable=\"true\"";
+			if (flags.forceuse())
+				file << " forceuse=\"true\"";
+			if (flags.multiuse())
+				file << " multiuse=\"true\"";
+			if (flags.liquidpool())
+				file << " liquidpool=\"true\"";
+			if (flags.unpass())
+				file << " unpass=\"true\"";
+			if (flags.unmove())
+				file << " unmove=\"true\"";
+			if (flags.unsight())
+				file << " unsight=\"true\"";
+			if (flags.avoid())
+				file << " avoid=\"true\"";
+			if (flags.no_movement_animation())
+				file << " no_movement_animation=\"true\"";
+			if (flags.take())
+				file << " take=\"true\"";
+			if (flags.liquidcontainer())
+				file << " liquidcontainer=\"true\"";
+			if (flags.hang())
+				file << " hang=\"true\"";
+			if (flags.rotate())
+				file << " rotate=\"true\"";
+			if (flags.dont_hide())
+				file << " dont_hide=\"true\"";
+			if (flags.translucent())
+				file << " translucent=\"true\"";
+			if (flags.lying_object())
+				file << " lying_object=\"true\"";
+			if (flags.animate_always())
+				file << " animate_always=\"true\"";
+			if (flags.fullbank())
+				file << " fullbank=\"true\"";
+			if (flags.ignore_look())
+				file << " ignore_look=\"true\"";
+			if (flags.wrap())
+				file << " wrap=\"true\"";
+			if (flags.unwrap())
+				file << " unwrap=\"true\"";
+			if (flags.topeffect())
+				file << " topeffect=\"true\"";
+			if (flags.corpse())
+				file << " corpse=\"true\"";
+			if (flags.player_corpse())
+				file << " player_corpse=\"true\"";
+			if (flags.ammo())
+				file << " ammo=\"true\"";
+			if (flags.show_off_socket())
+				file << " podium=\"true\"";
+			if (flags.reportable())
+				file << " reportable=\"true\"";
+			if (flags.reverse_addons_east())
+				file << " reverse_addons_east=\"true\"";
+			if (flags.reverse_addons_west())
+				file << " reverse_addons_west=\"true\"";
+			if (flags.reverse_addons_south())
+				file << " reverse_addons_south=\"true\"";
+			if (flags.reverse_addons_north())
+				file << " reverse_addons_north=\"true\"";
+			if (flags.wearout())
+				file << " wearout=\"true\"";
+			if (flags.clockexpire())
+				file << " clockexpire=\"true\"";
+			if (flags.expire())
+				file << " expire=\"true\"";
+			if (flags.expirestop())
+				file << " expirestop=\"true\"";
+			if (flags.deco_item_kit())
+				file << " deco_item_kit=\"true\"";
+			if (flags.dual_wielding())
+				file << " dual_wielding=\"true\"";
 
 			// Banco (waypoints)
 			if (flags.has_bank()) {
@@ -840,7 +938,8 @@ bool ItemDatabase::exportAllItemsToFile(const std::string& filepath) const {
 			if (flags.restrict_to_vocation_size() > 0) {
 				file << " vocations=\"";
 				for (int i = 0; i < flags.restrict_to_vocation_size(); ++i) {
-					if (i > 0) file << ",";
+					if (i > 0)
+						file << ",";
 					file << vocationToString(flags.restrict_to_vocation(i));
 				}
 				file << "\"";
@@ -852,12 +951,18 @@ bool ItemDatabase::exportAllItemsToFile(const std::string& filepath) const {
 				for (int i = 0; i < flags.npcsaledata_size(); ++i) {
 					const auto& npc = flags.npcsaledata(i);
 					file << "\t\t<npc";
-					if (npc.has_name()) file << " name=\"" << escapeXML(npc.name()) << "\"";
-					if (npc.has_location()) file << " location=\"" << escapeXML(npc.location()) << "\"";
-					if (npc.has_sale_price()) file << " sale_price=\"" << npc.sale_price() << "\"";
-					if (npc.has_buy_price()) file << " buy_price=\"" << npc.buy_price() << "\"";
-					if (npc.has_currency_object_type_id()) file << " currency_id=\"" << npc.currency_object_type_id() << "\"";
-					if (npc.has_currency_quest_flag_display_name()) file << " currency_quest=\"" << escapeXML(npc.currency_quest_flag_display_name()) << "\"";
+					if (npc.has_name())
+						file << " name=\"" << escapeXML(npc.name()) << "\"";
+					if (npc.has_location())
+						file << " location=\"" << escapeXML(npc.location()) << "\"";
+					if (npc.has_sale_price())
+						file << " sale_price=\"" << npc.sale_price() << "\"";
+					if (npc.has_buy_price())
+						file << " buy_price=\"" << npc.buy_price() << "\"";
+					if (npc.has_currency_object_type_id())
+						file << " currency_id=\"" << npc.currency_object_type_id() << "\"";
+					if (npc.has_currency_quest_flag_display_name())
+						file << " currency_quest=\"" << escapeXML(npc.currency_quest_flag_display_name()) << "\"";
 					file << " />\n";
 				}
 				file << "\t</item>\n";
@@ -894,4 +999,4 @@ uint32_t ItemDatabase::getMaxMissileId() const {
 	return AppearancesLoader::getInstance().getMaxMissileId();
 }
 
-} // namespace ttrace::protocol::items
+}  // namespace ttrace::protocol::items

@@ -1,23 +1,22 @@
 #include "extractor/Extractor.hpp"
 
+#include <algorithm>
+
 #include "protocol/enums/ServerOpcodes.hpp"
 #include "protocol/parsers/NetworkMessage.hpp"
 #include "utils/Constants.hpp"
-
-#include <algorithm>
 #ifndef MAGIC_ENUM_RANGE_MIN
 #define MAGIC_ENUM_RANGE_MIN 0
 #endif
 #ifndef MAGIC_ENUM_RANGE_MAX
 #define MAGIC_ENUM_RANGE_MAX 255
 #endif
-#include <magic_enum.hpp>
 #include <filesystem>
 #include <fstream>
+#include <magic_enum.hpp>
 #include <set>
-#include <vector>
-
 #include <spdlog/spdlog.h>
+#include <vector>
 
 namespace ttrace::extractor {
 
@@ -100,7 +99,7 @@ uint16_t clientVersionToProtocol(const std::string& clientVersion) {
 		return 1511;
 	}
 }
-} // namespace anonimo
+}  // namespace
 
 std::string Extractor::opcodeName(uint8_t opcode) const {
 	const auto name = magic_enum::enum_name(static_cast<ttrace::protocol::enums::ServerOpcode>(opcode));
@@ -111,17 +110,17 @@ std::string Extractor::opcodeName(uint8_t opcode) const {
 }
 
 using ttrace::protocol::enums::ServerOpcode;
-using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_X;
-using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_Y;
-using ttrace::utils::constants::MAP_RANGE_RIGHT;
-using ttrace::utils::constants::MAP_RANGE_LEFT;
-using ttrace::utils::constants::MAP_RANGE_TOP;
-using ttrace::utils::constants::MAP_RANGE_BOTTOM;
-using ttrace::utils::constants::MAP_WIDTH;
 using ttrace::utils::constants::MAP_HEIGHT;
-using ttrace::utils::constants::MAP_MAX_LAYERS;
 using ttrace::utils::constants::MAP_INIT_SURFACE_LAYER;
 using ttrace::utils::constants::MAP_LAYER_VIEW_LIMIT;
+using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_X;
+using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_Y;
+using ttrace::utils::constants::MAP_MAX_LAYERS;
+using ttrace::utils::constants::MAP_RANGE_BOTTOM;
+using ttrace::utils::constants::MAP_RANGE_LEFT;
+using ttrace::utils::constants::MAP_RANGE_RIGHT;
+using ttrace::utils::constants::MAP_RANGE_TOP;
+using ttrace::utils::constants::MAP_WIDTH;
 
 bool Extractor::readHeader(std::ifstream& file) {
 	// Ler magic "OXR1"
@@ -302,8 +301,10 @@ bool Extractor::exportMap(const std::string& outputDir) {
 		for (const auto& [key, field] : m_worldMap.getFields()) {
 			uint16_t x = static_cast<uint16_t>(key & 0xFFFF);
 			uint16_t y = static_cast<uint16_t>((key >> 16) & 0xFFFF);
-			if (x > maxX) maxX = x;
-			if (y > maxY) maxY = y;
+			if (x > maxX)
+				maxX = x;
+			if (y > maxY)
+				maxY = y;
 		}
 		// Adiciona margem para dimensoes do mapa (compatibilidade com editor)
 		mapWidth = maxX + 256;
@@ -560,11 +561,16 @@ bool Extractor::extract(const std::string& oxrFile, const std::string& outputDir
 
 	if (hasLoginChallenge || hasLoginSuccess || hasEnterGame) {
 		spdlog::info("[Extractor] ========== STATUS DO LOGIN ==========");
-		if (hasLoginChallenge) spdlog::info("[Extractor]   LOGIN_CHALLENGE (0x1F): detectado - login INICIADO");
-		if (hasLoginSuccess) spdlog::info("[Extractor]   LOGIN_SUCCESS (0x17): detectado - login ACEITO");
-		if (hasEnterGame) spdlog::info("[Extractor]   ENTER_GAME (0x0F): detectado - entrando no jogo");
-		if (hasMapDescription) spdlog::info("[Extractor]   MAP_DESCRIPTION (0x64): detectado - mapa enviado");
-		if (hasFloorDescription) spdlog::info("[Extractor]   FLOOR_DESCRIPTION (0x4B): detectado - dados de andar");
+		if (hasLoginChallenge)
+			spdlog::info("[Extractor]   LOGIN_CHALLENGE (0x1F): detectado - login INICIADO");
+		if (hasLoginSuccess)
+			spdlog::info("[Extractor]   LOGIN_SUCCESS (0x17): detectado - login ACEITO");
+		if (hasEnterGame)
+			spdlog::info("[Extractor]   ENTER_GAME (0x0F): detectado - entrando no jogo");
+		if (hasMapDescription)
+			spdlog::info("[Extractor]   MAP_DESCRIPTION (0x64): detectado - mapa enviado");
+		if (hasFloorDescription)
+			spdlog::info("[Extractor]   FLOOR_DESCRIPTION (0x4B): detectado - dados de andar");
 
 		if (hasLoginChallenge && !hasLoginSuccess) {
 			spdlog::warn("[Extractor]   Status: Login INICIADO mas NAO COMPLETADO");
@@ -582,8 +588,7 @@ bool Extractor::extract(const std::string& oxrFile, const std::string& outputDir
 
 		// Criar vetor para ordenar por contagem
 		std::vector<std::pair<uint8_t, size_t>> opcodes(m_opcodeCount.begin(), m_opcodeCount.end());
-		std::sort(opcodes.begin(), opcodes.end(),
-				  [](const auto& a, const auto& b) { return a.second > b.second; });
+		std::sort(opcodes.begin(), opcodes.end(), [](const auto& a, const auto& b) { return a.second > b.second; });
 
 		// Calcular total de pacotes
 		size_t totalPackets = 0;
@@ -591,23 +596,22 @@ bool Extractor::extract(const std::string& oxrFile, const std::string& outputDir
 			totalPackets += freq;
 		}
 
-		spdlog::info("[Extractor] Total: {} pacotes, {} tipos de opcode diferentes",
-					totalPackets, opcodes.size());
+		spdlog::info("[Extractor] Total: {} pacotes, {} tipos de opcode diferentes", totalPackets, opcodes.size());
 
 		// Definir opcodes tratados (os que temos case no switch)
 		std::set<uint8_t> handledOpcodes = {
-			0x64, // SERVER_MAP_DESCRIPTION
-			0x65, // SERVER_MAP_MOVE_NORTH
-			0x66, // SERVER_MAP_MOVE_EAST
-			0x67, // SERVER_MAP_MOVE_SOUTH
-			0x68, // SERVER_MAP_MOVE_WEST
-			0xBE, // SERVER_FLOOR_CHANGE_UP
-			0xBF, // SERVER_FLOOR_CHANGE_DOWN
-			0x69, // SERVER_TILE_UPDATE_THING
-			0x6A, // SERVER_TILE_ADD_THING
-			0x6C, // SERVER_TILE_REMOVE_THING
-			0x6D, // SERVER_MOVE_CREATURE
-			0xB4  // SERVER_TEXT_MESSAGE
+		    0x64,  // SERVER_MAP_DESCRIPTION
+		    0x65,  // SERVER_MAP_MOVE_NORTH
+		    0x66,  // SERVER_MAP_MOVE_EAST
+		    0x67,  // SERVER_MAP_MOVE_SOUTH
+		    0x68,  // SERVER_MAP_MOVE_WEST
+		    0xBE,  // SERVER_FLOOR_CHANGE_UP
+		    0xBF,  // SERVER_FLOOR_CHANGE_DOWN
+		    0x69,  // SERVER_TILE_UPDATE_THING
+		    0x6A,  // SERVER_TILE_ADD_THING
+		    0x6C,  // SERVER_TILE_REMOVE_THING
+		    0x6D,  // SERVER_MOVE_CREATURE
+		    0xB4   // SERVER_TEXT_MESSAGE
 		};
 
 		size_t handledPackets = 0;
@@ -621,17 +625,18 @@ bool Extractor::extract(const std::string& oxrFile, const std::string& outputDir
 		}
 
 		double handledPercent = totalPackets > 0 ? (100.0 * handledPackets / totalPackets) : 0.0;
-		spdlog::info("[Extractor] Tratados: {} pacotes ({:.1f}%), Não tratados: {} pacotes ({:.1f}%)",
-					handledPackets, handledPercent, unhandledPackets, 100.0 - handledPercent);
+		spdlog::info("[Extractor] Tratados: {} pacotes ({:.1f}%), Não tratados: {} pacotes ({:.1f}%)", handledPackets,
+		             handledPercent, unhandledPackets, 100.0 - handledPercent);
 
 		// Mostrar os 20 opcodes mais comuns
 		spdlog::info("[Extractor] Top 20 opcodes mais frequentes:");
 		size_t count = 0;
 		for (const auto& [opcode, freq] : opcodes) {
-			if (count++ >= 20) break;
+			if (count++ >= 20)
+				break;
 			const char* status = handledOpcodes.count(opcode) ? "TRATADO" : "ignorado";
-			spdlog::info("[Extractor]   0x{:02X} ({:3d}) [{:30}]: {:6} vezes [{}]",
-						opcode, static_cast<int>(opcode), opcodeName(opcode), freq, status);
+			spdlog::info("[Extractor]   0x{:02X} ({:3d}) [{:30}]: {:6} vezes [{}]", opcode, static_cast<int>(opcode),
+			             opcodeName(opcode), freq, status);
 		}
 
 		if (opcodes.size() > 20) {
@@ -656,7 +661,7 @@ bool Extractor::extract(const std::string& oxrFile, const std::string& outputDir
 		// Verificar se há opcodes de mapa na gravação
 		bool hasMapDescriptionOpcodes = m_opcodeCount.count(0x64) > 0 || m_opcodeCount.count(0x4B) > 0;
 		bool hasMapMovement = m_opcodeCount.count(0x65) > 0 || m_opcodeCount.count(0x66) > 0 ||
-							  m_opcodeCount.count(0x67) > 0 || m_opcodeCount.count(0x68) > 0;
+		                      m_opcodeCount.count(0x67) > 0 || m_opcodeCount.count(0x68) > 0;
 
 		if (!hasMapDescriptionOpcodes && !hasMapMovement) {
 			spdlog::warn("[Extractor] ");
@@ -712,4 +717,4 @@ bool Extractor::extract(const std::string& oxrFile, const std::string& outputDir
 	return true;
 }
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

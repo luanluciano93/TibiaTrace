@@ -13,12 +13,11 @@
 #include <fstream>
 #include <limits>
 #include <mutex>
+#include <spdlog/sinks/base_sink.h>
+#include <spdlog/spdlog.h>
 #include <string>
 #include <string_view>
 #include <vector>
-
-#include <spdlog/spdlog.h>
-#include <spdlog/sinks/base_sink.h>
 
 namespace ttrace::utils::common {
 
@@ -58,6 +57,7 @@ public:
 
 private:
 	FileLogger() = default;
+
 	~FileLogger() {
 		if (m_file.is_open()) {
 			m_file.close();
@@ -65,7 +65,8 @@ private:
 	}
 
 	void ensureFileOpen() {
-		if (m_file.is_open()) return;
+		if (m_file.is_open())
+			return;
 
 		// Criar diretorio de logs
 		std::error_code ec;
@@ -98,7 +99,7 @@ private:
 // ============================================================================
 // Sink personalizado do spdlog que escreve no nosso FileLogger
 // ============================================================================
-template<typename Mutex>
+template <typename Mutex>
 class FileLoggerSink : public spdlog::sinks::base_sink<Mutex> {
 protected:
 	void sink_it_(const spdlog::details::log_msg& msg) override {
@@ -115,9 +116,7 @@ protected:
 		FileLogger::instance().logLine(formattedStr);
 	}
 
-	void flush_() override {
-		FileLogger::instance().flush();
-	}
+	void flush_() override { FileLogger::instance().flush(); }
 };
 
 using FileLoggerSinkMt = FileLoggerSink<std::mutex>;
@@ -126,15 +125,12 @@ using FileLoggerSinkMt = FileLoggerSink<std::mutex>;
 // ============================================================================
 
 inline uint16_t readU16LittleEndian(const uint8_t* buffer) {
-	return static_cast<uint16_t>(buffer[0]) |
-		   (static_cast<uint16_t>(buffer[1]) << 8);
+	return static_cast<uint16_t>(buffer[0]) | (static_cast<uint16_t>(buffer[1]) << 8);
 }
 
 inline uint32_t readU32LittleEndian(const uint8_t* buffer) {
-	return static_cast<uint32_t>(buffer[0]) |
-		   (static_cast<uint32_t>(buffer[1]) << 8) |
-		   (static_cast<uint32_t>(buffer[2]) << 16) |
-		   (static_cast<uint32_t>(buffer[3]) << 24);
+	return static_cast<uint32_t>(buffer[0]) | (static_cast<uint32_t>(buffer[1]) << 8) |
+	       (static_cast<uint32_t>(buffer[2]) << 16) | (static_cast<uint32_t>(buffer[3]) << 24);
 }
 
 inline void writeU32LittleEndian(uint8_t* buffer, uint32_t value) {
@@ -147,7 +143,8 @@ inline void writeU32LittleEndian(uint8_t* buffer, uint32_t value) {
 // ============================================================================
 // Funcao auxiliar global para hexdump (usada por varias partes do codigo)
 // ============================================================================
-inline void hexdumpPacketOne(const std::string& spdlogPrefix, const char* prefix, const uint8_t* data, size_t len, bool hex = true, bool ascii = false) {
+inline void hexdumpPacketOne(const std::string& spdlogPrefix, const char* prefix, const uint8_t* data, size_t len,
+                             bool hex = true, bool ascii = false) {
 	if (!data || len == 0) {
 		spdlog::info("{} <empty>", prefix);
 		return;
@@ -211,10 +208,10 @@ inline bool isAsciiPrintable(uint8_t c) {
 
 // Verificar se a posicao esta no prefixo de tamanho de uma string (tamanho U16 + dados da string)
 inline bool isLikelyString(const uint8_t* data, size_t dataLen, size_t offset) {
-	if (offset + 2 > dataLen) return false;
+	if (offset + 2 > dataLen)
+		return false;
 
-	uint16_t strLen = static_cast<uint16_t>(data[offset]) |
-					  (static_cast<uint16_t>(data[offset + 1]) << 8);
+	uint16_t strLen = static_cast<uint16_t>(data[offset]) | (static_cast<uint16_t>(data[offset + 1]) << 8);
 
 	// Validacao do tamanho da string: tamanho razoavel e cabe no buffer
 	// Limite aumentado para 8192 para lidar com strings maiores (descricoes de itens, dialogos de NPCs, etc.)
@@ -253,14 +250,14 @@ inline bool isLikelyString(const uint8_t* data, size_t dataLen, size_t offset) {
 // Isto e util ao analisar byte-a-byte e encontramos um caractere imprimivel
 inline bool isInsideString(const uint8_t* data, size_t dataLen, size_t pos, size_t& stringStart, size_t& stringLen) {
 	// Precisa de pelo menos 2 bytes antes da posicao atual para o tamanho U16
-	if (pos < 2) return false;
+	if (pos < 2)
+		return false;
 
 	size_t lengthPos = pos - 2;
 
 	// Verificar se ha uma string valida comecando em lengthPos
 	if (isLikelyString(data, dataLen, lengthPos)) {
-		uint16_t strLen = static_cast<uint16_t>(data[lengthPos]) |
-						  (static_cast<uint16_t>(data[lengthPos + 1]) << 8);
+		uint16_t strLen = static_cast<uint16_t>(data[lengthPos]) | (static_cast<uint16_t>(data[lengthPos + 1]) << 8);
 
 		// Verificar se a posicao atual esta dentro dos dados da string
 		if (pos >= lengthPos + 2 && pos < lengthPos + 2 + strLen) {
@@ -279,8 +276,7 @@ inline std::string extractString(const uint8_t* data, size_t dataLen, size_t off
 		return "";
 	}
 
-	uint16_t strLen = static_cast<uint16_t>(data[offset]) |
-					  (static_cast<uint16_t>(data[offset + 1]) << 8);
+	uint16_t strLen = static_cast<uint16_t>(data[offset]) | (static_cast<uint16_t>(data[offset + 1]) << 8);
 
 	if (strLen == 0 || offset + 2 + strLen > dataLen) {
 		outLen = 0;
@@ -319,10 +315,9 @@ inline DoubleInfo decodeDouble(const uint8_t* data, size_t dataLen, size_t offse
 	}
 
 	result.precision = data[offset];
-	result.scaledValue = static_cast<uint32_t>(data[offset + 1]) |
-						 (static_cast<uint32_t>(data[offset + 2]) << 8) |
-						 (static_cast<uint32_t>(data[offset + 3]) << 16) |
-						 (static_cast<uint32_t>(data[offset + 4]) << 24);
+	result.scaledValue = static_cast<uint32_t>(data[offset + 1]) | (static_cast<uint32_t>(data[offset + 2]) << 8) |
+	                     (static_cast<uint32_t>(data[offset + 3]) << 16) |
+	                     (static_cast<uint32_t>(data[offset + 4]) << 24);
 
 	// Decodificar valor
 	double value = static_cast<double>(result.scaledValue) - static_cast<double>(std::numeric_limits<int32_t>::max());
@@ -358,10 +353,8 @@ inline TimestampInfo decodeTimestamp(const uint8_t* data, size_t dataLen, size_t
 		return result;
 	}
 
-	result.timestamp = static_cast<uint32_t>(data[offset]) |
-					   (static_cast<uint32_t>(data[offset + 1]) << 8) |
-					   (static_cast<uint32_t>(data[offset + 2]) << 16) |
-					   (static_cast<uint32_t>(data[offset + 3]) << 24);
+	result.timestamp = static_cast<uint32_t>(data[offset]) | (static_cast<uint32_t>(data[offset + 1]) << 8) |
+	                   (static_cast<uint32_t>(data[offset + 2]) << 16) | (static_cast<uint32_t>(data[offset + 3]) << 24);
 
 	// Obter ano atual
 	std::time_t now = std::time(nullptr);
@@ -401,12 +394,12 @@ inline TimestampInfo decodeTimestamp(const uint8_t* data, size_t dataLen, size_t
 // pacotes que foram lidos com sucesso ate o ponto da falha.
 // ============================================================================
 struct ParsedPacketInfo {
-	size_t index;           // Numero do pacote (1-based) na mensagem
-	size_t offset;          // Offset onde o pacote comeca na mensagem completa
-	size_t size;            // Tamanho consumido pelo pacote (em bytes)
-	uint8_t opcode;         // Opcode (primeiro byte do pacote)
-	std::string opcodeName; // Nome resolvido (magic_enum), pode ser vazio
-	std::vector<uint8_t> bytes; // Bytes consumidos por este pacote (inclui opcode)
+	size_t index;                // Numero do pacote (1-based) na mensagem
+	size_t offset;               // Offset onde o pacote comeca na mensagem completa
+	size_t size;                 // Tamanho consumido pelo pacote (em bytes)
+	uint8_t opcode;              // Opcode (primeiro byte do pacote)
+	std::string opcodeName;      // Nome resolvido (magic_enum), pode ser vazio
+	std::vector<uint8_t> bytes;  // Bytes consumidos por este pacote (inclui opcode)
 };
 
 inline std::vector<ParsedPacketInfo>& currentParsedPackets() {
@@ -422,30 +415,25 @@ inline void recordParsedPacket(ParsedPacketInfo info) {
 	currentParsedPackets().push_back(std::move(info));
 }
 
-inline void analyzePacketBytes(
-	const std::string& spdlogPrefix,
-	const char* prefix,
-	const uint8_t* data,
-	size_t dataLen,
-	size_t packetStartPos = 0,
-	size_t errorPos = 0
-) {
+inline void analyzePacketBytes(const std::string& spdlogPrefix, const char* prefix, const uint8_t* data, size_t dataLen,
+                               size_t packetStartPos = 0, size_t errorPos = 0) {
 	if (!data || dataLen == 0) {
 		spdlog::error("{} <empty buffer>", prefix);
 		return;
 	}
 
 	const auto logLevel = [](std::string_view p) {
-		if (p == "debug") return spdlog::level::debug;
-		if (p == "warn") return spdlog::level::warn;
-		if (p == "error") return spdlog::level::err;
+		if (p == "debug")
+			return spdlog::level::debug;
+		if (p == "warn")
+			return spdlog::level::warn;
+		if (p == "error")
+			return spdlog::level::err;
 		return spdlog::level::info;
 	}(spdlogPrefix);
 
 	// Lambda auxiliar para log (spdlog ja escreve no arquivo via FileLoggerSink)
-	auto logBoth = [&](const std::string& msg) {
-		spdlog::log(logLevel, "{}", msg);
-	};
+	auto logBoth = [&](const std::string& msg) { spdlog::log(logLevel, "{}", msg); };
 
 	// Mostrar mensagem completa para mensagens <= 3000 bytes, caso contrario mostrar janela ao redor do erro
 	size_t startPos = 0;
@@ -462,10 +450,10 @@ inline void analyzePacketBytes(
 	logBoth(std::format("| {} - BYTE ANALYSIS", prefix));
 	if (dataLen > 3000) {
 		logBoth(std::format("| Message: {} bytes (showing bytes {}-{}) | Current packet at offset: {} | Error at: {}",
-			dataLen, startPos, endPos - 1, packetStartPos, packetStartPos + errorPos));
+		                    dataLen, startPos, endPos - 1, packetStartPos, packetStartPos + errorPos));
 	} else {
-		logBoth(std::format("| Message: {} bytes | Current packet at offset: {} | Error at: {}",
-			dataLen, packetStartPos, packetStartPos + errorPos));
+		logBoth(std::format("| Message: {} bytes | Current packet at offset: {} | Error at: {}", dataLen, packetStartPos,
+		                    packetStartPos + errorPos));
 	}
 	logBoth("+==============================================================================");
 
@@ -479,20 +467,15 @@ inline void analyzePacketBytes(
 			logBoth("|   <none - error occurred on the first packet of the message>");
 		} else {
 			for (const auto& p : history) {
-				logBoth(std::format(
-					"|   #{:<3} offset={:<6} size={:<5} opcode=0x{:02X} ({})",
-					p.index,
-					p.offset,
-					p.size,
-					p.opcode,
-					p.opcodeName.empty() ? "UNKNOWN" : p.opcodeName
-				));
+				logBoth(std::format("|   #{:<3} offset={:<6} size={:<5} opcode=0x{:02X} ({})", p.index, p.offset, p.size,
+				                    p.opcode, p.opcodeName.empty() ? "UNKNOWN" : p.opcodeName));
 				if (!p.bytes.empty()) {
 					std::string hexLine;
 					hexLine.reserve(p.bytes.size() * 3);
 					for (size_t i = 0; i < p.bytes.size(); ++i) {
 						hexLine += std::format("{:02X}", p.bytes[i]);
-						if (i + 1 < p.bytes.size()) hexLine += ' ';
+						if (i + 1 < p.bytes.size())
+							hexLine += ' ';
 					}
 					logBoth(std::format("|         HEX: {}", hexLine));
 				}
@@ -501,13 +484,8 @@ inline void analyzePacketBytes(
 		if (packetStartPos < dataLen) {
 			uint8_t failingOpcode = data[packetStartPos];
 			logBoth("| ------------------------------------------------------------------------------");
-			logBoth(std::format(
-				"| >>> FAILING PACKET #{} at offset={} opcode=0x{:02X} (failed at relative pos {}) <<<",
-				history.size() + 1,
-				packetStartPos,
-				failingOpcode,
-				errorPos
-			));
+			logBoth(std::format("| >>> FAILING PACKET #{} at offset={} opcode=0x{:02X} (failed at relative pos {}) <<<",
+			                    history.size() + 1, packetStartPos, failingOpcode, errorPos));
 		}
 		logBoth("+==============================================================================");
 	}
@@ -541,9 +519,8 @@ inline void analyzePacketBytes(
 	// milhares de linhas em mensagens grandes (login, map description).
 	constexpr size_t BYTE_BY_BYTE_MAX = 48;
 	const size_t analysisEndPos = std::min(endPos, startPos + BYTE_BY_BYTE_MAX);
-	logBoth(std::format("| BYTE-BY-BYTE ANALYSIS (from pos {} to {}{}):",
-		startPos, analysisEndPos - 1,
-		analysisEndPos < endPos ? std::format(", truncated of {}", endPos - analysisEndPos) : ""));
+	logBoth(std::format("| BYTE-BY-BYTE ANALYSIS (from pos {} to {}{}):", startPos, analysisEndPos - 1,
+	                    analysisEndPos < endPos ? std::format(", truncated of {}", endPos - analysisEndPos) : ""));
 	logBoth("| ------------------------------------------------------------------------------");
 
 	for (size_t pos = startPos; pos < analysisEndPos; ++pos) {
@@ -557,17 +534,14 @@ inline void analyzePacketBytes(
 
 		// U16 (se 2 bytes disponiveis)
 		if (pos + 2 <= dataLen) {
-			uint16_t u16Val = static_cast<uint16_t>(data[pos]) |
-							  (static_cast<uint16_t>(data[pos + 1]) << 8);
+			uint16_t u16Val = static_cast<uint16_t>(data[pos]) | (static_cast<uint16_t>(data[pos + 1]) << 8);
 			interpretation += std::format(" | U16={:<5}", u16Val);
 		}
 
 		// U32 (se 4 bytes disponiveis)
 		if (pos + 4 <= dataLen) {
-			uint32_t u32Val = static_cast<uint32_t>(data[pos]) |
-							  (static_cast<uint32_t>(data[pos + 1]) << 8) |
-							  (static_cast<uint32_t>(data[pos + 2]) << 16) |
-							  (static_cast<uint32_t>(data[pos + 3]) << 24);
+			uint32_t u32Val = static_cast<uint32_t>(data[pos]) | (static_cast<uint32_t>(data[pos + 1]) << 8) |
+			                  (static_cast<uint32_t>(data[pos + 2]) << 16) | (static_cast<uint32_t>(data[pos + 3]) << 24);
 			interpretation += std::format(" | U32={:<10}", u32Val);
 		}
 
@@ -604,8 +578,7 @@ inline void analyzePacketBytes(
 		// Verificar se a posicao atual e o inicio de uma string (prefixo de tamanho U16)
 		if (pos + 2 <= dataLen && isLikelyString(data, dataLen, pos)) {
 			strStart = pos;
-			strLen = static_cast<uint16_t>(data[pos]) |
-					 (static_cast<uint16_t>(data[pos + 1]) << 8);
+			strLen = static_cast<uint16_t>(data[pos]) | (static_cast<uint16_t>(data[pos + 1]) << 8);
 			foundString = true;
 		}
 		// Se o byte atual e imprimivel, verificar se esta dentro de uma string (olhar 2 bytes atras)
@@ -634,4 +607,4 @@ inline void analyzePacketBytes(
 	logBoth("");  // Separador de linha vazia
 }
 
-} // namespace ttrace::utils::common
+}  // namespace ttrace::utils::common
