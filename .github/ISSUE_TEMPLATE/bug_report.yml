@@ -1,0 +1,89 @@
+name: Relato de bug
+description: Algo não funciona como deveria (parser, proxy, extractor, dashboard...)
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por relatar! Antes de enviar, **remova dados pessoais** de logs e capturas:
+        e-mail de login, `sessionkey`, `devicecookie`, tokens e nomes de personagens.
+  - type: input
+    id: versao
+    attributes:
+      label: Versão do TibiaTrace
+      placeholder: "1.0.8"
+    validations:
+      required: true
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Sistema operacional
+      options:
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: dropdown
+    id: cliente
+    attributes:
+      label: Cliente
+      options:
+        - CipSoft (Real Tibia)
+        - OTClient
+        - Outro
+    validations:
+      required: true
+  - type: input
+    id: versao-cliente
+    attributes:
+      label: Versão do cliente / protocolo
+      placeholder: "15.24"
+  - type: dropdown
+    id: servidor
+    attributes:
+      label: Tipo de servidor
+      options:
+        - Canary
+        - TFS
+        - CipSoft
+        - Outro
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área afetada
+      options:
+        - Proxy de login (HTTP/RSA)
+        - Proxy do jogo (TCP/XTEA)
+        - Parser de pacotes do servidor
+        - Parser de pacotes do cliente
+        - Extractor
+        - Dashboard / Packet Sender
+        - Build / compilação
+        - Outra
+    validations:
+      required: true
+  - type: textarea
+    id: descricao
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o problema e o que você esperava que acontecesse.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. Iniciar o sniffer com ...
+        2. Logar no personagem ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log, opcode e hex dump
+      description: Trecho do log do sistema, opcode envolvido e hex dump do pacote, se houver. Sem dados pessoais.
+      render: text

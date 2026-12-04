@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # Actions usadas nos workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+
+  # Dependências C++ declaradas no vcpkg.json (atualiza o builtin-baseline)
+  - package-ecosystem: vcpkg
+    directory: /
+    schedule:
+      interval: monthly

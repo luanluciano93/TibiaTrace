@@ -1,0 +1,87 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Cancela execuções antigas do mesmo branch/PR quando chega um push novo
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux (GCC, Release)
+            os: ubuntu-24.04
+            preset: linux-release
+            out: build/linux-release
+          - name: Windows (MSVC, Release)
+            os: windows-2025
+            preset: x64-release
+            out: out/build/x64-release
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Dependências de sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build pkg-config autoconf automake libtool linux-libc-dev
+
+      # Usa o vcpkg que já vem instalado no runner e guarda os pacotes
+      # compilados em uma pasta que é salva/restaurada pelo cache abaixo.
+      - name: Configurar vcpkg
+        shell: bash
+        run: |
+          echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> "$GITHUB_ENV"
+          echo "VCPKG_DEFAULT_BINARY_CACHE=$RUNNER_TEMP/vcpkg-cache" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/vcpkg-cache"
+
+      - name: Cache das dependências do vcpkg
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-${{ matrix.os }}-${{ matrix.preset }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: |
+            vcpkg-${{ matrix.os }}-${{ matrix.preset }}-
+
+      - name: Configurar e compilar (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          cmake --preset ${{ matrix.preset }}
+          cmake --build --preset ${{ matrix.preset }}
+
+      # O preset usa Ninja, então o ambiente do MSVC precisa ser carregado antes.
+      - name: Configurar e compilar (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VSINSTALL=%%i"
+          call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          cmake --preset ${{ matrix.preset }} || exit /b 1
+          cmake --build --preset ${{ matrix.preset }} || exit /b 1
+
+      - name: Publicar binário como artefato
+        uses: actions/upload-artifact@v7
+        with:
+          name: TibiaTrace-${{ runner.os }}
+          path: |
+            ${{ matrix.out }}/TibiaTrace
+            ${{ matrix.out }}/TibiaTrace.exe
+            ${{ matrix.out }}/frontend
+            ${{ matrix.out }}/data
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,27 @@
+name: Sugestão de funcionalidade
+description: Proponha uma melhoria ou um recurso novo
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema isso resolve?
+      description: Descreva a necessidade ou a limitação atual.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+      description: Como você imagina a solução?
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto adicional
+      description: Tipo de servidor, versão do protocolo, capturas de tela, etc.
