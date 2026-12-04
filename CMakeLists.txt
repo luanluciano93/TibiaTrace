@@ -269,3 +269,10 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
 )
 
 install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION bin)
+
+# Testes unitários (Catch2). Desative com -DTIBIATRACE_BUILD_TESTS=OFF
+option(TIBIATRACE_BUILD_TESTS "Compila os testes unitários" ON)
+if(TIBIATRACE_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(tests)
+endif()

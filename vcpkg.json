@@ -15,6 +15,7 @@
     "abseil",
     "protobuf",
     "tinyxml2",
+    "catch2",
     {
       "name": "webview2",
       "platform": "windows"

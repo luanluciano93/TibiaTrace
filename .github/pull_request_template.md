@@ -13,6 +13,7 @@
 ## Checklist
 
 - [ ] Compila no Windows e/ou no Linux
+- [ ] Testes passam (`ctest --preset <preset>`)
 - [ ] Código formatado com o `.clang-format` do projeto
 - [ ] Documentação atualizada (`README.md` / `docs/`), se necessário
 - [ ] Sem dados pessoais em logs, capturas ou arquivos `.oxr` anexados

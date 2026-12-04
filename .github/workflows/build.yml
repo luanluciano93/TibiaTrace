@@ -58,14 +58,15 @@ jobs:
           restore-keys: |
             vcpkg-${{ matrix.os }}-${{ matrix.preset }}-
 
-      - name: Configurar e compilar (Linux)
+      - name: Configurar, compilar e testar (Linux)
         if: runner.os == 'Linux'
         run: |
           cmake --preset ${{ matrix.preset }}
           cmake --build --preset ${{ matrix.preset }}
+          ctest --preset ${{ matrix.preset }}
 
       # O preset usa Ninja, então o ambiente do MSVC precisa ser carregado antes.
-      - name: Configurar e compilar (Windows)
+      - name: Configurar, compilar e testar (Windows)
         if: runner.os == 'Windows'
         shell: cmd
         run: |
@@ -73,6 +74,7 @@ jobs:
           call "%VSINSTALL%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
           cmake --preset ${{ matrix.preset }} || exit /b 1
           cmake --build --preset ${{ matrix.preset }} || exit /b 1
+          ctest --preset ${{ matrix.preset }} || exit /b 1
 
       - name: Publicar binário como artefato
         uses: actions/upload-artifact@v7
