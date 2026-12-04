@@ -126,6 +126,7 @@ Analisa o executável do cliente Tibia para extrair definições `.proto` embuti
 | nlohmann-json | Serialização JSON |
 | protobuf | Protocol Buffers |
 | tinyxml2 | Parsing XML |
+| catch2 | Testes unitários |
 | abseil | Utilitários Google |
 | webview2 | GUI embutida (apenas Windows) |
 | wil | Windows Implementation Library (apenas Windows) |
@@ -183,6 +184,18 @@ cmake --build --preset linux-release
 | `windows-debug` | Windows (Ninja) | Debug |
 | `linux-release` | Linux (Ninja) | Release |
 | `linux-debug` | Linux (Ninja) | Debug |
+
+### Testes
+
+Os testes unitários usam Catch2 e são compilados junto com o projeto. Depois do build, rode:
+
+```bash
+ctest --preset linux-release      # Linux
+ctest --preset x64-release        # Windows
+```
+
+Hoje cobrem `crypto/` (XTEA, RSA, compressão) e o leitor binário `NetworkMessage`.
+Para compilar sem os testes, configure com `-DTIBIATRACE_BUILD_TESTS=OFF`.
 
 ## Uso
 
@@ -309,6 +322,7 @@ data/
 docs/                           # ARCHITECTURE.md, LOGIN_SEQUENCE.md
 external/magic_enum/            # Reflexão de enums (header-only)
 scripts/                        # patch_cipsoft_client.py
+tests/                          # Testes unitários (Catch2)
 ```
 
 ## Configuração
