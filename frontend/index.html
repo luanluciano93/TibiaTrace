@@ -1,0 +1,4147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TibiaTrace - Dashboard</title>
+  <style>
+    /* ======================================================================
+       TibiaTrace Dashboard - Dark Theme
+       ====================================================================== */
+
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #1c2333;
+      --bg-card: #1a2332;
+      --bg-hover: #222e3f;
+      --border: #30363d;
+      --border-light: #3d444d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --accent-cyan: #00d2ff;
+      --accent-green: #3fb950;
+      --accent-orange: #f0883e;
+      --accent-red: #f85149;
+      --accent-purple: #a371f7;
+      --accent-blue: #58a6ff;
+      --client-color: #f0883e;
+      --server-color: #00d2ff;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+      --radius: 8px;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    /* === Header === */
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 52px;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      letter-spacing: 1px;
+    }
+
+    .logo span {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .version-badge {
+      font-size: 11px;
+      background: var(--bg-tertiary);
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      transition: background 0.3s;
+    }
+
+    .status-dot.connected { background: var(--accent-green); }
+    .status-dot.connecting {
+      background: var(--accent-orange);
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-info {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .header-info strong {
+      color: var(--text-secondary);
+    }
+
+    .shutdown-btn {
+      background: transparent;
+      color: var(--accent-red);
+      border: 1px solid var(--accent-red);
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .shutdown-btn:hover {
+      background: var(--accent-red);
+      color: #fff;
+    }
+
+    .shutdown-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* === Stats Bar === */
+    .stats-bar {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      gap: 24px;
+      height: 44px;
+      align-items: center;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .stat-value.cyan { color: var(--accent-cyan); }
+    .stat-value.green { color: var(--accent-green); }
+    .stat-value.orange { color: var(--accent-orange); }
+    .stat-value.purple { color: var(--accent-purple); }
+
+    /* === Main Layout === */
+    .main-container {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* === Toolbar === */
+    .toolbar {
+      background: var(--bg-tertiary);
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      height: 38px;
+    }
+
+    .toolbar-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 4px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .toolbar-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-light);
+    }
+
+    .toolbar-btn.active {
+      background: rgba(0, 210, 255, 0.1);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .filter-input {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      width: 250px;
+      outline: none;
+    }
+
+    .filter-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .filter-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .toolbar-separator {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+    }
+
+    .toolbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .packet-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    /* === Content Area === */
+    .content-area {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* === Packet Table === */
+    .packet-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .packet-table-header {
+      display: grid;
+      grid-template-columns: 50px 100px 55px 80px 200px 70px 1fr;
+      gap: 0;
+      padding: 0 12px;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      height: 28px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .packet-table-header > div {
+      padding: 0 4px;
+    }
+
+    .packet-list {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .packet-row {
+      display: grid;
+      grid-template-columns: 50px 100px 55px 80px 200px 70px 1fr;
+      gap: 0;
+      padding: 0 12px;
+      height: 26px;
+      align-items: center;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      border-bottom: 1px solid rgba(48, 54, 61, 0.3);
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .packet-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .packet-row.selected {
+      background: rgba(0, 210, 255, 0.08);
+      border-left: 2px solid var(--accent-cyan);
+      padding-left: 10px;
+    }
+
+    .packet-row > div {
+      padding: 0 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .packet-row .col-id {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    /* Left border + tinted background for multi-packet messages */
+    .packet-row.msg-group {
+      border-left: 3px solid var(--accent-cyan);
+      padding-left: 9px;
+      background: rgba(0, 210, 255, 0.10);
+      border-bottom-color: rgba(0, 210, 255, 0.12);
+    }
+    .packet-row.msg-group:hover {
+      background: rgba(0, 210, 255, 0.16);
+    }
+    .packet-row.msg-group.msg-first {
+      margin-top: 3px;
+      border-top-left-radius: 4px;
+      border-top: 1px solid rgba(0, 210, 255, 0.15);
+    }
+    .packet-row.msg-group.msg-last {
+      margin-bottom: 3px;
+      border-bottom-left-radius: 4px;
+      border-bottom: 1px solid rgba(0, 210, 255, 0.15);
+    }
+
+    .packet-row .col-time {
+      color: var(--text-secondary);
+    }
+
+    .packet-row .col-dir {
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .packet-row .col-dir.client {
+      color: var(--client-color);
+    }
+
+    .packet-row .col-dir.server {
+      color: var(--server-color);
+    }
+
+    .packet-row .col-opcode {
+      color: var(--accent-purple);
+    }
+
+    .packet-row .col-name {
+      color: var(--text-primary);
+    }
+
+    .packet-row .col-size {
+      color: var(--text-secondary);
+      text-align: right;
+    }
+
+    .packet-row .col-summary {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .packet-row.parse-error .col-name {
+      color: var(--accent-red);
+      font-weight: 600;
+    }
+
+    /* === Detail Panel === */
+    .detail-panel {
+      width: 400px;
+      background: var(--bg-secondary);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .detail-panel.hidden {
+      display: none;
+    }
+
+    .detail-header {
+      padding: 10px 14px;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .detail-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .detail-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .detail-close:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .detail-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+    }
+
+    .detail-section {
+      margin-bottom: 16px;
+    }
+
+    .detail-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-field {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      font-size: 12px;
+    }
+
+    .detail-field-label {
+      color: var(--text-secondary);
+    }
+
+    .detail-field-value {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    .hex-dump {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      background: var(--bg-primary);
+      padding: 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* === Welcome / Empty State === */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--text-muted);
+      gap: 12px;
+      padding: 40px;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      opacity: 0.3;
+    }
+
+    .empty-state-title {
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state-text {
+      font-size: 13px;
+      text-align: center;
+      line-height: 1.6;
+      max-width: 400px;
+    }
+
+    .empty-state-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: var(--bg-tertiary);
+      padding: 12px 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      color: var(--accent-cyan);
+    }
+
+    /* === Item & Outfit Grids === */
+    .asset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 4px 0;
+    }
+
+    .asset-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px;
+      width: 72px;
+      cursor: default;
+      transition: border-color 0.15s;
+    }
+
+    .asset-card:hover {
+      border-color: var(--accent-cyan);
+    }
+
+    .asset-card img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .asset-card .asset-name {
+      font-size: 9px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 3px;
+      line-height: 1.2;
+      max-width: 64px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .asset-card .asset-id {
+      font-size: 8px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    .asset-card .badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      font-size: 7px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 1px 3px;
+      border-radius: 3px;
+      line-height: 1;
+    }
+
+    .badge-container {
+      background: rgba(88, 166, 255, 0.2);
+      color: var(--accent-blue);
+      border: 1px solid rgba(88, 166, 255, 0.3);
+    }
+
+    .badge-stack {
+      background: rgba(63, 185, 80, 0.2);
+      color: var(--accent-green);
+      border: 1px solid rgba(63, 185, 80, 0.3);
+    }
+
+    .outfit-card img {
+      width: 64px;
+      height: 64px;
+    }
+
+    .outfit-card {
+      width: 88px;
+      padding: 8px;
+    }
+
+    /* === Setup Overlay === */
+    /* Sniffer setup (inline, inside the Sniffer page) */
+    .sniffer-setup {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      padding: 32px;
+    }
+    .sniffer-setup.hidden { display: none; }
+    .sniffer-active { display: none; flex-direction: column; flex: 1; overflow: hidden; min-height: 0; }
+    .sniffer-active.visible { display: flex; }
+
+    .setup-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 40px 40px;
+      width: 520px;
+      max-width: 90vw;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .setup-logo {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .setup-logo .logo-text {
+      font-size: 32px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--accent-cyan);
+      letter-spacing: 2px;
+    }
+
+    .setup-logo .logo-text span {
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .setup-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-bottom: 32px;
+    }
+
+    .setup-field {
+      margin-bottom: 20px;
+    }
+
+    .setup-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .setup-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .setup-input {
+      width: 100%;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: var(--font-mono);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .setup-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .setup-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .setup-btn {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #00a8cc, #00d2ff);
+      color: #0d1117;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+      font-family: var(--font-sans);
+      letter-spacing: 0.5px;
+    }
+
+    .setup-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 16px rgba(0, 210, 255, 0.3);
+    }
+
+    .setup-btn:active {
+      transform: translateY(0);
+    }
+
+    .setup-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .setup-error {
+      background: rgba(248, 81, 73, 0.1);
+      border: 1px solid rgba(248, 81, 73, 0.3);
+      color: var(--accent-red);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      margin-top: 16px;
+      display: none;
+    }
+
+    .setup-error.visible {
+      display: block;
+    }
+
+    .setup-loading {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(13, 17, 23, 0.3);
+      border-top-color: #0d1117;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .setup-version {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* === Dashboard container (hidden during setup) === */
+    .dashboard-container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    /* === Scrollbar === */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--border-light);
+    }
+
+    /* === Sidebar Navigation === */
+    .app-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .sidebar {
+      width: 170px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 8px 0;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+      user-select: none;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .nav-item.active {
+      background: rgba(0, 210, 255, 0.06);
+      color: var(--accent-cyan);
+      border-left-color: var(--accent-cyan);
+    }
+
+    .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+    .nav-label { font-weight: 500; }
+
+    .page-content {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .page {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* === Tool Pages === */
+    .tool-page {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 20px;
+      gap: 16px;
+      overflow-y: auto;
+    }
+
+    .tool-header { flex-shrink: 0; }
+
+    .tool-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .tool-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tool-body {
+      display: flex;
+      gap: 20px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .tool-config {
+      width: 380px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tool-output {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .tool-output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tool-output-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tool-status-badge {
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-weight: 600;
+      background: var(--bg-primary);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .tool-status-badge.running {
+      background: rgba(240, 136, 62, 0.15);
+      color: var(--accent-orange);
+      border-color: rgba(240, 136, 62, 0.3);
+    }
+
+    .tool-status-badge.completed {
+      background: rgba(63, 185, 80, 0.15);
+      color: var(--accent-green);
+      border-color: rgba(63, 185, 80, 0.3);
+    }
+
+    .tool-status-badge.failed {
+      background: rgba(248, 81, 73, 0.15);
+      color: var(--accent-red);
+      border-color: rgba(248, 81, 73, 0.3);
+    }
+
+    .tool-log {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .tool-log .log-line {
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .tool-log .log-line.warn { color: var(--accent-orange); }
+    .tool-log .log-line.error { color: var(--accent-red); }
+
+    .tool-run-btn {
+      margin-top: 8px;
+    }
+
+    .tool-run-btn:disabled {
+      background: var(--bg-tertiary) !important;
+      color: var(--text-muted) !important;
+      cursor: not-allowed;
+    }
+
+    .tool-results {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      flex-shrink: 0;
+    }
+
+    .tool-results.hidden { display: none; }
+
+    .tool-results-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-green);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tool-file-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 0;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+    }
+
+    .tool-file-item .file-icon { color: var(--accent-cyan); }
+
+    /* === Packet Sender === */
+    .pkt-sender-main {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      max-height: calc(100vh - 180px);
+    }
+
+    .pkt-field-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pkt-add-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pkt-select {
+      width: auto !important;
+      min-width: 180px;
+    }
+
+    .pkt-value-input {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .pkt-add-btn {
+      white-space: nowrap;
+    }
+
+    .pkt-fields-container {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-height: 120px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .pkt-fields-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-secondary);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .pkt-fields-list {
+      padding: 4px;
+    }
+
+    .pkt-field-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      transition: background 0.1s;
+    }
+
+    .pkt-field-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .pkt-field-item .pkt-type-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    .pkt-type-U8 { background: #2d4a22; color: #7ee863; }
+    .pkt-type-U16 { background: #1a3a4a; color: #58a6ff; }
+    .pkt-type-U32 { background: #3a2d1a; color: #f0883e; }
+    .pkt-type-U64 { background: #3a1a3a; color: #a371f7; }
+    .pkt-type-STRING { background: #1a3a3a; color: #00d2ff; }
+    .pkt-type-DOUBLE { background: #3a3a1a; color: #e3db63; }
+    .pkt-type-BYTES { background: #2d2d2d; color: #8b949e; }
+    .pkt-type-FOR { background: #3a1a2d; color: #f85149; }
+    .pkt-type-ENDFOR { background: #3a1a2d; color: #f85149; }
+    .pkt-type-SIZE { background: #1a2d3a; color: #58a6ff; font-style: italic; }
+
+    .pkt-field-item .pkt-value {
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .pkt-field-item .pkt-hex {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .pkt-field-item .pkt-remove-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0 4px;
+      border-radius: 3px;
+      transition: all 0.1s;
+    }
+
+    .pkt-field-item .pkt-remove-btn:hover {
+      color: var(--accent-red);
+      background: rgba(248, 81, 73, 0.15);
+    }
+
+    .pkt-field-item.for-indent {
+      padding-left: 28px;
+      border-left: 2px solid rgba(248, 81, 73, 0.3);
+      margin-left: 10px;
+    }
+
+    .pkt-hex-preview {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      word-break: break-all;
+      min-height: 36px;
+      max-height: 80px;
+      overflow-y: auto;
+    }
+
+    .pkt-send-success {
+      background: rgba(63, 185, 80, 0.1);
+      border: 1px solid rgba(63, 185, 80, 0.3);
+      color: var(--accent-green);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .pkt-send-success.hidden { display: none; }
+
+    /* === Responsive === */
+    @media (max-width: 900px) {
+      .detail-panel { width: 320px; }
+      .stats-bar { flex-wrap: wrap; height: auto; padding: 6px 16px; }
+      .sidebar { width: 50px; }
+      .nav-label { display: none; }
+      .tool-body { flex-direction: column; }
+      .tool-config { width: 100%; }
+    }
+    /* === System Log Panel (bottom drawer) === */
+    .system-log-bar {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .system-log-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .system-log-toggle:hover { color: var(--text-primary); }
+    .system-log-toggle .arrow { transition: transform 0.2s; font-size: 10px; }
+    .system-log-toggle .arrow.open { transform: rotate(180deg); }
+    .system-log-toggle .log-count {
+      background: var(--bg-tertiary);
+      border-radius: 8px;
+      padding: 0 6px;
+      font-size: 11px;
+      min-width: 20px;
+      text-align: center;
+    }
+    .system-log-toggle .log-count.has-warn { color: var(--accent-orange); }
+    .system-log-toggle .log-count.has-error { color: var(--accent-red); }
+    .system-log-panel {
+      display: none;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 4px 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .system-log-panel.open { display: block; }
+    .system-log-panel .slog-line {
+      padding: 1px 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--text-secondary);
+    }
+    .system-log-panel .slog-line.warn { color: var(--accent-orange); }
+    .system-log-panel .slog-line.error { color: var(--accent-red); }
+
+    /* ================================================================
+       Tracker Page
+       ================================================================ */
+    .tracker-page {
+      padding: 16px;
+      overflow-y: auto;
+      height: 100%;
+    }
+    .tracker-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .tracker-header .tool-desc {
+      flex: 1;
+    }
+    .tracker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .tracker-widget {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      min-height: 120px;
+    }
+    .tracker-widget-tall {
+      min-height: 200px;
+      max-height: 400px;
+      display: flex;
+      flex-direction: column;
+    }
+    .tracker-widget-tall .tracker-widget-body {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .tracker-widget-full {
+      grid-column: 1 / -1;
+    }
+    .tracker-widget-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tracker-count {
+      font-size: 11px;
+      background: var(--bg-tertiary);
+      color: var(--text-muted);
+      padding: 1px 6px;
+      border-radius: 10px;
+    }
+    .tracker-stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      font-size: 13px;
+    }
+    .tracker-label {
+      color: var(--text-secondary);
+    }
+    .tracker-value {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+    .tracker-value.accent-green { color: var(--accent-green); }
+    .tracker-value.accent-red { color: var(--accent-red); }
+    .tracker-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 4px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tracker-list-item:last-child { border-bottom: none; }
+    .tracker-list-item .name { color: var(--text-primary); display: flex; align-items: center; gap: 6px; }
+    .tracker-list-item .count {
+      color: var(--accent-cyan);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .tracker-list-item .item-img {
+      width: 32px; height: 32px;
+      image-rendering: pixelated;
+      vertical-align: middle;
+    }
+    .tracker-party-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .tracker-party-table th {
+      text-align: left;
+      padding: 4px 8px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .tracker-party-table td {
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .tracker-party-table tr:nth-child(even) {
+      background: var(--bg-tertiary);
+    }
+
+    /* Bestiary progress bar */
+    .bestiary-table, .market-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .bestiary-table th, .market-table th {
+      text-align: left;
+      padding: 4px 8px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .bestiary-table td, .market-table td {
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .bestiary-table tr:nth-child(even), .market-table tr:nth-child(even) {
+      background: var(--bg-tertiary);
+    }
+    .bestiary-progress {
+      width: 80px;
+      height: 8px;
+      background: var(--bg-tertiary);
+      border-radius: 4px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .bestiary-progress-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+    .bestiary-status-0 { background: var(--text-muted); }
+    .bestiary-status-1 { background: var(--accent-yellow); }
+    .bestiary-status-2 { background: var(--accent-cyan); }
+    .bestiary-status-3 { background: var(--accent-green); }
+
+    /* Prey slots */
+    .prey-slots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .prey-slot {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      text-align: center;
+      font-size: 12px;
+    }
+    .prey-slot-header {
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+      font-size: 11px;
+    }
+    .prey-slot-monster {
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .prey-slot-bonus {
+      color: var(--accent-green);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .prey-slot-time {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .prey-slot-locked {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+    .prey-slot-inactive {
+      color: var(--text-secondary);
+    }
+    .market-price-buy { color: var(--accent-green); }
+    .market-price-sell { color: var(--accent-red); }
+
+    /* Watch / Replay page */
+    .watch-controls-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .watch-info {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .watch-info-item strong {
+      color: var(--text-primary);
+    }
+    .watch-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .watch-speed-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 12px;
+    }
+    .watch-speed-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-right: 4px;
+    }
+    .watch-speed-btn {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 2px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .watch-speed-btn:hover { background: var(--bg-hover); }
+    .watch-speed-btn.active {
+      background: var(--accent-cyan);
+      color: #000;
+      border-color: var(--accent-cyan);
+    }
+    .watch-progress {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .watch-progress-bar {
+      height: 6px;
+      background: var(--bg-tertiary);
+      border-radius: 3px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .watch-progress-fill {
+      height: 100%;
+      background: var(--accent-cyan);
+      border-radius: 3px;
+      transition: width 0.3s;
+    }
+    .watch-progress-text {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .watch-output {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       Dashboard (visible immediately)
+       ====================================================================== -->
+  <div class="dashboard-container" id="dashboardContainer">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">TIBIA<span>TRACE</span></div>
+      <span class="version-badge">v1.0.8</span>
+      <div class="status-indicator">
+        <div class="status-dot" id="statusDot"></div>
+        <span id="statusText">Disconnected</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-info" id="sessionInfo">
+        <strong id="charName">--</strong> @ <span id="worldName">--</span>
+      </div>
+      <div class="header-info">
+        Client: <strong id="clientVersion">--</strong>
+      </div>
+      <div class="header-info" style="opacity:0.5">
+        by <strong>luanluciano93</strong>
+      </div>
+      <button id="shutdownBtn" class="shutdown-btn" title="Encerrar TibiaTrace">Encerrar</button>
+    </div>
+  </header>
+
+  <!-- App Body: Sidebar + Page Content -->
+  <div class="app-body">
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar" id="sidebar">
+      <div class="nav-item active" data-page="sniffer">
+        <span class="nav-icon">&#x1F4E1;</span>
+        <span class="nav-label">Sniffer</span>
+      </div>
+      <div class="nav-item" data-page="extractor">
+        <span class="nav-icon">&#x1F4E6;</span>
+        <span class="nav-label">Extractor</span>
+      </div>
+      <div class="nav-item" data-page="assets_info">
+        <span class="nav-icon">&#x1F4C2;</span>
+        <span class="nav-label">Assets Info</span>
+      </div>
+      <div class="nav-item" data-page="proto_extractor">
+        <span class="nav-icon">&#x1F4DD;</span>
+        <span class="nav-label">Proto Extract</span>
+      </div>
+      <div class="nav-item" data-page="packet_sender" id="navPacketSender" style="display:none">
+        <span class="nav-icon">&#x1F4E8;</span>
+        <span class="nav-label">Packet Sender</span>
+      </div>
+      <div class="nav-item" data-page="trackers" id="navTrackers" style="display:none">
+        <span class="nav-icon">&#x1F4CA;</span>
+        <span class="nav-label">Trackers</span>
+      </div>
+      <div class="nav-item" data-page="watch">
+        <span class="nav-icon">&#x1F3AC;</span>
+        <span class="nav-label">Watch</span>
+      </div>
+    </nav>
+
+    <!-- Page Content Area -->
+    <div class="page-content">
+
+      <!-- ============================================================
+           Page: Sniffer (existing dashboard)
+           ============================================================ -->
+      <div class="page" id="pageSniffer" style="display:flex;flex-direction:column;flex:1">
+
+        <!-- Sniffer Setup (shown before sniffer starts) -->
+        <div class="sniffer-setup" id="snifferSetup">
+          <div class="setup-card">
+            <div class="setup-logo">
+              <div class="logo-text">TIBIA<span>TRACE</span></div>
+            </div>
+            <div class="setup-subtitle">Packet Analyzer &amp; Protocol Inspector</div>
+
+            <div class="setup-field">
+              <label class="setup-label">Login URL</label>
+              <div class="setup-hint">URL completa do login.php do servidor</div>
+              <select class="setup-input" id="setupLoginUrlPreset" style="cursor:pointer">
+                <option value="http://127.0.0.1/login.php" selected>OTServ local (http://127.0.0.1/login.php)</option>
+                <option value="https://www.tibia.com/clientservices/loginservice.php">CipSoft Real Tibia</option>
+                <option value="__custom__">Outro...</option>
+              </select>
+              <input type="text" class="setup-input" id="setupLoginUrl"
+                     placeholder="https://login.test.com/login.php"
+                     value="http://127.0.0.1/login.php"
+                     style="margin-top:6px;display:none">
+            </div>
+
+            <div class="setup-field">
+              <label class="setup-label">Packages Directory</label>
+              <div class="setup-hint">Caminho da pasta packages do cliente Tibia</div>
+              <select class="setup-input" id="setupTibiaDirPreset" style="cursor:pointer">
+                <option value="C:\Tibia\packages\Tibia" selected>Windows (C:\Tibia\packages\Tibia)</option>
+                <option value="__custom__">Outro...</option>
+              </select>
+              <input type="text" class="setup-input" id="setupTibiaDir"
+                     placeholder="C:\Tibia\packages\Tibia"
+                     value="C:\Tibia\packages\Tibia"
+                     style="margin-top:6px;display:none">
+            </div>
+
+            <div class="setup-field">
+              <label class="setup-label">Server Type</label>
+              <div class="setup-hint">Tipo do servidor OpenTibia (afeta o parsing de pacotes)</div>
+              <select class="setup-input" id="setupServerType" style="cursor:pointer">
+                <option value="TFS" selected>TFS (The Forgotten Server)</option>
+                <option value="CANARY">Canary</option>
+                <option value="CIPSOFT">CipSoft (Real Tibia 15.24+)</option>
+              </select>
+            </div>
+
+            <div class="setup-field">
+              <label class="setup-label">RSA Public Key</label>
+              <div class="setup-hint">Chave publica RSA usada para re-encriptar a primeira mensagem de login para o servidor</div>
+              <select class="setup-input" id="setupRsaKeyType" style="cursor:pointer">
+                <option value="0" selected>OpenTibiaServer (Canary/OTServ)</option>
+                <option value="1">CipSoft (Real Tibia)</option>
+                <option value="2">Custom</option>
+              </select>
+            </div>
+
+            <div class="setup-field" id="setupCustomRsaField" style="display:none">
+              <label class="setup-label">Custom RSA Modulus (Hex)</label>
+              <div class="setup-hint">Modulo da chave publica RSA em hexadecimal (256 caracteres hex = 1024 bits)</div>
+              <textarea class="setup-input" id="setupCustomRsaModulus"
+                        placeholder="Ex: 9B646903B45B07AC..."
+                        rows="4" style="resize:vertical;font-size:11px"></textarea>
+            </div>
+
+            <button class="setup-btn" id="setupStartBtn">Start Sniffer</button>
+            <div class="setup-error" id="setupError"></div>
+            <div class="setup-version">TibiaTrace v1.0.8</div>
+          </div>
+        </div>
+
+        <!-- Sniffer Active (shown after sniffer starts) -->
+        <div class="sniffer-active" id="snifferActive">
+          <div class="stats-bar">
+            <div class="stat-item">
+              <span class="stat-label">Packets</span>
+              <span class="stat-value cyan" id="statTotalPackets">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Client</span>
+              <span class="stat-value orange" id="statClientPackets">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Server</span>
+              <span class="stat-value green" id="statServerPackets">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Data</span>
+              <span class="stat-value purple" id="statBytes">0 B</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Rate</span>
+              <span class="stat-value" id="statRate">0 pkt/s</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">SSE Clients</span>
+              <span class="stat-value" id="statClients">0</span>
+            </div>
+          </div>
+          <div class="main-container">
+            <div class="toolbar">
+              <button class="toolbar-btn active" id="btnAutoScroll" title="Auto-scroll to newest packets">Auto-scroll</button>
+              <button class="toolbar-btn" id="btnShowClient" title="Toggle client packets">Client</button>
+              <button class="toolbar-btn" id="btnShowServer" title="Toggle server packets">Server</button>
+              <div class="toolbar-separator"></div>
+              <input type="text" class="filter-input" id="filterInput" placeholder="Filter by opcode name or hex (e.g. MapDescription, 0x64)">
+              <div class="toolbar-right">
+                <span class="packet-count" id="packetCount">0 packets</span>
+                <button class="toolbar-btn" id="btnClear" title="Clear packet list">Clear</button>
+                <button class="toolbar-btn" id="btnToggleDetail" title="Toggle detail panel">Detail</button>
+              </div>
+            </div>
+            <div class="content-area">
+              <div class="packet-panel">
+                <div class="packet-table-header">
+                  <div>#</div><div>Time</div><div>Dir</div><div>Opcode</div><div>Name</div><div style="text-align:right">Size</div><div>Summary</div>
+                </div>
+                <div class="packet-list" id="packetList">
+                  <div class="empty-state" id="emptyState">
+                    <div class="empty-state-icon">&#x1F50D;</div>
+                    <div class="empty-state-title">Waiting for packets...</div>
+                    <div class="empty-state-text">Sniffer is running. Waiting for Tibia client connection...</div>
+                  </div>
+                </div>
+              </div>
+              <div class="detail-panel hidden" id="detailPanel">
+                <div class="detail-header">
+                  <div class="detail-title" id="detailTitle">Packet Details</div>
+                  <button class="detail-close" id="detailClose">&times;</button>
+                </div>
+                <div class="detail-content" id="detailContent">
+                  <div class="empty-state"><div class="empty-state-text">Select a packet to view details</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /pageSniffer -->
+
+      <!-- ============================================================
+           Page: Extractor
+           ============================================================ -->
+      <div class="page" id="pageExtractor" style="display:none">
+        <div class="tool-page">
+          <div class="tool-header">
+            <div class="tool-title">OXR Extractor</div>
+            <div class="tool-desc">Extract maps, items, monsters, and NPCs from .oxr recording files</div>
+          </div>
+          <div class="tool-body">
+            <div class="tool-config">
+              <div class="setup-field">
+                <label class="setup-label">OXR File Path</label>
+                <div class="setup-hint">Full path to the .oxr recording file</div>
+                <input type="text" class="setup-input" id="extractorOxrPath" placeholder="C:\records\20251212_234038.oxr">
+              </div>
+              <div class="setup-field">
+                <label class="setup-label">Tibia Packages Directory</label>
+                <div class="setup-hint">Path to the Tibia packages folder</div>
+                <input type="text" class="setup-input" id="extractorTibiaDir" placeholder="C:\Tibia\packages\Tibia">
+              </div>
+              <div class="setup-field">
+                <label class="setup-label">Output Directory (optional)</label>
+                <div class="setup-hint">Leave empty for auto-generated</div>
+                <input type="text" class="setup-input" id="extractorOutputDir" placeholder="extracted_oxr_data/...">
+              </div>
+              <button class="setup-btn tool-run-btn" id="extractorRunBtn">Run Extractor</button>
+              <div class="setup-error" id="extractorError"></div>
+            </div>
+            <div class="tool-output">
+              <div class="tool-output-header">
+                <span class="tool-output-title">Output Log</span>
+                <span class="tool-status-badge" id="extractorStatusBadge">Idle</span>
+              </div>
+              <div class="tool-log" id="extractorLog">
+                <div class="empty-state"><div class="empty-state-text">Configure and run the extractor to see output here</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="tool-results hidden" id="extractorResults">
+            <div class="tool-results-title">Results</div>
+            <div id="extractorFileList"></div>
+          </div>
+        </div>
+      </div><!-- /pageExtractor -->
+
+      <!-- ============================================================
+           Page: Assets Info
+           ============================================================ -->
+      <div class="page" id="pageAssetsInfo" style="display:none">
+        <div class="tool-page">
+          <div class="tool-header">
+            <div class="tool-title">Assets Info</div>
+            <div class="tool-desc">Extract information from Tibia client assets (items, map, sounds, monsters, etc.)</div>
+          </div>
+          <div class="tool-body">
+            <div class="tool-config">
+              <div class="setup-field">
+                <label class="setup-label">Tibia Packages Directory</label>
+                <div class="setup-hint">Path to the Tibia packages folder (contains package.json)</div>
+                <input type="text" class="setup-input" id="assetsInfoTibiaDir" placeholder="C:\Tibia\packages\Tibia">
+              </div>
+              <button class="setup-btn tool-run-btn" id="assetsInfoRunBtn">Run Assets Info</button>
+              <div class="setup-error" id="assetsInfoError"></div>
+            </div>
+            <div class="tool-output">
+              <div class="tool-output-header">
+                <span class="tool-output-title">Output Log</span>
+                <span class="tool-status-badge" id="assetsInfoStatusBadge">Idle</span>
+              </div>
+              <div class="tool-log" id="assetsInfoLog">
+                <div class="empty-state"><div class="empty-state-text">Configure and run to see output here</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="tool-results hidden" id="assetsInfoResults">
+            <div class="tool-results-title">Results</div>
+            <div id="assetsInfoFileList"></div>
+          </div>
+        </div>
+      </div><!-- /pageAssetsInfo -->
+
+      <!-- ============================================================
+           Page: Proto Extractor
+           ============================================================ -->
+      <div class="page" id="pageProtoExtractor" style="display:none">
+        <div class="tool-page">
+          <div class="tool-header">
+            <div class="tool-title">Proto Extractor</div>
+            <div class="tool-desc">Extract .proto definitions from the Tibia client executable</div>
+          </div>
+          <div class="tool-body">
+            <div class="tool-config">
+              <div class="setup-field">
+                <label class="setup-label">Tibia Executable Path</label>
+                <div class="setup-hint">Full path to the Tibia client executable</div>
+                <input type="text" class="setup-input" id="protoExecPath" placeholder="C:\Tibia\packages\Tibia\bin\client.exe">
+              </div>
+              <div class="setup-field">
+                <label class="setup-label">Output Directory (optional)</label>
+                <div class="setup-hint">Leave empty for default (extracted_proto_output/)</div>
+                <input type="text" class="setup-input" id="protoOutputDir" placeholder="extracted_proto_output">
+              </div>
+              <div class="setup-field">
+                <label class="setup-label">Packages Directory (optional)</label>
+                <div class="setup-hint">For inferring staticdata.proto structure</div>
+                <input type="text" class="setup-input" id="protoPackagesDir" placeholder="C:\Tibia\packages\Tibia">
+              </div>
+              <button class="setup-btn tool-run-btn" id="protoRunBtn">Run Proto Extractor</button>
+              <div class="setup-error" id="protoError"></div>
+            </div>
+            <div class="tool-output">
+              <div class="tool-output-header">
+                <span class="tool-output-title">Output Log</span>
+                <span class="tool-status-badge" id="protoStatusBadge">Idle</span>
+              </div>
+              <div class="tool-log" id="protoLog">
+                <div class="empty-state"><div class="empty-state-text">Configure and run to see output here</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="tool-results hidden" id="protoResults">
+            <div class="tool-results-title">Results</div>
+            <div id="protoFileList"></div>
+          </div>
+        </div>
+      </div><!-- /pageProtoExtractor -->
+
+      <!-- ============================================================
+           Page: Packet Sender
+           ============================================================ -->
+      <div class="page" id="pagePacketSender" style="display:none">
+        <div class="tool-page">
+          <div class="tool-header">
+            <div class="tool-title">Packet Sender</div>
+            <div class="tool-desc">Construa e envie pacotes para o servidor ou cliente. Escolha a direction, o opcode, e monte o payload. O programa cuida da encriptacao e headers automaticamente.</div>
+          </div>
+          <div class="tool-body" style="flex-direction:column;gap:0">
+            <div class="pkt-sender-main">
+
+              <!-- Direction selector -->
+              <div class="pkt-field-row">
+                <label class="setup-label">Direction</label>
+                <select class="setup-input pkt-select" id="pktDirection">
+                  <option value="server">Client -> Server</option>
+                  <option value="client">Server -> Client</option>
+                </select>
+              </div>
+
+              <!-- Packet Byte (opcode) - fixed first byte -->
+              <div class="pkt-field-row">
+                <label class="setup-label">Packet Byte (Opcode)</label>
+                <select class="setup-input pkt-select" id="pktOpcode"></select>
+              </div>
+
+              <!-- Field builder -->
+              <div class="pkt-field-row">
+                <label class="setup-label">Add Field</label>
+                <div class="pkt-add-controls">
+                  <select class="setup-input pkt-select" id="pktFieldType">
+                    <option value="U8">U8 (1 byte)</option>
+                    <option value="U16">U16 (2 bytes LE)</option>
+                    <option value="U32">U32 (4 bytes LE)</option>
+                    <option value="U64">U64 (8 bytes LE)</option>
+                    <option value="STRING">STRING (U16 length + data)</option>
+                    <option value="DOUBLE">DOUBLE (8 bytes)</option>
+                    <option value="BYTES">RAW BYTES (hex)</option>
+                  </select>
+                  <input type="text" class="setup-input pkt-value-input" id="pktFieldValue"
+                         placeholder="Value">
+                  <button class="toolbar-btn pkt-add-btn" id="pktAddFieldBtn">+ Add</button>
+                </div>
+              </div>
+
+              <!-- FOR loop builder -->
+              <div class="pkt-field-row">
+                <label class="setup-label">FOR Loop</label>
+                <div class="pkt-add-controls">
+                  <input type="number" class="setup-input pkt-value-input" id="pktForCount"
+                         placeholder="Count" min="1" max="255" value="1" style="width:80px">
+                  <button class="toolbar-btn" id="pktAddForBtn">+ FOR Start</button>
+                  <button class="toolbar-btn" id="pktEndForBtn">END FOR</button>
+                </div>
+              </div>
+
+              <!-- Field list -->
+              <div class="pkt-fields-container">
+                <div class="pkt-fields-header">
+                  <span class="setup-label" style="margin:0">Packet Fields</span>
+                  <button class="toolbar-btn" id="pktClearAllBtn" style="font-size:11px">Clear All</button>
+                </div>
+                <div class="pkt-fields-list" id="pktFieldsList">
+                  <div class="empty-state"><div class="empty-state-text">Add fields to build your packet</div></div>
+                </div>
+              </div>
+
+              <!-- Hex preview -->
+              <div class="pkt-field-row">
+                <label class="setup-label">Hex Preview</label>
+                <div class="pkt-hex-preview" id="pktHexPreview">--</div>
+              </div>
+
+              <!-- Total size -->
+              <div class="pkt-field-row" style="display:flex;align-items:center;gap:16px">
+                <span class="setup-label" style="margin:0">Total Size: <span id="pktTotalSize" style="color:var(--accent-cyan)">0</span> bytes</span>
+                <button class="setup-btn" id="pktSendBtn" style="width:auto;padding:8px 32px;margin:0">Send Packet</button>
+              </div>
+
+              <!-- Send result -->
+              <div class="setup-error" id="pktSendError"></div>
+              <div class="pkt-send-success hidden" id="pktSendSuccess">Packet sent successfully!</div>
+
+            </div>
+          </div>
+        </div>
+      </div><!-- /pagePacketSender -->
+
+      <!-- ============================================================
+           PAGE: Trackers (real-time session trackers)
+           ============================================================ -->
+      <div class="page" id="pageTrackers" style="display:none">
+        <div class="tracker-page">
+          <div class="tracker-header">
+            <div class="tool-title">Session Trackers</div>
+            <div class="tool-desc">Real-time aggregated data from the current session</div>
+            <button class="toolbar-btn" id="trackerResetBtn">Reset All</button>
+          </div>
+          <div class="tracker-grid">
+
+            <!-- XP Widget -->
+            <div class="tracker-widget">
+              <div class="tracker-widget-title">Experience</div>
+              <div class="tracker-widget-body">
+                <div class="tracker-stat"><span class="tracker-label">Total XP (raw)</span><span class="tracker-value" id="trXpRaw">0</span></div>
+                <div class="tracker-stat"><span class="tracker-label">Total XP (final)</span><span class="tracker-value" id="trXpFinal">0</span></div>
+                <div class="tracker-stat"><span class="tracker-label">XP/hour</span><span class="tracker-value" id="trXpHour">0</span></div>
+                <div class="tracker-stat"><span class="tracker-label">Events</span><span class="tracker-value" id="trXpEvents">0</span></div>
+              </div>
+            </div>
+
+            <!-- Impact Widget -->
+            <div class="tracker-widget">
+              <div class="tracker-widget-title">Damage</div>
+              <div class="tracker-widget-body">
+                <div class="tracker-stat"><span class="tracker-label">Damage Dealt</span><span class="tracker-value accent-green" id="trDmgDealt">0</span></div>
+                <div class="tracker-stat"><span class="tracker-label">Dealt Events</span><span class="tracker-value" id="trDmgDealtEvents">0</span></div>
+                <div class="tracker-stat"><span class="tracker-label">Damage Received</span><span class="tracker-value accent-red" id="trDmgReceived">0</span></div>
+                <div class="tracker-stat"><span class="tracker-label">Received Events</span><span class="tracker-value" id="trDmgReceivedEvents">0</span></div>
+              </div>
+            </div>
+
+            <!-- Kill Tracker Widget -->
+            <div class="tracker-widget tracker-widget-tall">
+              <div class="tracker-widget-title">Kills <span class="tracker-count" id="trKillTotal">0</span></div>
+              <div class="tracker-widget-body tracker-list" id="trKillList">
+                <div class="empty-state"><div class="empty-state-text">No kills recorded</div></div>
+              </div>
+            </div>
+
+            <!-- Loot Widget -->
+            <div class="tracker-widget tracker-widget-tall">
+              <div class="tracker-widget-title">Loot <span class="tracker-count" id="trLootTotal">0</span></div>
+              <div class="tracker-widget-body tracker-list" id="trLootList">
+                <div class="empty-state"><div class="empty-state-text">No loot recorded</div></div>
+              </div>
+            </div>
+
+            <!-- Supply Widget -->
+            <div class="tracker-widget tracker-widget-tall">
+              <div class="tracker-widget-title">Supplies <span class="tracker-count" id="trSupplyTotal">0</span></div>
+              <div class="tracker-widget-body tracker-list" id="trSupplyList">
+                <div class="empty-state"><div class="empty-state-text">No supplies recorded</div></div>
+              </div>
+            </div>
+
+            <!-- Party Hunt Widget (full width) -->
+            <div class="tracker-widget tracker-widget-full" id="trackerParty" style="display:none">
+              <div class="tracker-widget-title">Party Hunt Analyzer</div>
+              <div class="tracker-widget-body" id="trPartyBody"></div>
+            </div>
+
+            <!-- Bestiary Widget (full width) -->
+            <div class="tracker-widget tracker-widget-full" id="trackerBestiary" style="display:none">
+              <div class="tracker-widget-title">Bestiary <span class="tracker-count" id="trBestiaryTotal">0</span></div>
+              <div class="tracker-widget-body" id="trBestiaryBody" style="max-height:400px;overflow-y:auto"></div>
+            </div>
+
+            <!-- Prey Widget (full width) -->
+            <div class="tracker-widget tracker-widget-full" id="trackerPrey" style="display:none">
+              <div class="tracker-widget-title">Prey System</div>
+              <div class="tracker-widget-body" id="trPreyBody">
+                <div class="prey-slots">
+                  <div class="prey-slot"><div class="prey-slot-header">Slot 1</div><div class="prey-slot-inactive">No data</div></div>
+                  <div class="prey-slot"><div class="prey-slot-header">Slot 2</div><div class="prey-slot-inactive">No data</div></div>
+                  <div class="prey-slot"><div class="prey-slot-header">Slot 3</div><div class="prey-slot-inactive">No data</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Market Widget (full width) -->
+            <div class="tracker-widget tracker-widget-full" id="trackerMarket" style="display:none">
+              <div class="tracker-widget-title">Market <span class="tracker-count" id="trMarketTotal">0</span></div>
+              <div class="tracker-widget-body" id="trMarketBody" style="max-height:400px;overflow-y:auto"></div>
+            </div>
+
+          </div>
+        </div>
+      </div><!-- /pageTrackers -->
+
+      <!-- ============================================================ -->
+      <!-- WATCH PAGE                                                    -->
+      <!-- ============================================================ -->
+      <div class="page" id="pageWatch" style="display:none">
+        <div class="tool-page">
+          <div class="tool-header">
+            <div class="tool-title">Watch / Replay</div>
+            <div class="tool-desc">Replay .oxr recordings with packet analysis</div>
+          </div>
+          <div class="tool-body">
+              <!-- Load section -->
+              <div class="tool-config" id="watchLoadSection">
+                <div class="setup-field">
+                  <label class="setup-label" for="watchOxrPath">OXR File Path</label>
+                  <div class="setup-hint">Full path to the .oxr recording file</div>
+                  <input type="text" class="setup-input" id="watchOxrPath" placeholder="C:\path\to\recording.oxr">
+                </div>
+                <button class="setup-btn tool-run-btn" id="watchLoadBtn">Load Recording</button>
+                <div class="setup-error" id="watchLoadError"></div>
+
+                <!-- Info + Controls (visible after load) -->
+                <div class="watch-controls-section" id="watchControlsSection" style="display:none;margin-top:16px">
+                  <div class="watch-info">
+                    <span class="watch-info-item">Version: <strong id="watchClientVersion">-</strong></span>
+                    <span class="watch-info-item">Protocol: <strong id="watchProtocolVersion">-</strong></span>
+                    <span class="watch-info-item">Frames: <strong id="watchTotalFrames">-</strong></span>
+                    <span class="watch-info-item">Duration: <strong id="watchDuration">-</strong></span>
+                  </div>
+                  <div class="watch-controls">
+                    <button class="toolbar-btn" id="watchPlayBtn" title="Play">&#x25B6;</button>
+                    <button class="toolbar-btn" id="watchPauseBtn" title="Pause" style="display:none">&#x23F8;</button>
+                    <button class="toolbar-btn" id="watchStopBtn" title="Stop">&#x23F9;</button>
+                    <div class="watch-speed-group">
+                      <span class="watch-speed-label">Speed:</span>
+                      <button class="watch-speed-btn" data-speed="0.5">0.5x</button>
+                      <button class="watch-speed-btn active" data-speed="1">1x</button>
+                      <button class="watch-speed-btn" data-speed="2">2x</button>
+                      <button class="watch-speed-btn" data-speed="4">4x</button>
+                    </div>
+                  </div>
+                  <div class="watch-progress">
+                    <div class="watch-progress-bar">
+                      <div class="watch-progress-fill" id="watchProgressFill" style="width:0%"></div>
+                    </div>
+                    <div class="watch-progress-text">
+                      <span id="watchCurrentFrame">0</span> / <span id="watchTotalFramesProgress">0</span>
+                      &mdash; <span id="watchCurrentTime">00:00</span> / <span id="watchTotalTime">00:00</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Packet output area -->
+              <div class="tool-output watch-output" id="watchPacketArea">
+                <div class="tool-output-header">
+                  <span class="tool-output-title">Packet Log</span>
+                  <span class="tool-status-badge" id="watchStatusBadge">Idle</span>
+                </div>
+                <div class="packet-panel" style="flex:1">
+                  <div class="packet-table-header">
+                    <div>#</div><div>Time</div><div>Dir</div><div>Opcode</div><div>Name</div><div style="text-align:right">Size</div><div>Summary</div>
+                  </div>
+                  <div class="packet-list" id="watchPacketList">
+                    <div class="empty-state" id="watchEmptyState">
+                      <div class="empty-state-icon">&#x1F3AC;</div>
+                      <div class="empty-state-title">Ready to replay</div>
+                      <div class="empty-state-text">Load an .oxr file and click Play to start</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+          </div>
+        </div>
+      </div><!-- /pageWatch -->
+
+    </div><!-- /page-content -->
+  </div><!-- /app-body -->
+
+  <!-- System Log Panel (bottom drawer) -->
+  <div class="system-log-bar" id="systemLogBar">
+    <div class="system-log-toggle" id="systemLogToggle">
+      <span class="arrow" id="systemLogArrow">&#x25B2;</span>
+      <span>System Log</span>
+      <span class="log-count" id="systemLogCount">0</span>
+    </div>
+    <div class="system-log-panel" id="systemLogPanel"></div>
+  </div>
+
+  </div><!-- /dashboard-container -->
+
+  <!-- ======================================================================
+       JavaScript Application
+       ====================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      // ====================================================================
+      // State
+      // ====================================================================
+      const state = {
+        packets: [],
+        selectedPacket: null,
+        autoScroll: true,
+        showClient: true,
+        showServer: true,
+        filter: '',
+        status: {},
+        connected: false,
+        packetRate: 0,
+        recentPacketTimestamps: [],
+        activePage: 'sniffer',
+        toolStatus: {},
+        // Message grouping state
+        lastMessageId: null,
+        messageColorIndex: 0,
+        lastRenderedRow: null,
+        messagePacketCount: {},  // messageId -> count of packets in that message
+      };
+
+      // ====================================================================
+      // DOM Elements
+      // ====================================================================
+      const $ = (sel) => document.querySelector(sel);
+      const dom = {
+        // Sniffer setup (inline)
+        snifferSetup: $('#snifferSetup'),
+        snifferActive: $('#snifferActive'),
+        setupLoginUrl: $('#setupLoginUrl'),
+        setupLoginUrlPreset: $('#setupLoginUrlPreset'),
+        setupTibiaDir: $('#setupTibiaDir'),
+        setupTibiaDirPreset: $('#setupTibiaDirPreset'),
+        setupServerType: $('#setupServerType'),
+        setupRsaKeyType: $('#setupRsaKeyType'),
+        setupCustomRsaField: $('#setupCustomRsaField'),
+        setupCustomRsaModulus: $('#setupCustomRsaModulus'),
+        setupStartBtn: $('#setupStartBtn'),
+        setupError: $('#setupError'),
+        // Dashboard / Sniffer
+        statusDot: $('#statusDot'),
+        statusText: $('#statusText'),
+        charName: $('#charName'),
+        worldName: $('#worldName'),
+        clientVersion: $('#clientVersion'),
+        statTotalPackets: $('#statTotalPackets'),
+        statClientPackets: $('#statClientPackets'),
+        statServerPackets: $('#statServerPackets'),
+        statBytes: $('#statBytes'),
+        statRate: $('#statRate'),
+        statClients: $('#statClients'),
+        packetList: $('#packetList'),
+        packetCount: $('#packetCount'),
+        emptyState: $('#emptyState'),
+        detailPanel: $('#detailPanel'),
+        detailTitle: $('#detailTitle'),
+        detailContent: $('#detailContent'),
+        detailClose: $('#detailClose'),
+        filterInput: $('#filterInput'),
+        btnAutoScroll: $('#btnAutoScroll'),
+        btnShowClient: $('#btnShowClient'),
+        btnShowServer: $('#btnShowServer'),
+        btnClear: $('#btnClear'),
+        btnToggleDetail: $('#btnToggleDetail'),
+        // Navigation
+        sidebar: $('#sidebar'),
+        pageSniffer: $('#pageSniffer'),
+        pageExtractor: $('#pageExtractor'),
+        pageAssetsInfo: $('#pageAssetsInfo'),
+        pageProtoExtractor: $('#pageProtoExtractor'),
+        // Extractor tool
+        extractorOxrPath: $('#extractorOxrPath'),
+        extractorTibiaDir: $('#extractorTibiaDir'),
+        extractorOutputDir: $('#extractorOutputDir'),
+        extractorRunBtn: $('#extractorRunBtn'),
+        extractorError: $('#extractorError'),
+        extractorLog: $('#extractorLog'),
+        extractorStatusBadge: $('#extractorStatusBadge'),
+        extractorResults: $('#extractorResults'),
+        extractorFileList: $('#extractorFileList'),
+        // Assets Info tool
+        assetsInfoTibiaDir: $('#assetsInfoTibiaDir'),
+        assetsInfoRunBtn: $('#assetsInfoRunBtn'),
+        assetsInfoError: $('#assetsInfoError'),
+        assetsInfoLog: $('#assetsInfoLog'),
+        assetsInfoStatusBadge: $('#assetsInfoStatusBadge'),
+        assetsInfoResults: $('#assetsInfoResults'),
+        assetsInfoFileList: $('#assetsInfoFileList'),
+        // Proto Extractor tool
+        protoExecPath: $('#protoExecPath'),
+        protoOutputDir: $('#protoOutputDir'),
+        protoPackagesDir: $('#protoPackagesDir'),
+        protoRunBtn: $('#protoRunBtn'),
+        protoError: $('#protoError'),
+        protoLog: $('#protoLog'),
+        protoStatusBadge: $('#protoStatusBadge'),
+        protoResults: $('#protoResults'),
+        protoFileList: $('#protoFileList'),
+        // Packet Sender
+        pagePacketSender: $('#pagePacketSender'),
+        pktDirection: $('#pktDirection'),
+        pktOpcode: $('#pktOpcode'),
+        pktFieldType: $('#pktFieldType'),
+        pktFieldValue: $('#pktFieldValue'),
+        pktAddFieldBtn: $('#pktAddFieldBtn'),
+        pktForCount: $('#pktForCount'),
+        pktAddForBtn: $('#pktAddForBtn'),
+        pktEndForBtn: $('#pktEndForBtn'),
+        pktFieldsList: $('#pktFieldsList'),
+        pktClearAllBtn: $('#pktClearAllBtn'),
+        pktHexPreview: $('#pktHexPreview'),
+        pktTotalSize: $('#pktTotalSize'),
+        pktSendBtn: $('#pktSendBtn'),
+        pktSendError: $('#pktSendError'),
+        pktSendSuccess: $('#pktSendSuccess'),
+        // Trackers
+        pageTrackers: $('#pageTrackers'),
+        trackerResetBtn: $('#trackerResetBtn'),
+        trXpRaw: $('#trXpRaw'),
+        trXpFinal: $('#trXpFinal'),
+        trXpHour: $('#trXpHour'),
+        trXpEvents: $('#trXpEvents'),
+        trDmgDealt: $('#trDmgDealt'),
+        trDmgDealtEvents: $('#trDmgDealtEvents'),
+        trDmgReceived: $('#trDmgReceived'),
+        trDmgReceivedEvents: $('#trDmgReceivedEvents'),
+        trKillTotal: $('#trKillTotal'),
+        trKillList: $('#trKillList'),
+        trLootTotal: $('#trLootTotal'),
+        trLootList: $('#trLootList'),
+        trSupplyTotal: $('#trSupplyTotal'),
+        trSupplyList: $('#trSupplyList'),
+        trackerParty: $('#trackerParty'),
+        trPartyBody: $('#trPartyBody'),
+        trackerBestiary: $('#trackerBestiary'),
+        trBestiaryTotal: $('#trBestiaryTotal'),
+        trBestiaryBody: $('#trBestiaryBody'),
+        trackerPrey: $('#trackerPrey'),
+        trPreyBody: $('#trPreyBody'),
+        trackerMarket: $('#trackerMarket'),
+        trMarketTotal: $('#trMarketTotal'),
+        trMarketBody: $('#trMarketBody'),
+        // Watch
+        pageWatch: $('#pageWatch'),
+        watchOxrPath: $('#watchOxrPath'),
+        watchLoadBtn: $('#watchLoadBtn'),
+        watchLoadError: $('#watchLoadError'),
+        watchLoadSection: $('#watchLoadSection'),
+        watchControlsSection: $('#watchControlsSection'),
+        watchPacketArea: $('#watchPacketArea'),
+        watchStatusBadge: $('#watchStatusBadge'),
+        watchClientVersion: $('#watchClientVersion'),
+        watchProtocolVersion: $('#watchProtocolVersion'),
+        watchTotalFrames: $('#watchTotalFrames'),
+        watchDuration: $('#watchDuration'),
+        watchPlayBtn: $('#watchPlayBtn'),
+        watchPauseBtn: $('#watchPauseBtn'),
+        watchStopBtn: $('#watchStopBtn'),
+        watchProgressFill: $('#watchProgressFill'),
+        watchCurrentFrame: $('#watchCurrentFrame'),
+        watchTotalFramesProgress: $('#watchTotalFramesProgress'),
+        watchCurrentTime: $('#watchCurrentTime'),
+        watchTotalTime: $('#watchTotalTime'),
+        watchPacketList: $('#watchPacketList'),
+        watchEmptyState: $('#watchEmptyState'),
+        // System Log
+        systemLogToggle: $('#systemLogToggle'),
+        systemLogArrow: $('#systemLogArrow'),
+        systemLogPanel: $('#systemLogPanel'),
+        systemLogCount: $('#systemLogCount'),
+      };
+
+      // ====================================================================
+      // SSE Connection
+      // ====================================================================
+      let eventSource = null;
+
+      function connectSSE() {
+        if (eventSource) {
+          eventSource.close();
+        }
+
+        setConnectionStatus('connecting');
+        eventSource = new EventSource('/api/events');
+
+        eventSource.onopen = () => {
+          setConnectionStatus('connected');
+        };
+
+        eventSource.onerror = () => {
+          setConnectionStatus('disconnected');
+          // EventSource will auto-reconnect
+        };
+
+        eventSource.addEventListener('packet', (e) => {
+          try {
+            const packet = JSON.parse(e.data);
+            addPacket(packet);
+            addWatchPacket(packet);
+          } catch (err) {
+            console.error('Failed to parse packet:', err);
+          }
+        });
+
+        eventSource.addEventListener('status', (e) => {
+          try {
+            const status = JSON.parse(e.data);
+            updateStatus(status);
+          } catch (err) {
+            console.error('Failed to parse status:', err);
+          }
+        });
+
+        eventSource.addEventListener('tool_log', (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            appendToolLog(data.tool, data.level, data.message);
+          } catch (err) {
+            console.error('Failed to parse tool_log:', err);
+          }
+        });
+
+        eventSource.addEventListener('tool_status', (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            updateToolStatus(data);
+          } catch (err) {
+            console.error('Failed to parse tool_status:', err);
+          }
+        });
+
+        eventSource.addEventListener('system_log', (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            appendSystemLog(data.level, data.message);
+          } catch (err) {
+            console.error('Failed to parse system_log:', err);
+          }
+        });
+
+        eventSource.addEventListener('tracker', (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            updateTrackers(data);
+          } catch (err) {
+            console.error('Failed to parse tracker:', err);
+          }
+        });
+
+        eventSource.addEventListener('watch_status', (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            updateWatchStatus(data);
+          } catch (err) {
+            console.error('Failed to parse watch_status:', err);
+          }
+        });
+      }
+
+      function setConnectionStatus(status) {
+        dom.statusDot.className = 'status-dot ' + status;
+        const labels = {
+          connected: 'Connected',
+          connecting: 'Connecting...',
+          disconnected: 'Disconnected',
+        };
+        dom.statusText.textContent = labels[status] || 'Unknown';
+        state.connected = (status === 'connected');
+      }
+
+      // ====================================================================
+      // System Log
+      // ====================================================================
+      let systemLogTotal = 0;
+      let systemLogHasWarn = false;
+      let systemLogHasError = false;
+
+      function appendSystemLog(level, message) {
+        systemLogTotal++;
+        const line = document.createElement('div');
+        line.className = 'slog-line' + (level === 'warn' ? ' warn' : level === 'error' ? ' error' : '');
+        line.textContent = message;
+        dom.systemLogPanel.appendChild(line);
+
+        // Auto-scroll if panel is open
+        if (dom.systemLogPanel.classList.contains('open')) {
+          dom.systemLogPanel.scrollTop = dom.systemLogPanel.scrollHeight;
+        }
+
+        // Cap at 500 lines
+        while (dom.systemLogPanel.children.length > 500) {
+          dom.systemLogPanel.removeChild(dom.systemLogPanel.firstChild);
+        }
+
+        // Update counter badge
+        if (level === 'warn') systemLogHasWarn = true;
+        if (level === 'error') systemLogHasError = true;
+        dom.systemLogCount.textContent = systemLogTotal;
+        dom.systemLogCount.className = 'log-count'
+          + (systemLogHasError ? ' has-error' : systemLogHasWarn ? ' has-warn' : '');
+      }
+
+      dom.systemLogToggle.addEventListener('click', () => {
+        const isOpen = dom.systemLogPanel.classList.toggle('open');
+        dom.systemLogArrow.classList.toggle('open', isOpen);
+        if (isOpen) {
+          dom.systemLogPanel.scrollTop = dom.systemLogPanel.scrollHeight;
+        }
+      });
+
+      // ====================================================================
+      // Packet Management
+      // ====================================================================
+      function addPacket(packet) {
+        state.packets.push(packet);
+
+        // Track packet rate
+        const now = Date.now();
+        state.recentPacketTimestamps.push(now);
+        while (state.recentPacketTimestamps.length > 0 &&
+               state.recentPacketTimestamps[0] < now - 1000) {
+          state.recentPacketTimestamps.shift();
+        }
+
+        // Limit stored packets
+        if (state.packets.length > 5000) {
+          state.packets = state.packets.slice(-3000);
+        }
+
+        // Hide empty state
+        if (dom.emptyState) {
+          dom.emptyState.style.display = 'none';
+        }
+
+        // Check if packet matches filters
+        if (shouldShowPacket(packet)) {
+          renderPacketRow(packet);
+        }
+
+        updateStats();
+      }
+
+      function shouldShowPacket(packet) {
+        if (!state.showClient && packet.direction === 'client') return false;
+        if (!state.showServer && packet.direction === 'server') return false;
+        if (state.filter) {
+          const f = state.filter.toLowerCase();
+          const matchesName = packet.opcodeName.toLowerCase().includes(f);
+          const matchesOpcode = ('0x' + packet.opcode.toString(16)).includes(f);
+          const matchesSummary = (packet.summary || '').toLowerCase().includes(f);
+          if (!matchesName && !matchesOpcode && !matchesSummary) return false;
+        }
+        return true;
+      }
+
+      function renderPacketRow(packet) {
+        const row = document.createElement('div');
+        const hasError = (packet.summary || '').includes('PARSE ERROR');
+
+        // --- Message grouping logic ---
+        const msgId = packet.messageId;
+        const sameMessage = (msgId != null && msgId === state.lastMessageId);
+
+        let cls = 'packet-row';
+        if (hasError) cls += ' parse-error';
+
+        if (!sameMessage) {
+          // New message — mark previous group end
+          if (state.lastRenderedRow && state.lastRenderedRow.classList.contains('msg-group')) {
+            state.lastRenderedRow.classList.add('msg-last');
+          }
+        } else {
+          // Same message as previous — multi-packet group
+          cls += ' msg-group';
+          // Also mark the first row of this group
+          if (state.lastRenderedRow && !state.lastRenderedRow.classList.contains('msg-group')) {
+            state.lastRenderedRow.classList.add('msg-group', 'msg-first');
+          }
+        }
+
+        row.className = cls;
+        row.dataset.id = packet.id;
+        row.dataset.messageId = msgId || 0;
+
+        state.lastMessageId = msgId;
+        state.lastRenderedRow = row;
+        // --- End grouping logic ---
+
+        const opcodeHex = '0x' + packet.opcode.toString(16).toUpperCase().padStart(2, '0');
+
+        row.innerHTML = `
+          <div class="col-id">${packet.id}</div>
+          <div class="col-time">${packet.timestamp}</div>
+          <div class="col-dir ${packet.direction}">${packet.direction === 'client' ? 'C->S' : 'S->C'}</div>
+          <div class="col-opcode">${opcodeHex}</div>
+          <div class="col-name">${escapeHtml(packet.opcodeName)}</div>
+          <div class="col-size">${formatSize(packet.size)}</div>
+          <div class="col-summary">${escapeHtml((packet.summary || '').split('\n')[0] || '')}</div>
+        `;
+
+        row.addEventListener('click', () => selectPacket(packet, row));
+        dom.packetList.appendChild(row);
+
+        // Auto-scroll only if user is near the bottom
+        if (state.autoScroll) {
+          const el = dom.packetList;
+          const atBottom = (el.scrollHeight - el.scrollTop - el.clientHeight) < 60;
+          if (atBottom) {
+            el.scrollTop = el.scrollHeight;
+          }
+        }
+
+        // Update visible count
+        const visibleCount = dom.packetList.querySelectorAll('.packet-row').length;
+        dom.packetCount.textContent = `${visibleCount} packets`;
+      }
+
+      function selectPacket(packet, row) {
+        // Deselect previous
+        const prev = dom.packetList.querySelector('.packet-row.selected');
+        if (prev) prev.classList.remove('selected');
+
+        row.classList.add('selected');
+        state.selectedPacket = packet;
+
+        showPacketDetail(packet);
+      }
+
+      function showPacketDetail(packet) {
+        dom.detailPanel.classList.remove('hidden');
+
+        const opcodeHex = '0x' + packet.opcode.toString(16).toUpperCase().padStart(2, '0');
+        const dirLabel = packet.direction === 'client' ? 'Client -> Server' : 'Server -> Client';
+        const dirClass = packet.direction;
+
+        dom.detailTitle.textContent = packet.opcodeName;
+
+        dom.detailContent.innerHTML = `
+          <div class="detail-section">
+            <div class="detail-section-title">Packet Info</div>
+            <div class="detail-field">
+              <span class="detail-field-label">ID</span>
+              <span class="detail-field-value">#${packet.id}</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">Time</span>
+              <span class="detail-field-value">${packet.timestamp}</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">Direction</span>
+              <span class="detail-field-value" style="color: var(--${dirClass}-color)">${dirLabel}</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">Opcode</span>
+              <span class="detail-field-value">${opcodeHex} (${packet.opcode})</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">Name</span>
+              <span class="detail-field-value">${escapeHtml(packet.opcodeName)}</span>
+            </div>
+            <div class="detail-field">
+              <span class="detail-field-label">Size</span>
+              <span class="detail-field-value">${packet.size} bytes</span>
+            </div>
+          </div>
+          ${packet.summary ? `
+          <div class="detail-section">
+            <div class="detail-section-title">Parsed Data</div>
+            <pre class="hex-dump" style="white-space: pre-wrap; word-break: break-word;">${escapeHtml(packet.summary)}</pre>
+          </div>
+          ` : ''}
+          ${renderItemsSection(packet)}
+          ${renderOutfitsSection(packet)}
+          <div class="detail-section">
+            <div class="detail-section-title">Hex Dump</div>
+            <div class="hex-dump">${formatHexDump(packet.hexDump)}</div>
+          </div>
+        `;
+      }
+
+      // ====================================================================
+      // Item & Outfit Rendering
+      // ====================================================================
+      function renderItemsSection(packet) {
+        const items = packet.items;
+        if (!items || items.length === 0) return '';
+
+        // Deduplicate items by id (show count for repeated)
+        const itemMap = new Map();
+        for (const item of items) {
+          const key = item.id;
+          if (itemMap.has(key)) {
+            itemMap.get(key).occurrences++;
+          } else {
+            itemMap.set(key, { ...item, occurrences: 1 });
+          }
+        }
+
+        let cards = '';
+        for (const [, item] of itemMap) {
+          const imgUrl = `https://item-images.ots.me/latest_otbr_anim/${item.id}.gif`;
+          let badges = '';
+          if (item.isContainer) {
+            badges += '<span class="badge badge-container">BP</span>';
+          }
+          if (item.isStackable && item.count > 1) {
+            badges += `<span class="badge badge-stack">x${item.count}</span>`;
+          }
+          const occLabel = item.occurrences > 1 ? ` (${item.occurrences}x)` : '';
+          cards += `
+            <div class="asset-card" title="${escapeHtml(item.name)} [ID: ${item.id}]">
+              ${badges}
+              <img src="${imgUrl}" alt="${escapeHtml(item.name)}" loading="lazy"
+                   onerror="this.style.display='none'">
+              <div class="asset-name">${escapeHtml(item.name)}${occLabel}</div>
+              <div class="asset-id">#${item.id}</div>
+            </div>`;
+        }
+
+        return `
+          <div class="detail-section">
+            <div class="detail-section-title">Items (${items.length})</div>
+            <div class="asset-grid">${cards}</div>
+          </div>`;
+      }
+
+      function renderOutfitsSection(packet) {
+        const outfits = packet.outfits;
+        if (!outfits || outfits.length === 0) return '';
+
+        // Deduplicate outfits by lookType
+        const outfitMap = new Map();
+        for (const o of outfits) {
+          if (o.lookType === 0) continue;
+          const key = o.lookType;
+          if (!outfitMap.has(key)) {
+            outfitMap.set(key, { ...o, occurrences: 1 });
+          } else {
+            outfitMap.get(key).occurrences++;
+          }
+        }
+
+        if (outfitMap.size === 0) return '';
+
+        let cards = '';
+        for (const [, o] of outfitMap) {
+          const imgUrl = `https://outfit-images.ots.me/latest_walk/animoutfit.php?id=${o.lookType}&addons=${o.addons}&head=${o.head}&body=${o.body}&legs=${o.legs}&feet=${o.feet}&mount=${o.mount}&direction=2`;
+          const occLabel = o.occurrences > 1 ? ` (${o.occurrences}x)` : '';
+          cards += `
+            <div class="asset-card outfit-card" title="Outfit #${o.lookType}">
+              <img src="${imgUrl}" alt="Outfit ${o.lookType}" loading="lazy"
+                   onerror="this.style.display='none'">
+              <div class="asset-name">Outfit${occLabel}</div>
+              <div class="asset-id">#${o.lookType}</div>
+            </div>`;
+        }
+
+        return `
+          <div class="detail-section">
+            <div class="detail-section-title">Outfits (${outfitMap.size})</div>
+            <div class="asset-grid">${cards}</div>
+          </div>`;
+      }
+
+      // ====================================================================
+      // Status Updates
+      // ====================================================================
+      function updateStatus(status) {
+        state.status = status;
+
+        // Toggle sniffer setup/active views
+        if (status.setupRequired === false) {
+          showSnifferActive();
+        }
+
+        dom.charName.textContent = status.characterName || '--';
+        dom.worldName.textContent = status.worldName || '--';
+        dom.clientVersion.textContent = status.clientVersion || '--';
+
+        if (status.connectedClients !== undefined) {
+          dom.statClients.textContent = status.connectedClients;
+        }
+      }
+
+      function showSnifferActive() {
+        dom.snifferSetup.classList.add('hidden');
+        dom.snifferActive.classList.add('visible');
+        document.getElementById('navPacketSender').style.display = '';
+        document.getElementById('navTrackers').style.display = '';
+      }
+
+      // ====================================================================
+      // Navigation
+      // ====================================================================
+      function navigateTo(pageName) {
+        state.activePage = pageName;
+        document.querySelectorAll('.nav-item').forEach(item => {
+          item.classList.toggle('active', item.dataset.page === pageName);
+        });
+        const pages = {
+          sniffer: dom.pageSniffer,
+          extractor: dom.pageExtractor,
+          assets_info: dom.pageAssetsInfo,
+          proto_extractor: dom.pageProtoExtractor,
+          packet_sender: dom.pagePacketSender,
+          trackers: dom.pageTrackers,
+          watch: dom.pageWatch,
+        };
+        for (const [name, page] of Object.entries(pages)) {
+          if (!page) continue;
+          if (name === pageName) {
+            page.style.display = 'flex';
+            page.style.flexDirection = 'column';
+            page.style.flex = '1';
+          } else {
+            page.style.display = 'none';
+          }
+        }
+      }
+
+      // Bind sidebar nav clicks
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+          navigateTo(item.dataset.page);
+          // Fetch tracker state when navigating to trackers page
+          if (item.dataset.page === 'trackers') {
+            fetch('/api/trackers')
+              .then(r => r.json())
+              .then(data => updateTrackers(data))
+              .catch(err => console.error('Failed to fetch trackers:', err));
+          }
+          // Fetch watch status when navigating to watch page
+          if (item.dataset.page === 'watch') {
+            fetch('/api/watch/status')
+              .then(r => r.json())
+              .then(data => updateWatchStatus(data))
+              .catch(err => console.error('Failed to fetch watch status:', err));
+          }
+        });
+      });
+
+      // ====================================================================
+      // Tracker Functions
+      // ====================================================================
+      function formatTrackerNumber(n) {
+        if (n === undefined || n === null) return '0';
+        return Number(n).toLocaleString();
+      }
+
+      function updateTrackers(data) {
+        if (!data) return;
+
+        // XP
+        if (data.xp) {
+          dom.trXpRaw.textContent = formatTrackerNumber(data.xp.totalRawExp);
+          dom.trXpFinal.textContent = formatTrackerNumber(data.xp.totalFinalExp);
+          dom.trXpHour.textContent = formatTrackerNumber(data.xp.xpPerHour);
+          dom.trXpEvents.textContent = data.xp.eventCount || 0;
+        }
+
+        // Impact
+        if (data.impact) {
+          dom.trDmgDealt.textContent = formatTrackerNumber(data.impact.damageDealt);
+          dom.trDmgDealtEvents.textContent = data.impact.damageDealtEvents || 0;
+          dom.trDmgReceived.textContent = formatTrackerNumber(data.impact.damageReceived);
+          dom.trDmgReceivedEvents.textContent = data.impact.damageReceivedEvents || 0;
+        }
+
+        // Kills
+        const kills = data.kills || [];
+        const totalKills = kills.reduce((sum, k) => sum + k.count, 0);
+        dom.trKillTotal.textContent = totalKills;
+        if (kills.length === 0) {
+          dom.trKillList.innerHTML = '<div class="empty-state"><div class="empty-state-text">No kills recorded</div></div>';
+        } else {
+          dom.trKillList.innerHTML = kills
+            .sort((a, b) => b.count - a.count)
+            .map(k => `<div class="tracker-list-item"><span class="name">${escapeHtml(k.name)}</span><span class="count">x${k.count}</span></div>`)
+            .join('');
+        }
+
+        // Loot
+        const loot = data.loot || [];
+        const totalLoot = loot.reduce((sum, l) => sum + l.count, 0);
+        dom.trLootTotal.textContent = totalLoot;
+        if (loot.length === 0) {
+          dom.trLootList.innerHTML = '<div class="empty-state"><div class="empty-state-text">No loot recorded</div></div>';
+        } else {
+          dom.trLootList.innerHTML = loot
+            .sort((a, b) => b.count - a.count)
+            .map(l => {
+              const imgUrl = `https://item-images.ots.me/latest_otbr_anim/${l.itemId}.gif`;
+              return `<div class="tracker-list-item"><span class="name"><img class="item-img" src="${imgUrl}" alt="" onerror="this.style.display='none'">${escapeHtml(l.name)}</span><span class="count">x${l.count}</span></div>`;
+            })
+            .join('');
+        }
+
+        // Supplies
+        const supplies = data.supplies || [];
+        const totalSupplies = supplies.reduce((sum, s) => sum + s.count, 0);
+        dom.trSupplyTotal.textContent = totalSupplies;
+        if (supplies.length === 0) {
+          dom.trSupplyList.innerHTML = '<div class="empty-state"><div class="empty-state-text">No supplies recorded</div></div>';
+        } else {
+          dom.trSupplyList.innerHTML = supplies
+            .sort((a, b) => b.count - a.count)
+            .map(s => {
+              const imgUrl = `https://item-images.ots.me/latest_otbr_anim/${s.itemId}.gif`;
+              return `<div class="tracker-list-item"><span class="name"><img class="item-img" src="${imgUrl}" alt="" onerror="this.style.display='none'">${escapeHtml(s.name)}</span><span class="count">x${s.count}</span></div>`;
+            })
+            .join('');
+        }
+
+        // Party
+        if (data.party) {
+          dom.trackerParty.style.display = '';
+          let html = '<table class="tracker-party-table"><tr><th>Name</th><th>Damage</th><th>Healing</th><th>Loot</th><th>Supply</th><th>Online</th></tr>';
+          for (const m of data.party.members) {
+            html += `<tr>
+              <td style="color:var(--text-primary)">${escapeHtml(m.name || ('ID:' + m.memberId))}</td>
+              <td>${formatTrackerNumber(m.damage)}</td>
+              <td>${formatTrackerNumber(m.healing)}</td>
+              <td>${formatTrackerNumber(m.lootPrice)}</td>
+              <td>${formatTrackerNumber(m.supplyPrice)}</td>
+              <td>${m.isOnline ? '\u25CF' : '\u25CB'}</td>
+            </tr>`;
+          }
+          html += '</table>';
+          dom.trPartyBody.innerHTML = html;
+        } else {
+          dom.trackerParty.style.display = 'none';
+        }
+
+        // Bestiary
+        const bestiary = data.bestiary || [];
+        if (bestiary.length > 0) {
+          dom.trackerBestiary.style.display = '';
+          dom.trBestiaryTotal.textContent = bestiary.length;
+          const statusLabels = ['New', 'In Progress', 'Completed', 'Fully Completed'];
+          let bHtml = '<table class="bestiary-table"><tr><th>Monster</th><th>Kills</th><th>Progress</th><th>Status</th><th>Boss</th></tr>';
+          for (const b of bestiary.sort((a, c) => c.killCount - a.killCount)) {
+            const maxKills = b.lastUnlock || b.secondUnlock || b.firstUnlock || 1;
+            const pct = Math.min(100, Math.round((b.killCount / maxKills) * 100));
+            const statusClass = 'bestiary-status-' + Math.min(b.status, 3);
+            bHtml += `<tr>
+              <td style="color:var(--text-primary)">${escapeHtml(b.name || ('Race:' + b.raceId))}</td>
+              <td>${formatTrackerNumber(b.killCount)}</td>
+              <td><div class="bestiary-progress"><div class="bestiary-progress-fill ${statusClass}" style="width:${pct}%"></div></div> ${pct}%</td>
+              <td>${statusLabels[b.status] || 'Unknown'}</td>
+              <td>${b.isBoss ? 'Yes' : ''}</td>
+            </tr>`;
+          }
+          bHtml += '</table>';
+          dom.trBestiaryBody.innerHTML = bHtml;
+        } else {
+          dom.trackerBestiary.style.display = 'none';
+        }
+
+        // Prey
+        const prey = data.prey || [];
+        if (prey.length > 0) {
+          dom.trackerPrey.style.display = '';
+          const bonusNames = ['None', 'Damage Boost', 'Damage Reduction', 'XP Bonus', 'Improved Loot', 'Stamina'];
+          const slotHtmlArr = [0, 1, 2].map(sid => {
+            const slot = prey.find(p => p.slotId === sid);
+            let inner = '';
+            if (!slot || slot.state === 0) {
+              inner = '<div class="prey-slot-locked">Locked</div>';
+            } else if (slot.state === 1 || !slot.monsterName) {
+              inner = '<div class="prey-slot-inactive">Inactive</div>';
+            } else {
+              const timeH = Math.floor(slot.timeLeft / 60);
+              const timeM = slot.timeLeft % 60;
+              inner = `<div class="prey-slot-monster">${escapeHtml(slot.monsterName)}</div>
+                <div class="prey-slot-bonus">${bonusNames[slot.bonusType] || 'Bonus ' + slot.bonusType}: ${slot.bonusValue}% (${'★'.repeat(slot.bonusGrade || 0)})</div>
+                <div class="prey-slot-time">${timeH}h ${timeM}m left</div>`;
+            }
+            return `<div class="prey-slot"><div class="prey-slot-header">Slot ${sid + 1}</div>${inner}</div>`;
+          });
+          dom.trPreyBody.innerHTML = '<div class="prey-slots">' + slotHtmlArr.join('') + '</div>';
+        } else {
+          dom.trackerPrey.style.display = 'none';
+        }
+
+        // Market
+        const market = data.market || [];
+        if (market.length > 0) {
+          dom.trackerMarket.style.display = '';
+          dom.trMarketTotal.textContent = market.length;
+          let mHtml = '<table class="market-table"><tr><th>Item</th><th>Buy Offers</th><th>Best Buy</th><th>Sell Offers</th><th>Best Sell</th></tr>';
+          for (const mk of market) {
+            const imgUrl = `https://item-images.ots.me/latest_otbr_anim/${mk.itemId}.gif`;
+            mHtml += `<tr>
+              <td style="color:var(--text-primary)"><img class="item-img" src="${imgUrl}" alt="" onerror="this.style.display='none'" style="width:24px;height:24px;image-rendering:pixelated;vertical-align:middle;margin-right:4px">${escapeHtml(mk.name || ('ID:' + mk.itemId))}</td>
+              <td>${formatTrackerNumber(mk.buyOfferCount)}</td>
+              <td class="market-price-buy">${mk.bestBuyPrice > 0 ? formatTrackerNumber(mk.bestBuyPrice) + ' gp' : '-'}</td>
+              <td>${formatTrackerNumber(mk.sellOfferCount)}</td>
+              <td class="market-price-sell">${mk.bestSellPrice > 0 ? formatTrackerNumber(mk.bestSellPrice) + ' gp' : '-'}</td>
+            </tr>`;
+          }
+          mHtml += '</table>';
+          dom.trMarketBody.innerHTML = mHtml;
+        } else {
+          dom.trackerMarket.style.display = 'none';
+        }
+      }
+
+      // Reset button
+      dom.trackerResetBtn.addEventListener('click', async () => {
+        try {
+          await fetch('/api/trackers/reset', { method: 'POST' });
+        } catch (err) {
+          console.error('Failed to reset trackers:', err);
+        }
+      });
+
+      // ====================================================================
+      // Tool Functions
+      // ====================================================================
+      function appendToolLog(toolName, level, message) {
+        const logMap = {
+          extractor: dom.extractorLog,
+          assets_info: dom.assetsInfoLog,
+          proto_extractor: dom.protoLog,
+        };
+        const logEl = logMap[toolName];
+        if (!logEl) return;
+
+        // Clear empty state on first log
+        const empty = logEl.querySelector('.empty-state');
+        if (empty) empty.remove();
+
+        const line = document.createElement('div');
+        line.className = 'log-line' + (level === 'warn' ? ' warn' : level === 'error' ? ' error' : '');
+        line.textContent = message;
+        logEl.appendChild(line);
+        logEl.scrollTop = logEl.scrollHeight;
+
+        // Cap at 2000 lines
+        while (logEl.children.length > 2000) {
+          logEl.removeChild(logEl.firstChild);
+        }
+      }
+
+      function updateToolStatus(data) {
+        const badgeMap = {
+          extractor: dom.extractorStatusBadge,
+          assets_info: dom.assetsInfoStatusBadge,
+          proto_extractor: dom.protoStatusBadge,
+        };
+        const btnMap = {
+          extractor: dom.extractorRunBtn,
+          assets_info: dom.assetsInfoRunBtn,
+          proto_extractor: dom.protoRunBtn,
+        };
+        const resultsMap = {
+          extractor: { container: dom.extractorResults, fileList: dom.extractorFileList },
+          assets_info: { container: dom.assetsInfoResults, fileList: dom.assetsInfoFileList },
+          proto_extractor: { container: dom.protoResults, fileList: dom.protoFileList },
+        };
+        const displayNames = {
+          extractor: 'Extractor', assets_info: 'Assets Info', proto_extractor: 'Proto Extractor',
+        };
+
+        const badge = badgeMap[data.tool];
+        const btn = btnMap[data.tool];
+        const results = resultsMap[data.tool];
+
+        if (badge) {
+          const stateLabel = data.state.charAt(0).toUpperCase() + data.state.slice(1);
+          badge.textContent = stateLabel;
+          badge.className = 'tool-status-badge ' + data.state;
+        }
+
+        if (btn) {
+          btn.disabled = (data.state === 'running');
+          if (data.state === 'running') {
+            btn.innerHTML = '<span class="setup-loading"></span>Running...';
+          } else {
+            btn.textContent = 'Run ' + (displayNames[data.tool] || data.tool);
+          }
+        }
+
+        // Show results on completion
+        if ((data.state === 'completed' || data.state === 'failed') && results) {
+          if (data.files && data.files.length > 0) {
+            results.container.classList.remove('hidden');
+            let filesHtml = '';
+            if (data.outputDir) {
+              filesHtml += `<div class="tool-file-item"><span class="file-icon">&#x1F4C1;</span> ${escapeHtml(data.outputDir)}</div>`;
+            }
+            for (const f of data.files) {
+              filesHtml += `<div class="tool-file-item"><span class="file-icon">&#x1F4C4;</span> ${escapeHtml(f)}</div>`;
+            }
+            results.fileList.innerHTML = filesHtml;
+          }
+        }
+
+        state.toolStatus[data.tool] = data;
+      }
+
+      async function runTool(toolName, config, btn, errorEl, logEl) {
+        errorEl.classList.remove('visible');
+        logEl.innerHTML = '';
+
+        // Hide previous results
+        const resultsMap = {
+          extractor: dom.extractorResults,
+          assets_info: dom.assetsInfoResults,
+          proto_extractor: dom.protoResults,
+        };
+        if (resultsMap[toolName]) resultsMap[toolName].classList.add('hidden');
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="setup-loading"></span>Starting...';
+
+        try {
+          const response = await fetch(`/api/tool/${toolName}/run`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(config),
+          });
+          const result = await response.json();
+          if (result.status !== 'ok') {
+            errorEl.textContent = result.message || 'Failed to start tool';
+            errorEl.classList.add('visible');
+            btn.disabled = false;
+            const displayNames = { extractor: 'Extractor', assets_info: 'Assets Info', proto_extractor: 'Proto Extractor' };
+            btn.textContent = 'Run ' + (displayNames[toolName] || toolName);
+          }
+        } catch (err) {
+          errorEl.textContent = 'Connection error: ' + err.message;
+          errorEl.classList.add('visible');
+          btn.disabled = false;
+          const displayNames = { extractor: 'Extractor', assets_info: 'Assets Info', proto_extractor: 'Proto Extractor' };
+          btn.textContent = 'Run ' + (displayNames[toolName] || toolName);
+        }
+      }
+
+      function updateStats() {
+        const total = state.packets.length;
+        const client = state.packets.filter(p => p.direction === 'client').length;
+        const server = state.packets.filter(p => p.direction === 'server').length;
+        const bytes = state.packets.reduce((sum, p) => sum + (p.size || 0), 0);
+
+        dom.statTotalPackets.textContent = formatNumber(total);
+        dom.statClientPackets.textContent = formatNumber(client);
+        dom.statServerPackets.textContent = formatNumber(server);
+        dom.statBytes.textContent = formatBytes(bytes);
+        dom.statRate.textContent = state.recentPacketTimestamps.length + ' pkt/s';
+      }
+
+      // ====================================================================
+      // Filter & Display
+      // ====================================================================
+      function refilterPackets() {
+        // Clear all rows
+        const rows = dom.packetList.querySelectorAll('.packet-row');
+        rows.forEach(r => r.remove());
+
+        // Reset message grouping state before re-rendering
+        state.lastMessageId = null;
+        state.lastRenderedRow = null;
+
+        // Re-render matching packets
+        for (const packet of state.packets) {
+          if (shouldShowPacket(packet)) {
+            renderPacketRow(packet);
+          }
+        }
+
+        // Mark last rendered row as msg-last if it was part of a group
+        if (state.lastRenderedRow && state.lastRenderedRow.classList.contains('msg-group')) {
+          state.lastRenderedRow.classList.add('msg-last');
+        }
+
+        const visibleCount = dom.packetList.querySelectorAll('.packet-row').length;
+        dom.packetCount.textContent = `${visibleCount} packets`;
+
+        if (visibleCount === 0 && state.packets.length === 0 && dom.emptyState) {
+          dom.emptyState.style.display = '';
+        }
+      }
+
+      // ====================================================================
+      // Utility Functions
+      // ====================================================================
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function formatNumber(n) {
+        if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';
+        if (n >= 1000) return (n / 1000).toFixed(1) + 'K';
+        return n.toString();
+      }
+
+      function formatBytes(bytes) {
+        if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(1) + ' GB';
+        if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+        if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return bytes + ' B';
+      }
+
+      function formatSize(bytes) {
+        if (bytes >= 1024) return (bytes / 1024).toFixed(1) + 'K';
+        return bytes + 'B';
+      }
+
+      function formatHexDump(hex) {
+        if (!hex) return '<no data>';
+        // Format hex string in rows of 16 bytes (32 hex chars + spaces)
+        const clean = hex.replace(/\s+/g, '');
+        let result = '';
+        for (let i = 0; i < clean.length; i += 32) {
+          const chunk = clean.substring(i, i + 32);
+          const offset = (i / 2).toString(16).toUpperCase().padStart(4, '0');
+          let hexPart = '';
+          for (let j = 0; j < chunk.length; j += 2) {
+            hexPart += chunk.substring(j, j + 2) + ' ';
+            if (j === 14) hexPart += ' '; // separator at byte 8
+          }
+          result += offset + '  ' + hexPart.padEnd(50) + '\n';
+        }
+        return result || hex;
+      }
+
+      // ====================================================================
+      // Event Handlers
+      // ====================================================================
+      const shutdownBtn = document.getElementById('shutdownBtn');
+      if (shutdownBtn) {
+        shutdownBtn.addEventListener('click', async () => {
+          if (!confirm('Encerrar o TibiaTrace?')) return;
+          shutdownBtn.disabled = true;
+          shutdownBtn.textContent = 'Encerrando...';
+          try {
+            await fetch('/api/shutdown', { method: 'POST' });
+          } catch (_) {
+            // Conexao pode cair antes da resposta chegar; ignora.
+          }
+          setTimeout(() => {
+            document.body.innerHTML =
+              '<div style="display:flex;align-items:center;justify-content:center;height:100vh;'
+              + 'font-family:monospace;color:#888;background:#111;">'
+              + 'TibiaTrace encerrado.</div>';
+          }, 500);
+        });
+      }
+
+      dom.btnAutoScroll.addEventListener('click', () => {
+        state.autoScroll = !state.autoScroll;
+        dom.btnAutoScroll.classList.toggle('active', state.autoScroll);
+      });
+
+      dom.btnShowClient.addEventListener('click', () => {
+        state.showClient = !state.showClient;
+        dom.btnShowClient.classList.toggle('active', state.showClient);
+        refilterPackets();
+      });
+
+      dom.btnShowServer.addEventListener('click', () => {
+        state.showServer = !state.showServer;
+        dom.btnShowServer.classList.toggle('active', state.showServer);
+        refilterPackets();
+      });
+
+      dom.btnClear.addEventListener('click', () => {
+        state.packets = [];
+        state.selectedPacket = null;
+        state.recentPacketTimestamps = [];
+        dom.packetList.innerHTML = '';
+        if (dom.emptyState) {
+          dom.packetList.appendChild(dom.emptyState);
+          dom.emptyState.style.display = '';
+        }
+        dom.packetCount.textContent = '0 packets';
+        updateStats();
+      });
+
+      dom.btnToggleDetail.addEventListener('click', () => {
+        dom.detailPanel.classList.toggle('hidden');
+        dom.btnToggleDetail.classList.toggle('active', !dom.detailPanel.classList.contains('hidden'));
+      });
+
+      dom.detailClose.addEventListener('click', () => {
+        dom.detailPanel.classList.add('hidden');
+        dom.btnToggleDetail.classList.remove('active');
+      });
+
+      let filterTimeout;
+      dom.filterInput.addEventListener('input', () => {
+        clearTimeout(filterTimeout);
+        filterTimeout = setTimeout(() => {
+          state.filter = dom.filterInput.value.trim();
+          refilterPackets();
+        }, 200);
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        // Ctrl+K: Focus filter
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+          e.preventDefault();
+          dom.filterInput.focus();
+        }
+        // Escape: Clear filter or close detail
+        if (e.key === 'Escape') {
+          if (document.activeElement === dom.filterInput) {
+            dom.filterInput.value = '';
+            state.filter = '';
+            dom.filterInput.blur();
+            refilterPackets();
+          } else if (!dom.detailPanel.classList.contains('hidden')) {
+            dom.detailPanel.classList.add('hidden');
+          }
+        }
+      });
+
+      // ====================================================================
+      // Setup Form
+      // ====================================================================
+      // Show/hide custom RSA modulus field based on selector
+      dom.setupRsaKeyType.addEventListener('change', () => {
+        dom.setupCustomRsaField.style.display = dom.setupRsaKeyType.value === '2' ? 'block' : 'none';
+      });
+
+      // Login URL preset: pick a value or "Outro" to type a custom one
+      const applyLoginUrlPreset = () => {
+        const v = dom.setupLoginUrlPreset.value;
+        if (v === '__custom__') {
+          dom.setupLoginUrl.style.display = 'block';
+          dom.setupLoginUrl.value = '';
+          dom.setupLoginUrl.focus();
+        } else {
+          dom.setupLoginUrl.style.display = 'none';
+          dom.setupLoginUrl.value = v;
+        }
+      };
+      dom.setupLoginUrlPreset.addEventListener('change', applyLoginUrlPreset);
+      applyLoginUrlPreset();
+
+      // Packages Directory preset
+      const applyTibiaDirPreset = () => {
+        const v = dom.setupTibiaDirPreset.value;
+        if (v === '__custom__') {
+          dom.setupTibiaDir.style.display = 'block';
+          dom.setupTibiaDir.value = '';
+          dom.setupTibiaDir.focus();
+        } else {
+          dom.setupTibiaDir.style.display = 'none';
+          dom.setupTibiaDir.value = v;
+        }
+      };
+      dom.setupTibiaDirPreset.addEventListener('change', applyTibiaDirPreset);
+      applyTibiaDirPreset();
+
+      dom.setupStartBtn.addEventListener('click', async () => {
+        const loginUrl = dom.setupLoginUrl.value.trim();
+        const tibiaDir = dom.setupTibiaDir.value.trim();
+        const rsaKeyType = parseInt(dom.setupRsaKeyType.value, 10);
+        const rsaCustomModulus = dom.setupCustomRsaModulus ? dom.setupCustomRsaModulus.value.trim().replace(/\s+/g, '') : '';
+        const serverType = dom.setupServerType.value;
+
+        // Validate
+        if (!loginUrl) {
+          dom.setupError.textContent = 'Login URL is required';
+          dom.setupError.classList.add('visible');
+          return;
+        }
+        if (!tibiaDir) {
+          dom.setupError.textContent = 'Packages directory is required';
+          dom.setupError.classList.add('visible');
+          return;
+        }
+        if (rsaKeyType === 2 && !rsaCustomModulus) {
+          dom.setupError.textContent = 'Custom RSA modulus is required when using Custom key type';
+          dom.setupError.classList.add('visible');
+          return;
+        }
+
+        // Hide error, show loading
+        dom.setupError.classList.remove('visible');
+        dom.setupStartBtn.disabled = true;
+        dom.setupStartBtn.innerHTML = '<span class="setup-loading"></span>Starting...';
+
+        try {
+          const response = await fetch('/api/start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ loginUrl, tibiaDir, rsaKeyType, rsaCustomModulus, serverType }),
+          });
+
+          const result = await response.json();
+
+          if (result.status === 'ok') {
+            // Success - dashboard will switch via SSE status update
+            dom.setupStartBtn.innerHTML = '<span class="setup-loading"></span>Loading dashboard...';
+          } else {
+            dom.setupError.textContent = result.message || 'Failed to start sniffer';
+            dom.setupError.classList.add('visible');
+            dom.setupStartBtn.disabled = false;
+            dom.setupStartBtn.textContent = 'Start Sniffer';
+          }
+        } catch (err) {
+          dom.setupError.textContent = 'Connection error: ' + err.message;
+          dom.setupError.classList.add('visible');
+          dom.setupStartBtn.disabled = false;
+          dom.setupStartBtn.textContent = 'Start Sniffer';
+        }
+      });
+
+      // Allow pressing Enter to submit
+      dom.setupTibiaDir.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') dom.setupStartBtn.click();
+      });
+      dom.setupLoginUrl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') dom.setupTibiaDir.focus();
+      });
+
+      // ====================================================================
+      // Tool Button Handlers
+      // ====================================================================
+      dom.extractorRunBtn.addEventListener('click', () => {
+        runTool('extractor', {
+          oxrPath: dom.extractorOxrPath.value.trim(),
+          tibiaDir: dom.extractorTibiaDir.value.trim(),
+          outputDir: dom.extractorOutputDir.value.trim(),
+        }, dom.extractorRunBtn, dom.extractorError, dom.extractorLog);
+      });
+
+      dom.assetsInfoRunBtn.addEventListener('click', () => {
+        runTool('assets_info', {
+          tibiaDir: dom.assetsInfoTibiaDir.value.trim(),
+        }, dom.assetsInfoRunBtn, dom.assetsInfoError, dom.assetsInfoLog);
+      });
+
+      dom.protoRunBtn.addEventListener('click', () => {
+        runTool('proto_extractor', {
+          executablePath: dom.protoExecPath.value.trim(),
+          outputDir: dom.protoOutputDir.value.trim(),
+          packagesDir: dom.protoPackagesDir.value.trim(),
+        }, dom.protoRunBtn, dom.protoError, dom.protoLog);
+      });
+
+      // ====================================================================
+      // Packet Sender Logic
+      // ====================================================================
+      const pktFields = []; // Array of { type, value, displayValue, hexBytes, forCount? }
+
+      // Opcode maps per direction
+      const clientOpcodes = [
+        [0x0A, 'CLIENT_PENDING_GAME'], [0x0B, 'CLIENT_SECONDARY_LOGIN'], [0x0F, 'CLIENT_ENTER_GAME'],
+        [0x10, 'CLIENT_PURCHASE_SORTING'], [0x14, 'CLIENT_QUIT_GAME'], [0x1C, 'CLIENT_CONNECTION_PING_BACK'],
+        [0x1D, 'CLIENT_PING'], [0x1E, 'CLIENT_PING_BACK'], [0x1F, 'CLIENT_PERFORMANCE_METRICS'],
+        [0x28, 'CLIENT_STASH_ACTION'], [0x29, 'CLIENT_DEPOT_SEARCH_RETRIEVE'],
+        [0x2A, 'CLIENT_CYCLOPEDIA_MONSTER_TRACKER'], [0x2B, 'CLIENT_PARTY_ANALYZER_ACTION'],
+        [0x2C, 'CLIENT_TEAM_FINDER_ASSEMBLE'], [0x2D, 'CLIENT_TEAM_FINDER_JOIN'],
+        [0x2E, 'CLIENT_PACKET_UNKNOWN'], [0x32, 'CLIENT_EXTENDED_OPCODE'],
+        [0x38, 'CLIENT_PLAYER_TYPING'], [0x5F, 'CLIENT_TASK_BOARD'],
+        [0x60, 'CLIENT_IMBUEMENT_DURATIONS'], [0x61, 'CLIENT_OPEN_WHEEL'],
+        [0x62, 'CLIENT_SAVE_WHEEL'], [0x63, 'CLIENT_CHECK_CLIENT'],
+        [0x64, 'CLIENT_AUTO_WALK'], [0x65, 'CLIENT_MOVE_NORTH'],
+        [0x66, 'CLIENT_MOVE_EAST'], [0x67, 'CLIENT_MOVE_SOUTH'],
+        [0x68, 'CLIENT_MOVE_WEST'], [0x69, 'CLIENT_STOP'],
+        [0x6A, 'CLIENT_MOVE_NORTH_EAST'], [0x6B, 'CLIENT_MOVE_SOUTH_EAST'],
+        [0x6C, 'CLIENT_MOVE_SOUTH_WEST'], [0x6D, 'CLIENT_MOVE_NORTH_WEST'],
+        [0x6E, 'CLIENT_TUTORIAL_CHANGE_VOCATION'], [0x6F, 'CLIENT_TURN_NORTH'],
+        [0x70, 'CLIENT_TURN_EAST'], [0x71, 'CLIENT_TURN_SOUTH'],
+        [0x72, 'CLIENT_TURN_WEST'], [0x73, 'CLIENT_TELEPORT'],
+        [0x76, 'CLIENT_CHARACTER_TRADE_CONFIG_ACTION'], [0x77, 'CLIENT_EQUIP_ITEM'],
+        [0x78, 'CLIENT_MOVE_ITEM'], [0x79, 'CLIENT_INSPECT_NPC_TRADE'],
+        [0x7A, 'CLIENT_BUY_ITEM'], [0x7B, 'CLIENT_SELL_ITEM'],
+        [0x7C, 'CLIENT_CLOSE_NPC_TRADE'], [0x7D, 'CLIENT_REQUEST_TRADE'],
+        [0x7E, 'CLIENT_INSPECT_TRADE'], [0x7F, 'CLIENT_ACCEPT_TRADE'],
+        [0x80, 'CLIENT_REJECT_TRADE'], [0x81, 'CLIENT_FRIEND_SYSTEM_ACTION'],
+        [0x82, 'CLIENT_USE_ITEM'], [0x83, 'CLIENT_USE_ITEM_WITH'],
+        [0x84, 'CLIENT_USE_ON_CREATURE'], [0x85, 'CLIENT_ROTATE_ITEM'],
+        [0x86, 'CLIENT_CONFIGURE_SHOWOFF_SOCKET'], [0x87, 'CLIENT_CLOSE_CONTAINER'],
+        [0x88, 'CLIENT_UP_CONTAINER'], [0x89, 'CLIENT_EDIT_TEXT'],
+        [0x8A, 'CLIENT_EDIT_LIST'], [0x8B, 'CLIENT_TOGGLE_WRAP_STATE'],
+        [0x8C, 'CLIENT_LOOK'], [0x8D, 'CLIENT_LOOK_CREATURE'],
+        [0x8E, 'CLIENT_JOIN_AGGRESSION'], [0x8F, 'CLIENT_QUICK_LOOT'],
+        [0x90, 'CLIENT_LOOT_CONTAINER'], [0x91, 'CLIENT_QUICK_LOOT_BLACK_WHITELIST'],
+        [0x92, 'CLIENT_OPEN_DEPOT_SEARCH'], [0x93, 'CLIENT_CLOSE_DEPOT_SEARCH'],
+        [0x94, 'CLIENT_DEPOT_SEARCH_TYPE'], [0x95, 'CLIENT_OPEN_PARENT_CONTAINER'],
+        [0x96, 'CLIENT_TALK'], [0x97, 'CLIENT_REQUEST_CHANNELS'],
+        [0x98, 'CLIENT_JOIN_CHANNEL'], [0x99, 'CLIENT_LEAVE_CHANNEL'],
+        [0x9A, 'CLIENT_PRIVATE_CHANNEL'], [0x9B, 'CLIENT_GUILD_MESSAGE'],
+        [0x9C, 'CLIENT_EDIT_GUILD_MESSAGE'], [0x9E, 'CLIENT_CLOSE_NPC_CHANNEL'],
+        [0x9F, 'CLIENT_SET_MONSTER_PODIUM'], [0xA0, 'CLIENT_SET_TACTICS'],
+        [0xA1, 'CLIENT_ATTACK'], [0xA2, 'CLIENT_FOLLOW'],
+        [0xA3, 'CLIENT_INVITE_TO_PARTY'], [0xA4, 'CLIENT_JOIN_PARTY'],
+        [0xA5, 'CLIENT_REVOKE_INVITATION'], [0xA6, 'CLIENT_PASS_LEADERSHIP'],
+        [0xA7, 'CLIENT_LEAVE_PARTY'], [0xA8, 'CLIENT_SHARE_EXPERIENCE'],
+        [0xA9, 'CLIENT_DISBAND_PARTY'], [0xAA, 'CLIENT_OPEN_OWN_CHANNEL'],
+        [0xAB, 'CLIENT_INVITE_TO_CHANNEL'], [0xAC, 'CLIENT_EXCLUDE_FROM_CHANNEL'],
+        [0xAD, 'CLIENT_CYCLOPEDIA_HOUSE_ACTION'], [0xAE, 'CLIENT_BOSSTIARY_REQUEST'],
+        [0xAF, 'CLIENT_BOSSTIARY_SLOTS'], [0xB0, 'CLIENT_BOSSTIARY_SLOT_ACTION'],
+        [0xB1, 'CLIENT_HIGHSCORES'], [0xB2, 'CLIENT_IMBUEMENT_WINDOW'],
+        [0xB3, 'CLIENT_WEAPON_PROFICIENCY'], [0xB4, 'CLIENT_PREY_REQUEST'],
+        [0xBA, 'CLIENT_SOUL_SEALS_FIGHT'], [0xBE, 'CLIENT_CANCEL_ATTACK_AND_FOLLOW'],
+        [0xBF, 'CLIENT_FORGE_ENTER'], [0xC0, 'CLIENT_FORGE_BROWSE_HISTORY'],
+        [0xC1, 'CLIENT_OPERATION_SYSTEM_INFO'], [0xC3, 'CLIENT_CLAIM_TOURNAMENT_REWARD'],
+        [0xC4, 'CLIENT_TOURNAMENT_INFORMATION'], [0xC6, 'CLIENT_SUBSCRIBE_TO_UPDATES'],
+        [0xC7, 'CLIENT_TOURNAMENT_LEADERBOARD'], [0xC8, 'CLIENT_SELECT_SPELL_AIM'],
+        [0xC9, 'CLIENT_GET_TRANSACTION_DETAILS'], [0xCA, 'CLIENT_UPDATE_EXIVA_OPTIONS'],
+        [0xCB, 'CLIENT_BROWSE_FIELD'], [0xCC, 'CLIENT_SEEK_IN_CONTAINER'],
+        [0xCD, 'CLIENT_INSPECT_OBJECT'], [0xCE, 'CLIENT_INSPECT_PLAYER'],
+        [0xCF, 'CLIENT_BLESSINGS_DIALOG'], [0xD0, 'CLIENT_TRACK_QUEST'],
+        [0xD1, 'CLIENT_MARKET_STATISTICS'], [0xD2, 'CLIENT_REQUEST_OUTFIT'],
+        [0xD3, 'CLIENT_SET_OUTFIT'], [0xD4, 'CLIENT_MOUNT'],
+        [0xD5, 'CLIENT_APPLY_IMBUEMENT'], [0xD6, 'CLIENT_CLEAR_IMBUEMENT'],
+        [0xD7, 'CLIENT_CLOSE_IMBUEMENT_WINDOW'],
+        [0xD8, 'CLIENT_OPEN_REWARD_WALL'], [0xD9, 'CLIENT_DAILY_REWARD_HISTORY'],
+        [0xDA, 'CLIENT_COLLECT_DAILY_REWARD'], [0xDB, 'CLIENT_CYCLOPEDIA_MAP_ACTION'],
+        [0xDC, 'CLIENT_VIP_ADD'], [0xDD, 'CLIENT_VIP_REMOVE'],
+        [0xDE, 'CLIENT_VIP_EDIT'], [0xDF, 'CLIENT_VIP_GROUP_ACTION'],
+        [0xE0, 'CLIENT_MARK_GAME_NEWS_AS_READ'], [0xE1, 'CLIENT_BESTIARY_RACES'],
+        [0xE2, 'CLIENT_BESTIARY_OVERVIEW'], [0xE3, 'CLIENT_BESTIARY_SEARCH'],
+        [0xE4, 'CLIENT_CYCLOPEDIA_BUY_CHARM'], [0xE5, 'CLIENT_CYCLOPEDIA_CHARACTER_INFO'],
+        [0xE6, 'CLIENT_BUG_REPORT'], [0xE7, 'CLIENT_WHEEL_GEM_ACTION'],
+        [0xE8, 'CLIENT_GET_OFFER_DESCRIPTION'], [0xE9, 'CLIENT_STORE_EVENT'],
+        [0xEA, 'CLIENT_FEATURE_EVENT'], [0xEB, 'CLIENT_PREY_ACTION'],
+        [0xEC, 'CLIENT_SET_HIRELING_NAME'], [0xED, 'CLIENT_RESOURCE_BALANCE'],
+        [0xEE, 'CLIENT_GREET'], [0xEF, 'CLIENT_TRANSFER_CURRENCY'],
+        [0xF0, 'CLIENT_GET_QUEST_LOG'], [0xF1, 'CLIENT_GET_QUEST_LINE'],
+        [0xF2, 'CLIENT_RULE_VIOLATION_REPORT'], [0xF3, 'CLIENT_GET_OBJECT_INFO'],
+        [0xF4, 'CLIENT_MARKET_LEAVE'], [0xF5, 'CLIENT_MARKET_BROWSE'],
+        [0xF6, 'CLIENT_MARKET_CREATE'], [0xF7, 'CLIENT_MARKET_CANCEL'],
+        [0xF8, 'CLIENT_MARKET_ACCEPT'], [0xF9, 'CLIENT_ANSWER_MODAL_DIALOG'],
+        [0xFA, 'CLIENT_OPEN_STORE'], [0xFB, 'CLIENT_REQUEST_STORE_OFFERS'],
+        [0xFC, 'CLIENT_BUY_STORE_OFFER'], [0xFD, 'CLIENT_OPEN_TRANSACTION_HISTORY'],
+        [0xFE, 'CLIENT_GET_TRANSACTION_HISTORY'], [0xFF, 'CLIENT_COLLECT_ALL_REWARD'],
+      ];
+
+      const serverOpcodes = [
+        [0x0A, 'SERVER_LOGIN_OR_PENDING_STATE'], [0x0B, 'SERVER_GM_ACTIONS'],
+        [0x0F, 'SERVER_ENTER_GAME'], [0x11, 'SERVER_UPDATE_NEEDED'],
+        [0x14, 'SERVER_LOGIN_ERROR'], [0x15, 'SERVER_LOGIN_ADVICE'],
+        [0x16, 'SERVER_LOGIN_WAIT'], [0x17, 'SERVER_LOGIN_SUCCESS'],
+        [0x18, 'SERVER_SESSION_END'], [0x19, 'SERVER_STORE_BUTTON_INDICATORS'],
+        [0x1A, 'SERVER_BUG_REPORT'], [0x1C, 'SERVER_NPC_DIALOG_OPTIONS'],
+        [0x1D, 'SERVER_PING_BACK'], [0x1E, 'SERVER_PING'],
+        [0x1F, 'SERVER_LOGIN_CHALLENGE'], [0x28, 'SERVER_DEATH'],
+        [0x29, 'SERVER_SUPPLY_STASH'], [0x2A, 'SERVER_SPECIAL_CONTAINER'],
+        [0x2B, 'SERVER_PARTY_ANALYZER'], [0x2C, 'SERVER_TEAM_FINDER_LEADER'],
+        [0x2D, 'SERVER_TEAM_FINDER_LIST'], [0x32, 'SERVER_EXTENDED_OPCODE'],
+        [0x33, 'SERVER_CHANGE_MAP_AWARE_RANGE'], [0x34, 'SERVER_ATTACHED_EFFECT'],
+        [0x35, 'SERVER_DETACH_EFFECT'], [0x36, 'SERVER_CREATURE_SHADER'],
+        [0x37, 'SERVER_MAP_SHADER'], [0x38, 'SERVER_CREATURE_TYPING'],
+        [0x43, 'SERVER_FEATURES'], [0x4B, 'SERVER_FLOOR_DESCRIPTION'],
+        [0x5B, 'SERVER_TASK_BOARD'], [0x5C, 'SERVER_WEAPON_PROFICIENCY_EXPERIENCE'],
+        [0x5D, 'SERVER_IMBUEMENT_DURATIONS'], [0x5E, 'SERVER_PASSIVE_COOLDOWN'],
+        [0x5F, 'SERVER_OPEN_WHEEL'], [0x61, 'SERVER_BOSSTIARY_DATA'],
+        [0x62, 'SERVER_BOSSTIARY_SLOTS'], [0x63, 'SERVER_SEND_CLIENT_CHECK'],
+        [0x64, 'SERVER_MAP_DESCRIPTION'], [0x65, 'SERVER_MAP_MOVE_NORTH'],
+        [0x66, 'SERVER_MAP_MOVE_EAST'], [0x67, 'SERVER_MAP_MOVE_SOUTH'],
+        [0x68, 'SERVER_MAP_MOVE_WEST'], [0x69, 'SERVER_UPDATE_TILE'],
+        [0x6A, 'SERVER_TILE_ADD_THING'], [0x6B, 'SERVER_TILE_UPDATE_THING'],
+        [0x6C, 'SERVER_TILE_REMOVE_THING'], [0x6D, 'SERVER_MOVE_CREATURE'],
+        [0x6E, 'SERVER_OPEN_CONTAINER'], [0x6F, 'SERVER_CLOSE_CONTAINER'],
+        [0x70, 'SERVER_CREATE_CONTAINER'], [0x71, 'SERVER_CHANGE_IN_CONTAINER'],
+        [0x72, 'SERVER_DELETE_IN_CONTAINER'], [0x73, 'SERVER_BOSSTIARY_INFO'],
+        [0x75, 'SERVER_SCREENSHOT_AND_BANNER'], [0x76, 'SERVER_ITEM_INSPECTION'],
+        [0x77, 'SERVER_INSPECTION_STATE'],
+        [0x78, 'SERVER_SET_INVENTORY'], [0x79, 'SERVER_DELETE_INVENTORY'],
+        [0x7A, 'SERVER_OPEN_NPC_TRADE'], [0x7B, 'SERVER_PLAYER_GOODS'],
+        [0x7C, 'SERVER_CLOSE_NPC_TRADE'], [0x7D, 'SERVER_OWN_TRADE'],
+        [0x7E, 'SERVER_COUNTER_TRADE'], [0x7F, 'SERVER_CLOSE_TRADE'],
+        [0x82, 'SERVER_WORLD_LIGHT'], [0x83, 'SERVER_MAGIC_EFFECT'],
+        [0x84, 'SERVER_ANIMATED_TEXT'], [0x85, 'SERVER_START_AND_STOP_MUSIC'],
+        [0x86, 'SERVER_FORGING_DATA'], [0x87, 'SERVER_TRAPPERS'],
+        [0x88, 'SERVER_BROWSE_FORGE_HISTORY'], [0x89, 'SERVER_CLOSE_FORGE_WINDOW'],
+        [0x8A, 'SERVER_FORGE_RESULT'], [0x8B, 'SERVER_CREATURE_UPDATE_INFO'],
+        [0x8C, 'SERVER_CREATURE_DATA'], [0x8D, 'SERVER_CREATURE_LIGHT'],
+        [0x8E, 'SERVER_CREATURE_OUTFIT'], [0x8F, 'SERVER_CREATURE_SPEED'],
+        [0x90, 'SERVER_CREATURE_SKULL'], [0x91, 'SERVER_CREATURE_SHIELD'],
+        [0x92, 'SERVER_CREATURE_WALKTHROUGH'], [0x93, 'SERVER_CREATURE_SQUARE'],
+        [0x94, 'SERVER_PLAYER_HELPERS'], [0x95, 'SERVER_CREATURE_TYPE'],
+        [0x96, 'SERVER_EDIT_TEXT'], [0x97, 'SERVER_EDIT_LIST'],
+        [0x98, 'SERVER_SEND_GAME_NEWS'], [0x9B, 'SERVER_SEND_BLESS_DIALOG'],
+        [0x9C, 'SERVER_BLESSINGS'], [0x9D, 'SERVER_PRESET'],
+        [0x9E, 'SERVER_PREMIUM_TRIGGER'], [0x9F, 'SERVER_PLAYER_DATA_BASIC'],
+        [0xA0, 'SERVER_PLAYER_STATS'], [0xA1, 'SERVER_PLAYER_SKILLS'],
+        [0xA2, 'SERVER_PLAYER_FLAGS'], [0xA3, 'SERVER_CANCEL_ATTACK'],
+        [0xA4, 'SERVER_SPELL_DELAY'], [0xA5, 'SERVER_SPELL_GROUP_DELAY'],
+        [0xA6, 'SERVER_MULTI_USE_DELAY'], [0xA7, 'SERVER_FIGHT_MODES'],
+        [0xA8, 'SERVER_SET_STORE_DEEP_LINK'], [0xA9, 'SERVER_SEND_RESTING_AREA_STATE'],
+        [0xAA, 'SERVER_TALK'], [0xAB, 'SERVER_CHANNELS_DIALOG'],
+        [0xAC, 'SERVER_CHANNEL'], [0xAD, 'SERVER_OPEN_PRIVATE_CHANNEL'],
+        [0xAE, 'SERVER_RULE_VIOLATION_CHANNEL'], [0xAF, 'SERVER_EXPERIENCE_TRACKER'],
+        [0xB0, 'SERVER_GOLDEN_OUTFIT_MEMORIAL'], [0xB1, 'SERVER_HIGHSCORES'],
+        [0xB2, 'SERVER_CREATE_PRIVATE_CHANNEL'], [0xB3, 'SERVER_CLOSE_PRIVATE'],
+        [0xB4, 'SERVER_TEXT_MESSAGE'], [0xB5, 'SERVER_CANCEL_WALK'],
+        [0xB6, 'SERVER_WALK_WAIT'], [0xB7, 'SERVER_UNJUSTIFIED_STATS'],
+        [0xB8, 'SERVER_PVP_SITUATIONS'], [0xB9, 'SERVER_BESTIARY_REFRESH_TRACKER'],
+        [0xBA, 'SERVER_SOUL_SEALS_WINDOW'], [0xBB, 'SERVER_TASK_HUNTING_DATA'],
+        [0xBD, 'SERVER_BOSSTIARY_COOLDOWN_TIMER'], [0xBE, 'SERVER_FLOOR_CHANGE_UP'],
+        [0xBF, 'SERVER_FLOOR_CHANGE_DOWN'], [0xC0, 'SERVER_LOOT_CONTAINERS'],
+        [0xC1, 'SERVER_MONK_STATUS'], [0xC3, 'SERVER_CYCLOPEDIA_HOUSE_AUCTION_MESSAGE'],
+        [0xC4, 'SERVER_WEAPON_PROFICIENCY_INFO'], [0xC5, 'SERVER_TOURNAMENT_LEADERBOARD'],
+        [0xC6, 'SERVER_CYCLOPEDIA_HOUSES_INFO'],
+        [0xC7, 'SERVER_CYCLOPEDIA_HOUSE_LIST'], [0xC8, 'SERVER_CHOOSE_OUTFIT'],
+        [0xCA, 'SERVER_UPDATE_EXIVA_SETTINGS'], [0xCC, 'SERVER_SEND_UPDATE_IMPACT_TRACKER'],
+        [0xCD, 'SERVER_SEND_ITEMS_PRICE'], [0xCE, 'SERVER_SEND_UPDATE_SUPPLY_TRACKER'],
+        [0xCF, 'SERVER_SEND_UPDATE_LOOT_TRACKER'], [0xD0, 'SERVER_QUEST_TRACKER'],
+        [0xD1, 'SERVER_KILL_TRACKER'], [0xD2, 'SERVER_VIP_ADD'],
+        [0xD3, 'SERVER_VIP_STATE'], [0xD4, 'SERVER_VIP_LOGOUT'],
+        [0xD5, 'SERVER_BESTIARY_RACES'], [0xD6, 'SERVER_BESTIARY_OVERVIEW'],
+        [0xD7, 'SERVER_BESTIARY_MONSTER_DATA'], [0xD8, 'SERVER_BESTIARY_CHARMS_DATA'],
+        [0xD9, 'SERVER_BESTIARY_ENTRY_CHANGED'], [0xDA, 'SERVER_CYCLOPEDIA_CHARACTER_INFO_DATA'],
+        [0xDB, 'SERVER_HIRELING_NAME_CHANGE'],
+        [0xDC, 'SERVER_TUTORIAL'], [0xDD, 'SERVER_CYCLOPEDIA_MAP_DATA'],
+        [0xDE, 'SERVER_SEND_DAILY_REWARD_COLLECTION_STATE'], [0xDF, 'SERVER_COIN_BALANCE'],
+        [0xE0, 'SERVER_STORE_ERROR'], [0xE1, 'SERVER_REQUEST_PURCHASE_DATA'],
+        [0xE2, 'SERVER_SEND_OPEN_REWARD_WALL'], [0xE4, 'SERVER_SEND_DAILY_REWARD'],
+        [0xE5, 'SERVER_SEND_REWARD_HISTORY'], [0xE6, 'SERVER_SEND_PREY_FREE_REROLLS'],
+        [0xE7, 'SERVER_SEND_PREY_TIME_LEFT'], [0xE8, 'SERVER_SEND_PREY_DATA'],
+        [0xE9, 'SERVER_SEND_PREY_REROLL_PRICE'], [0xEA, 'SERVER_SEND_SHOW_DESCRIPTION'],
+        [0xEB, 'SERVER_SEND_IMBUEMENT_WINDOW'], [0xEC, 'SERVER_SEND_CLOSE_IMBUEMENT_WINDOW'],
+        [0xED, 'SERVER_SEND_ERROR'], [0xEE, 'SERVER_RESOURCE_BALANCE'],
+        [0xEF, 'SERVER_TIBIA_TIME'], [0xF0, 'SERVER_QUEST_LIST'],
+        [0xF1, 'SERVER_QUEST_LINE'], [0xF2, 'SERVER_COIN_BALANCE_UPDATING'],
+        [0xF3, 'SERVER_CHANNEL_EVENT'], [0xF4, 'SERVER_ITEM_INFO'],
+        [0xF5, 'SERVER_PLAYER_INVENTORY'], [0xF6, 'SERVER_MARKET_ENTER'],
+        [0xF7, 'SERVER_MARKET_LEAVE'], [0xF8, 'SERVER_MARKET_DETAIL'],
+        [0xF9, 'SERVER_MARKET_BROWSE'], [0xFA, 'SERVER_MODAL_DIALOG'],
+        [0xFB, 'SERVER_STORE'], [0xFC, 'SERVER_STORE_OFFERS'],
+        [0xFD, 'SERVER_STORE_TRANSACTION_HISTORY'], [0xFE, 'SERVER_STORE_COMPLETE_PURCHASE'],
+      ];
+
+      function pktPopulateOpcodes() {
+        const direction = dom.pktDirection.value;
+        const opcodes = direction === 'server' ? clientOpcodes : serverOpcodes;
+        dom.pktOpcode.innerHTML = '';
+        for (const [code, name] of opcodes) {
+          const hex = '0x' + code.toString(16).toUpperCase().padStart(2, '0');
+          const opt = document.createElement('option');
+          opt.value = code;
+          opt.textContent = hex + ' - ' + name;
+          dom.pktOpcode.appendChild(opt);
+        }
+        pktUpdatePreview();
+      }
+
+      dom.pktDirection.addEventListener('change', pktPopulateOpcodes);
+      dom.pktOpcode.addEventListener('change', () => pktUpdatePreview());
+      pktPopulateOpcodes();
+
+      function pktFieldToBytes(type, value) {
+        const bytes = [];
+        switch (type) {
+          case 'U8': {
+            const v = parseInt(value, 10) & 0xFF;
+            bytes.push(v);
+            break;
+          }
+          case 'U16': {
+            const v = parseInt(value, 10) & 0xFFFF;
+            bytes.push(v & 0xFF, (v >> 8) & 0xFF);
+            break;
+          }
+          case 'U32': {
+            const v = parseInt(value, 10) >>> 0;
+            bytes.push(v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF, (v >> 24) & 0xFF);
+            break;
+          }
+          case 'U64': {
+            const big = BigInt(value);
+            for (let i = 0; i < 8; i++) bytes.push(Number((big >> BigInt(i * 8)) & 0xFFn));
+            break;
+          }
+          case 'STRING': {
+            const encoded = new TextEncoder().encode(value);
+            const len = encoded.length;
+            bytes.push(len & 0xFF, (len >> 8) & 0xFF);
+            for (const b of encoded) bytes.push(b);
+            break;
+          }
+          case 'DOUBLE': {
+            const buf = new ArrayBuffer(8);
+            new Float64Array(buf)[0] = parseFloat(value);
+            const view = new Uint8Array(buf);
+            for (const b of view) bytes.push(b);
+            break;
+          }
+          case 'BYTES': {
+            const hex = value.replace(/\s+/g, '');
+            for (let i = 0; i < hex.length; i += 2) {
+              bytes.push(parseInt(hex.substr(i, 2), 16));
+            }
+            break;
+          }
+        }
+        return bytes;
+      }
+
+      function pktBuildFullPayload() {
+        // Expand FOR loops and resolve SIZE fields
+        const expanded = [];
+        function processFields(fields, startIdx) {
+          let idx = startIdx;
+          while (idx < fields.length) {
+            const f = fields[idx];
+            if (f.type === 'FOR') {
+              const count = f.forCount || 1;
+              // Find matching ENDFOR
+              let depth = 1;
+              let endIdx = idx + 1;
+              while (endIdx < fields.length && depth > 0) {
+                if (fields[endIdx].type === 'FOR') depth++;
+                if (fields[endIdx].type === 'ENDFOR') depth--;
+                endIdx++;
+              }
+              // Se nao encontrou ENDFOR (depth > 0), trata como se fosse no fim do array
+              const bodyEnd = depth === 0 ? endIdx - 1 : fields.length;
+              const loopBody = fields.slice(idx + 1, bodyEnd);
+              for (let r = 0; r < count; r++) {
+                processFields(loopBody, 0);
+              }
+              idx = endIdx;
+            } else if (f.type === 'ENDFOR') {
+              idx++;
+            } else {
+              expanded.push(f);
+              idx++;
+            }
+          }
+        }
+        processFields(pktFields, 0);
+
+        // Build bytes: opcode byte + expanded field bytes
+        const opcodeByte = parseInt(dom.pktOpcode.value, 10) & 0xFF;
+        const result = [opcodeByte];
+        for (const f of expanded) {
+          for (const b of (f.hexBytes || [])) result.push(b);
+        }
+        return result;
+      }
+
+      function pktUpdatePreview() {
+        const bytes = pktBuildFullPayload();
+        if (bytes.length === 0) {
+          dom.pktHexPreview.textContent = '--';
+          dom.pktTotalSize.textContent = '0';
+          return;
+        }
+        dom.pktHexPreview.textContent = bytes.map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+        dom.pktTotalSize.textContent = bytes.length;
+      }
+
+      function pktRenderFields() {
+        const list = dom.pktFieldsList;
+        list.innerHTML = '';
+        if (pktFields.length === 0) {
+          list.innerHTML = '<div class="empty-state"><div class="empty-state-text">Add fields to build your packet</div></div>';
+          pktUpdatePreview();
+          return;
+        }
+
+        let forDepth = 0;
+        pktFields.forEach((f, idx) => {
+          if (f.type === 'ENDFOR') forDepth = Math.max(0, forDepth - 1);
+
+          const item = document.createElement('div');
+          item.className = 'pkt-field-item' + (forDepth > 0 ? ' for-indent' : '');
+
+          const badge = document.createElement('span');
+          badge.className = 'pkt-type-badge pkt-type-' + f.type;
+          badge.textContent = f.type;
+
+          const val = document.createElement('span');
+          val.className = 'pkt-value';
+          val.textContent = f.displayValue || '';
+
+          const hex = document.createElement('span');
+          hex.className = 'pkt-hex';
+          if (f.hexBytes && f.hexBytes.length > 0 && f.hexBytes.length <= 16) {
+            hex.textContent = f.hexBytes.map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+          } else if (f.hexBytes && f.hexBytes.length > 16) {
+            hex.textContent = f.hexBytes.slice(0, 16).map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ') + '...';
+          }
+
+          const removeBtn = document.createElement('button');
+          removeBtn.className = 'pkt-remove-btn';
+          removeBtn.innerHTML = '&#x2715;';
+          removeBtn.title = 'Remove';
+          removeBtn.addEventListener('click', () => {
+            pktFields.splice(idx, 1);
+            pktRenderFields();
+          });
+
+          item.appendChild(badge);
+          item.appendChild(val);
+          item.appendChild(hex);
+          item.appendChild(removeBtn);
+          list.appendChild(item);
+
+          if (f.type === 'FOR') forDepth++;
+        });
+
+        pktUpdatePreview();
+      }
+
+      // Add field button
+      dom.pktAddFieldBtn.addEventListener('click', () => {
+        const type = dom.pktFieldType.value;
+        const rawValue = dom.pktFieldValue.value.trim();
+        if (!rawValue) {
+          if (type !== 'STRING') return; // Allow empty STRING (length=0)
+        }
+        // Validate numeric types (unsigned)
+        if (['U8', 'U16', 'U32'].includes(type)) {
+          const parsed = parseInt(rawValue, 10);
+          if (isNaN(parsed) || parsed < 0) {
+            dom.pktFieldValue.style.borderColor = 'var(--accent-red)';
+            setTimeout(() => dom.pktFieldValue.style.borderColor = '', 1500);
+            return;
+          }
+          if (type === 'U8' && parsed > 255) {
+            dom.pktFieldValue.style.borderColor = 'var(--accent-red)';
+            setTimeout(() => dom.pktFieldValue.style.borderColor = '', 1500);
+            return;
+          }
+          if (type === 'U16' && parsed > 65535) {
+            dom.pktFieldValue.style.borderColor = 'var(--accent-red)';
+            setTimeout(() => dom.pktFieldValue.style.borderColor = '', 1500);
+            return;
+          }
+          if (type === 'U32' && parsed > 4294967295) {
+            dom.pktFieldValue.style.borderColor = 'var(--accent-red)';
+            setTimeout(() => dom.pktFieldValue.style.borderColor = '', 1500);
+            return;
+          }
+        }
+        if (type === 'U64') {
+          try {
+            const big = BigInt(rawValue);
+            if (big < 0n) throw new Error('negative');
+          } catch {
+            dom.pktFieldValue.style.borderColor = 'var(--accent-red)';
+            setTimeout(() => dom.pktFieldValue.style.borderColor = '', 1500);
+            return;
+          }
+        }
+        if (type === 'DOUBLE' && isNaN(parseFloat(rawValue))) {
+          dom.pktFieldValue.style.borderColor = 'var(--accent-red)';
+          setTimeout(() => dom.pktFieldValue.style.borderColor = '', 1500);
+          return;
+        }
+        // Validate BYTES: must be valid hex, even length
+        if (type === 'BYTES' && rawValue) {
+          const cleaned = rawValue.replace(/\s+/g, '');
+          if (cleaned.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(cleaned)) {
+            dom.pktFieldValue.style.borderColor = 'var(--accent-red)';
+            setTimeout(() => dom.pktFieldValue.style.borderColor = '', 1500);
+            return;
+          }
+        }
+        const hexBytes = pktFieldToBytes(type, rawValue);
+        pktFields.push({
+          type,
+          value: rawValue,
+          displayValue: type === 'STRING' ? '"' + rawValue + '"' : rawValue,
+          hexBytes,
+        });
+        dom.pktFieldValue.value = '';
+        pktRenderFields();
+      });
+
+      // Enter key on value input
+      dom.pktFieldValue.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') dom.pktAddFieldBtn.click();
+      });
+
+      // FOR loop buttons
+      dom.pktAddForBtn.addEventListener('click', () => {
+        const count = parseInt(dom.pktForCount.value, 10) || 1;
+        pktFields.push({
+          type: 'FOR',
+          value: count.toString(),
+          displayValue: 'repeat ' + count + 'x',
+          hexBytes: [],
+          forCount: count,
+        });
+        pktRenderFields();
+      });
+
+      dom.pktEndForBtn.addEventListener('click', () => {
+        pktFields.push({
+          type: 'ENDFOR',
+          value: '',
+          displayValue: '',
+          hexBytes: [],
+        });
+        pktRenderFields();
+      });
+
+      // Clear all
+      dom.pktClearAllBtn.addEventListener('click', () => {
+        pktFields.length = 0;
+        pktRenderFields();
+      });
+
+      // Send packet
+      dom.pktSendBtn.addEventListener('click', async () => {
+        const bytes = pktBuildFullPayload();
+        if (bytes.length === 0) {
+          dom.pktSendError.textContent = 'Packet is empty. Add fields first.';
+          dom.pktSendError.classList.add('visible');
+          return;
+        }
+
+        const direction = dom.pktDirection.value;
+        const hexPayload = bytes.map(b => b.toString(16).toUpperCase().padStart(2, '0')).join('');
+
+        dom.pktSendError.classList.remove('visible');
+        dom.pktSendSuccess.classList.add('hidden');
+        dom.pktSendBtn.disabled = true;
+        dom.pktSendBtn.textContent = 'Sending...';
+
+        try {
+          const response = await fetch('/api/send_packet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ direction, hexPayload }),
+          });
+          const result = await response.json();
+          if (result.status === 'ok') {
+            dom.pktSendSuccess.classList.remove('hidden');
+            setTimeout(() => dom.pktSendSuccess.classList.add('hidden'), 3000);
+          } else {
+            dom.pktSendError.textContent = result.message || 'Failed to send packet';
+            dom.pktSendError.classList.add('visible');
+          }
+        } catch (err) {
+          dom.pktSendError.textContent = 'Connection error: ' + err.message;
+          dom.pktSendError.classList.add('visible');
+        } finally {
+          dom.pktSendBtn.disabled = false;
+          dom.pktSendBtn.textContent = 'Send Packet';
+        }
+      });
+
+      // ====================================================================
+      // Watch / Replay
+      // ====================================================================
+      let watchPacketCount = 0;
+
+      function formatWatchTime(ms) {
+        const totalSec = Math.floor(ms / 1000);
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      }
+
+      let watchIsLoaded = false;
+      let watchIsPlaying = false;
+
+      function updateWatchStatus(data) {
+        if (!data) return;
+
+        watchIsLoaded = !!data.loaded;
+        watchIsPlaying = !!(data.playing && !data.paused);
+
+        if (data.loaded) {
+          dom.watchControlsSection.style.display = '';
+          dom.watchClientVersion.textContent = data.clientVersion || '-';
+          dom.watchProtocolVersion.textContent = data.protocolVersion || '-';
+          dom.watchTotalFrames.textContent = data.totalFrames?.toLocaleString() || '-';
+          dom.watchDuration.textContent = formatWatchTime(data.totalDurationMs || 0);
+          dom.watchTotalFramesProgress.textContent = data.totalFrames?.toLocaleString() || '0';
+          dom.watchTotalTime.textContent = formatWatchTime(data.totalDurationMs || 0);
+        }
+
+        // Update progress
+        if (data.totalFrames > 0) {
+          const pct = (data.currentFrame / data.totalFrames) * 100;
+          dom.watchProgressFill.style.width = pct + '%';
+          dom.watchCurrentFrame.textContent = data.currentFrame?.toLocaleString() || '0';
+          dom.watchCurrentTime.textContent = formatWatchTime(data.currentTimestampMs || 0);
+        }
+
+        // Update play/pause button visibility
+        if (data.playing && !data.paused) {
+          dom.watchPlayBtn.style.display = 'none';
+          dom.watchPauseBtn.style.display = '';
+        } else {
+          dom.watchPlayBtn.style.display = '';
+          dom.watchPauseBtn.style.display = 'none';
+        }
+
+        // Update status badge
+        if (data.playing && !data.paused) {
+          dom.watchStatusBadge.textContent = 'Playing';
+          dom.watchStatusBadge.className = 'tool-status-badge running';
+        } else if (data.paused) {
+          dom.watchStatusBadge.textContent = 'Paused';
+          dom.watchStatusBadge.className = 'tool-status-badge running';
+        } else if (data.loaded && (data.currentFrame ?? 0) >= data.totalFrames && data.totalFrames > 0) {
+          dom.watchStatusBadge.textContent = 'Completed';
+          dom.watchStatusBadge.className = 'tool-status-badge completed';
+        } else if (data.loaded) {
+          dom.watchStatusBadge.textContent = 'Loaded';
+          dom.watchStatusBadge.className = 'tool-status-badge';
+        } else {
+          dom.watchStatusBadge.textContent = 'Idle';
+          dom.watchStatusBadge.className = 'tool-status-badge';
+        }
+
+        // If playback finished (not playing, was loaded)
+        if (data.loaded && !data.playing && (data.currentFrame ?? 0) >= data.totalFrames && data.totalFrames > 0) {
+          dom.watchPlayBtn.style.display = '';
+          dom.watchPauseBtn.style.display = 'none';
+        }
+      }
+
+      function addWatchPacket(packet) {
+        if (!watchIsPlaying) return;
+        watchPacketCount++;
+        // Hide empty state
+        if (dom.watchEmptyState) dom.watchEmptyState.style.display = 'none';
+
+        const row = document.createElement('div');
+        row.className = 'packet-row';
+        const dirClass = packet.direction === 'client' ? 'dir-client' : 'dir-server';
+        const dirLabel = packet.direction === 'client' ? 'C' : 'S';
+        const opcodeHex = '0x' + (packet.opcode || 0).toString(16).toUpperCase().padStart(2, '0');
+
+        row.innerHTML =
+          `<div>${watchPacketCount}</div>` +
+          `<div>${escapeHtml(packet.timestamp || '')}</div>` +
+          `<div class="${dirClass}">${dirLabel}</div>` +
+          `<div class="opcode">${opcodeHex}</div>` +
+          `<div>${escapeHtml(packet.opcodeName || 'Unknown')}</div>` +
+          `<div style="text-align:right">${formatSize(packet.size || 0)}</div>` +
+          `<div class="summary">${escapeHtml(packet.summary || '')}</div>`;
+
+        dom.watchPacketList.appendChild(row);
+        // Auto scroll
+        dom.watchPacketList.scrollTop = dom.watchPacketList.scrollHeight;
+      }
+
+      // Load .oxr
+      dom.watchLoadBtn.addEventListener('click', async () => {
+        const oxrPath = dom.watchOxrPath.value.trim();
+        if (!oxrPath) {
+          dom.watchLoadError.textContent = 'Please enter an OXR file path';
+          dom.watchLoadError.classList.add('visible');
+          return;
+        }
+
+        dom.watchLoadError.classList.remove('visible');
+        dom.watchLoadBtn.disabled = true;
+        dom.watchLoadBtn.textContent = 'Loading...';
+
+        try {
+          const resp = await fetch('/api/watch/load', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ oxrPath }),
+          });
+          const result = await resp.json();
+          if (result.status === 'ok') {
+            // Clear watch packet list
+            watchPacketCount = 0;
+            dom.watchPacketList.querySelectorAll('.packet-row').forEach(r => r.remove());
+            if (dom.watchEmptyState) dom.watchEmptyState.style.display = '';
+            updateWatchStatus(result);
+          } else {
+            dom.watchLoadError.textContent = result.message || 'Failed to load file';
+            dom.watchLoadError.classList.add('visible');
+          }
+        } catch (err) {
+          dom.watchLoadError.textContent = 'Connection error: ' + err.message;
+          dom.watchLoadError.classList.add('visible');
+        }
+        dom.watchLoadBtn.disabled = false;
+        dom.watchLoadBtn.textContent = 'Load Recording';
+      });
+
+      // Play
+      dom.watchPlayBtn.addEventListener('click', async () => {
+        try {
+          await fetch('/api/watch/play', { method: 'POST' });
+        } catch (err) { console.error('Watch play error:', err); }
+      });
+
+      // Pause
+      dom.watchPauseBtn.addEventListener('click', async () => {
+        try {
+          await fetch('/api/watch/pause', { method: 'POST' });
+        } catch (err) { console.error('Watch pause error:', err); }
+      });
+
+      // Stop
+      dom.watchStopBtn.addEventListener('click', async () => {
+        try {
+          await fetch('/api/watch/stop', { method: 'POST' });
+          // Clear watch packet list
+          watchPacketCount = 0;
+          watchIsLoaded = false;
+          watchIsPlaying = false;
+          dom.watchPacketList.querySelectorAll('.packet-row').forEach(r => r.remove());
+          if (dom.watchEmptyState) dom.watchEmptyState.style.display = '';
+          dom.watchProgressFill.style.width = '0%';
+          dom.watchCurrentFrame.textContent = '0';
+          dom.watchCurrentTime.textContent = '00:00';
+          dom.watchControlsSection.style.display = 'none';
+          dom.watchStatusBadge.textContent = 'Idle';
+          dom.watchStatusBadge.className = 'tool-status-badge';
+        } catch (err) { console.error('Watch stop error:', err); }
+      });
+
+      // Speed buttons
+      document.querySelectorAll('.watch-speed-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const speed = parseFloat(btn.dataset.speed);
+          document.querySelectorAll('.watch-speed-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          try {
+            await fetch('/api/watch/speed', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ speed }),
+            });
+          } catch (err) { console.error('Watch speed error:', err); }
+        });
+      });
+
+      // Progress bar click to seek
+      document.querySelector('.watch-progress-bar')?.addEventListener('click', async (e) => {
+        const bar = e.currentTarget;
+        const rect = bar.getBoundingClientRect();
+        const pct = (e.clientX - rect.left) / rect.width;
+        const totalFrames = parseInt(dom.watchTotalFramesProgress.textContent.replace(/,/g, '')) || 0;
+        if (totalFrames <= 0) return;
+        const frame = Math.floor(pct * totalFrames);
+        try {
+          await fetch('/api/watch/seek', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ frame }),
+          });
+        } catch (err) { console.error('Watch seek error:', err); }
+      });
+
+      // Allow Enter to load
+      dom.watchOxrPath.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') dom.watchLoadBtn.click();
+      });
+
+      // ====================================================================
+      // Initialize
+      // ====================================================================
+      connectSSE();
+
+      // Fetch initial status
+      fetch('/api/status')
+        .then(r => r.json())
+        .then(updateStatus)
+        .catch(() => {});
+
+      // Fetch initial packets
+      fetch('/api/packets?limit=100')
+        .then(r => r.json())
+        .then(packets => {
+          if (Array.isArray(packets)) {
+            packets.forEach(addPacket);
+          }
+        })
+        .catch(() => {});
+
+      // Periodic rate calculation
+      setInterval(() => {
+        const now = Date.now();
+        while (state.recentPacketTimestamps.length > 0 &&
+               state.recentPacketTimestamps[0] < now - 1000) {
+          state.recentPacketTimestamps.shift();
+        }
+        dom.statRate.textContent = state.recentPacketTimestamps.length + ' pkt/s';
+      }, 500);
+
+    })();
+  </script>
+</body>
+</html>

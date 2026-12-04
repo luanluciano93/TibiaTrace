@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ItemsReplace.xml - Item ID replacement mappings during OTBM export -->
+<!-- Replace items with different IDs (e.g., custom server items, updated versions) -->
+<items>
+	<!-- Example: Replace old item with new version -->
+	<item from="12345" to="67890" comment="Old sword -> New sword model" />
+
+	<!-- Example: Replace custom client item with standard server item -->
+	<item from="20000" to="2400" comment="Custom item -> Standard item" />
+
+	<!-- Example: Map between different server versions -->
+	<item from="8000" to="8500" comment="Version 8.6 -> Version 10.0" />
+
+	<!-- Add your custom replacements below with comments -->
+	<!-- Format: <item from="OLD_ID" to="NEW_ID" comment="Description" /> -->
+</items>

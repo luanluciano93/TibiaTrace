@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ItemsIgnore.xml - List of item IDs to IGNORE during OTBM export -->
+<!-- These items will NOT be included in the exported map -->
+<!-- Common examples: visual effects, light sources, temporary decorations -->
+<items>
+	<!-- Visual Effects -->
+	<item id="100" comment="Magic effect placeholder" />
+	<item id="101" comment="Sparkle effect" />
+
+	<!-- Light Sources (optional - uncomment if you don't want lights) -->
+	<!-- <item id="2046" comment="Torch" /> -->
+	<!-- <item id="2047" comment="Candlestick" /> -->
+
+	<!-- Temporary/Event Items -->
+	<item id="5678" comment="Christmas decoration" />
+	<item id="5679" comment="Halloween decoration" />
+
+	<!-- Add your custom item IDs below with comments -->
+	<!-- Format: <item id="XXXX" comment="Description" /> -->
+</items>
