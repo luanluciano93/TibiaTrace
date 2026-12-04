@@ -1,9 +1,12 @@
 {
   "name": "tibiatrace",
   "version": "1.0.8",
-  "builtin-baseline": "c3867e714dd3a51c272826eea77267876517ed99",
+  "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489",
   "dependencies": [
-    { "name": "asio", "default-features": false },
+    {
+      "name": "asio",
+      "default-features": false
+    },
     "spdlog",
     "curl",
     "openssl",
@@ -12,7 +15,13 @@
     "abseil",
     "protobuf",
     "tinyxml2",
-    { "name": "webview2", "platform": "windows" },
-    { "name": "wil", "platform": "windows" }
+    {
+      "name": "webview2",
+      "platform": "windows"
+    },
+    {
+      "name": "wil",
+      "platform": "windows"
+    }
   ]
 }
