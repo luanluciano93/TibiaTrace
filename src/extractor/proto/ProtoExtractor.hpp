@@ -2,12 +2,11 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <google/protobuf/descriptor.pb.h>
 #include <map>
 #include <set>
 #include <string>
 #include <vector>
-
-#include <google/protobuf/descriptor.pb.h>
 
 namespace ttrace::extractor::proto {
 
@@ -54,7 +53,7 @@ public:
 	 * @return true se a inferencia foi bem sucedida
 	 */
 	bool inferProtoFromDatFile(const std::string& datFilePath, const std::string& outputDir,
-							   const std::string& protoName);
+	                           const std::string& protoName);
 
 private:
 	/**
@@ -65,15 +64,13 @@ private:
 	/**
 	 * @brief Procura por FileDescriptorProto no buffer binario
 	 */
-	std::vector<google::protobuf::FileDescriptorProto> findFileDescriptors(
-		const std::vector<uint8_t>& data);
+	std::vector<google::protobuf::FileDescriptorProto> findFileDescriptors(const std::vector<uint8_t>& data);
 
 	/**
 	 * @brief Tenta deserializar um FileDescriptorProto a partir de uma posicao
 	 */
-	bool tryParseFileDescriptor(const uint8_t* data, size_t maxLen,
-								google::protobuf::FileDescriptorProto& outDescriptor,
-								size_t& bytesConsumed);
+	bool tryParseFileDescriptor(const uint8_t* data, size_t maxLen, google::protobuf::FileDescriptorProto& outDescriptor,
+	                            size_t& bytesConsumed);
 
 	/**
 	 * @brief Gera conteudo .proto a partir de um FileDescriptorProto
@@ -83,14 +80,12 @@ private:
 	/**
 	 * @brief Gera definicao de enum
 	 */
-	std::string generateEnumDefinition(const google::protobuf::EnumDescriptorProto& enumDesc,
-									   int indent);
+	std::string generateEnumDefinition(const google::protobuf::EnumDescriptorProto& enumDesc, int indent);
 
 	/**
 	 * @brief Gera definicao de mensagem
 	 */
-	std::string generateMessageDefinition(const google::protobuf::DescriptorProto& msgDesc,
-										  int indent);
+	std::string generateMessageDefinition(const google::protobuf::DescriptorProto& msgDesc, int indent);
 
 	/**
 	 * @brief Converte tipo de campo para string
@@ -115,18 +110,16 @@ private:
 	/**
 	 * @brief Analisa campos desconhecidos de um buffer protobuf
 	 */
-	void analyzeUnknownFields(const uint8_t* data, size_t len,
-							  std::map<int, InferredField>& fields, int depth = 0);
+	void analyzeUnknownFields(const uint8_t* data, size_t len, std::map<int, InferredField>& fields, int depth = 0);
 
 	/**
 	 * @brief Gera .proto a partir de campos inferidos
 	 */
-	std::string generateProtoFromInferred(const std::string& messageName,
-										  const std::map<int, InferredField>& fields,
-										  int indent = 0);
+	std::string generateProtoFromInferred(const std::string& messageName, const std::map<int, InferredField>& fields,
+	                                      int indent = 0);
 
 	// Cache de descriptors encontrados para evitar duplicatas
 	std::set<std::string> m_foundDescriptors;
 };
 
-} // namespace ttrace::extractor::proto
+}  // namespace ttrace::extractor::proto

@@ -7,21 +7,16 @@
 #include "protocol/items/AppearancesLoader.hpp"
 #include "protocol/items/ItemDatabase.hpp"
 #include "recorder/Recorder.hpp"
-#include "web/WebServer.hpp"
-#include "web/WebViewWindow.hpp"
-#include "web/PacketNotifier.hpp"
-#include "web/TrackerData.hpp"
-#include "web/ToolLogSink.hpp"
 #include "utils/Common.hpp"
 #include "utils/Constants.hpp"
 #include "utils/StringUtils.hpp"
+#include "web/PacketNotifier.hpp"
+#include "web/ToolLogSink.hpp"
+#include "web/TrackerData.hpp"
+#include "web/WebServer.hpp"
+#include "web/WebViewWindow.hpp"
 
 // Cabecalhos Protobuf
-#include "appearances.pb.h"
-#include "map.pb.h"
-#include "sounds.pb.h"
-#include "staticdata.pb.h"
-
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -30,12 +25,17 @@
 #include <set>
 #include <sstream>
 #include <thread>
+
+#include "appearances.pb.h"
+#include "map.pb.h"
+#include "sounds.pb.h"
+#include "staticdata.pb.h"
 #ifdef _WIN32
 #include <shellapi.h>
 #endif
 #include <vector>
 
-namespace { // namespace anonimo (ligacao interna)
+namespace {  // namespace anonimo (ligacao interna)
 
 std::optional<std::string> readClientVersionFromPackage(const std::string& tibiaPackagesDir) {
 	try {
@@ -116,10 +116,8 @@ std::optional<std::string> findSoundsFile(const std::string& tibiaPackagesDir) {
 	// Tentar localizacao mais recente primeiro (sounds/), depois voltar para localizacao antiga (client/sounds/).
 	// std::array evita alocacao dinamica aqui sem alterar a ordem de busca nem o comportamento.
 	try {
-		const std::array searchPaths = {
-			std::filesystem::path(tibiaPackagesDir) / "sounds",
-			std::filesystem::path(tibiaPackagesDir) / "client" / "sounds"
-		};
+		const std::array searchPaths = {std::filesystem::path(tibiaPackagesDir) / "sounds",
+		                                std::filesystem::path(tibiaPackagesDir) / "client" / "sounds"};
 
 		for (const auto& soundsDir : searchPaths) {
 			if (!std::filesystem::exists(soundsDir)) {
@@ -155,15 +153,27 @@ std::string escapeXmlText(const std::string& text) {
 	for (unsigned char c : text) {
 		// Filtrar caracteres de controle (exceto tabulacao, nova linha, retorno de carro)
 		if (c < 0x20 && c != 0x09 && c != 0x0A && c != 0x0D) {
-			continue; // Ignorar caractere de controle
+			continue;  // Ignorar caractere de controle
 		}
 		switch (c) {
-			case '&':  escaped += "&amp;";  break;
-			case '<':  escaped += "&lt;";   break;
-			case '>':  escaped += "&gt;";   break;
-			case '"':  escaped += "&quot;"; break;
-			case '\'': escaped += "&apos;"; break;
-			default:   escaped += c;		break;
+		case '&':
+			escaped += "&amp;";
+			break;
+		case '<':
+			escaped += "&lt;";
+			break;
+		case '>':
+			escaped += "&gt;";
+			break;
+		case '"':
+			escaped += "&quot;";
+			break;
+		case '\'':
+			escaped += "&apos;";
+			break;
+		default:
+			escaped += c;
+			break;
 		}
 	}
 	return escaped;
@@ -232,24 +242,36 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 	for (int i = 0; i < mapData.areas_size(); ++i) {
 		const auto& area = mapData.areas(i);
 		outFile << "\t\t<area";
-		if (area.has_area_id()) outFile << " id=\"" << area.area_id() << "\"";
-		if (area.has_name()) outFile << " name=\"" << escapeXmlText(area.name()) << "\"";
-		if (area.has_alias() && !area.alias().empty()) outFile << " alias=\"" << escapeXmlText(area.alias()) << "\"";
+		if (area.has_area_id())
+			outFile << " id=\"" << area.area_id() << "\"";
+		if (area.has_name())
+			outFile << " name=\"" << escapeXmlText(area.name()) << "\"";
+		if (area.has_alias() && !area.alias().empty())
+			outFile << " alias=\"" << escapeXmlText(area.alias()) << "\"";
 
 		// Adicionar tipo com nome legivel
 		if (area.has_area_type()) {
 			outFile << " type=\"" << area.area_type() << "\"";
 			std::string typeName;
 			switch (area.area_type()) {
-				case tibia::protobuf::map::AREA_TYPE_AREA: typeName = "AREA"; break;
-				case tibia::protobuf::map::AREA_TYPE_SUBAREA: typeName = "SUBAREA"; break;
-				case tibia::protobuf::map::AREA_TYPE_NONE: typeName = "NONE"; break;
-				default: typeName = "UNKNOWN"; break;
+			case tibia::protobuf::map::AREA_TYPE_AREA:
+				typeName = "AREA";
+				break;
+			case tibia::protobuf::map::AREA_TYPE_SUBAREA:
+				typeName = "SUBAREA";
+				break;
+			case tibia::protobuf::map::AREA_TYPE_NONE:
+				typeName = "NONE";
+				break;
+			default:
+				typeName = "UNKNOWN";
+				break;
 			}
 			outFile << " type_name=\"" << typeName << "\"";
 		}
 
-		if (area.has_reject_donations()) outFile << " reject_donations=\"" << (area.reject_donations() ? "true" : "false") << "\"";
+		if (area.has_reject_donations())
+			outFile << " reject_donations=\"" << (area.reject_donations() ? "true" : "false") << "\"";
 		if (area.has_label_coordinate()) {
 			const auto& coord = area.label_coordinate();
 			outFile << " label_x=\"" << coord.x() << "\" label_y=\"" << coord.y() << "\" label_z=\"" << coord.z() << "\"";
@@ -260,7 +282,8 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 			outFile << " subarea_count=\"" << area.subarea_ids_size() << "\"";
 			outFile << " subareas=\"";
 			for (int j = 0; j < area.subarea_ids_size(); ++j) {
-				if (j > 0) outFile << ",";
+				if (j > 0)
+					outFile << ",";
 				outFile << area.subarea_ids(j);
 			}
 			outFile << "\"";
@@ -276,8 +299,10 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 	for (int i = 0; i < mapData.npcs_size(); ++i) {
 		const auto& npc = mapData.npcs(i);
 		outFile << "\t\t<npc";
-		if (npc.has_name()) outFile << " name=\"" << escapeXmlText(npc.name()) << "\"";
-		if (npc.has_subarea_id()) outFile << " subarea_id=\"" << npc.subarea_id() << "\"";
+		if (npc.has_name())
+			outFile << " name=\"" << escapeXmlText(npc.name()) << "\"";
+		if (npc.has_subarea_id())
+			outFile << " subarea_id=\"" << npc.subarea_id() << "\"";
 		if (npc.has_tile_coordinate()) {
 			const auto& coord = npc.tile_coordinate();
 			outFile << " x=\"" << coord.x() << "\" y=\"" << coord.y() << "\" z=\"" << coord.z() << "\"";
@@ -291,25 +316,38 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 	for (int i = 0; i < mapData.resource_files_size(); ++i) {
 		const auto& file = mapData.resource_files(i);
 		outFile << "\t\t<file";
-		if (file.has_file_name()) outFile << " name=\"" << escapeXmlText(file.file_name()) << "\"";
+		if (file.has_file_name())
+			outFile << " name=\"" << escapeXmlText(file.file_name()) << "\"";
 
 		// Adicionar tipo com nome legivel
 		if (file.has_file_type()) {
 			outFile << " type=\"" << file.file_type() << "\"";
 			std::string typeName;
 			switch (file.file_type()) {
-				case tibia::protobuf::map::MAP_FILE_TYPE_SUBAREA: typeName = "SUBAREA"; break;
-				case tibia::protobuf::map::MAP_FILE_TYPE_SATELLITE: typeName = "SATELLITE"; break;
-				case tibia::protobuf::map::MAP_FILE_TYPE_MINIMAP: typeName = "MINIMAP"; break;
-				default: typeName = "UNKNOWN"; break;
+			case tibia::protobuf::map::MAP_FILE_TYPE_SUBAREA:
+				typeName = "SUBAREA";
+				break;
+			case tibia::protobuf::map::MAP_FILE_TYPE_SATELLITE:
+				typeName = "SATELLITE";
+				break;
+			case tibia::protobuf::map::MAP_FILE_TYPE_MINIMAP:
+				typeName = "MINIMAP";
+				break;
+			default:
+				typeName = "UNKNOWN";
+				break;
 			}
 			outFile << " type_name=\"" << typeName << "\"";
 		}
 
-		if (file.has_area_id()) outFile << " area_id=\"" << file.area_id() << "\"";
-		if (file.has_fields_width()) outFile << " width=\"" << file.fields_width() << "\"";
-		if (file.has_fields_height()) outFile << " height=\"" << file.fields_height() << "\"";
-		if (file.has_scale_factor()) outFile << " scale=\"" << file.scale_factor() << "\"";
+		if (file.has_area_id())
+			outFile << " area_id=\"" << file.area_id() << "\"";
+		if (file.has_fields_width())
+			outFile << " width=\"" << file.fields_width() << "\"";
+		if (file.has_fields_height())
+			outFile << " height=\"" << file.fields_height() << "\"";
+		if (file.has_scale_factor())
+			outFile << " scale=\"" << file.scale_factor() << "\"";
 		if (file.has_top_left_coordinate()) {
 			const auto& coord = file.top_left_coordinate();
 			outFile << " x=\"" << coord.x() << "\" y=\"" << coord.y() << "\" z=\"" << coord.z() << "\"";
@@ -325,7 +363,8 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 
 	// Extrair diretorio de saida do path original (reutiliza filePath ja definido)
 	std::string outputDir = filePath.parent_path().string();
-	if (outputDir.empty()) outputDir = ".";
+	if (outputDir.empty())
+		outputDir = ".";
 
 	// 1. Exportar NPCs em formato Canary (npcs.xml com posicoes para spawn)
 	if (mapData.npcs_size() > 0) {
@@ -339,7 +378,8 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 
 			for (int i = 0; i < mapData.npcs_size(); ++i) {
 				const auto& npc = mapData.npcs(i);
-				if (!npc.has_name() || !npc.has_tile_coordinate()) continue;
+				if (!npc.has_name() || !npc.has_tile_coordinate())
+					continue;
 
 				const auto& coord = npc.tile_coordinate();
 				npcsFile << "\t<npc name=\"" << escapeXmlText(npc.name()) << "\"";
@@ -380,9 +420,15 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 				const auto& area = mapData.areas(i);
 				if (area.has_area_type()) {
 					switch (area.area_type()) {
-						case tibia::protobuf::map::AREA_TYPE_AREA: areaCount++; break;
-						case tibia::protobuf::map::AREA_TYPE_SUBAREA: subareaCount++; break;
-						default: noneCount++; break;
+					case tibia::protobuf::map::AREA_TYPE_AREA:
+						areaCount++;
+						break;
+					case tibia::protobuf::map::AREA_TYPE_SUBAREA:
+						subareaCount++;
+						break;
+					default:
+						noneCount++;
+						break;
 					}
 				}
 			}
@@ -394,7 +440,8 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 			areasFile << "========== ÁREAS PRINCIPAIS ==========\n\n";
 			for (int i = 0; i < mapData.areas_size(); ++i) {
 				const auto& area = mapData.areas(i);
-				if (!area.has_area_type() || area.area_type() != tibia::protobuf::map::AREA_TYPE_AREA) continue;
+				if (!area.has_area_type() || area.area_type() != tibia::protobuf::map::AREA_TYPE_AREA)
+					continue;
 
 				areasFile << "[" << (area.has_area_id() ? std::to_string(area.area_id()) : "?") << "] ";
 				areasFile << (area.has_name() ? area.name() : "Unnamed");
@@ -415,7 +462,8 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 				if (area.subarea_ids_size() > 0) {
 					areasFile << "    Subáreas (" << area.subarea_ids_size() << "): ";
 					for (int j = 0; j < area.subarea_ids_size(); ++j) {
-						if (j > 0) areasFile << ", ";
+						if (j > 0)
+							areasFile << ", ";
 						areasFile << area.subarea_ids(j);
 					}
 					areasFile << "\n";
@@ -426,7 +474,8 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 			areasFile << "\n========== SUBÁREAS ==========\n\n";
 			for (int i = 0; i < mapData.areas_size(); ++i) {
 				const auto& area = mapData.areas(i);
-				if (!area.has_area_type() || area.area_type() != tibia::protobuf::map::AREA_TYPE_SUBAREA) continue;
+				if (!area.has_area_type() || area.area_type() != tibia::protobuf::map::AREA_TYPE_SUBAREA)
+					continue;
 
 				areasFile << "[" << (area.has_area_id() ? std::to_string(area.area_id()) : "?") << "] ";
 				areasFile << (area.has_name() ? area.name() : "Unnamed");
@@ -455,9 +504,15 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 				const auto& file = mapData.resource_files(i);
 				if (file.has_file_type()) {
 					switch (file.file_type()) {
-						case tibia::protobuf::map::MAP_FILE_TYPE_MINIMAP: minimapCount++; break;
-						case tibia::protobuf::map::MAP_FILE_TYPE_SATELLITE: satelliteCount++; break;
-						case tibia::protobuf::map::MAP_FILE_TYPE_SUBAREA: subareaCount++; break;
+					case tibia::protobuf::map::MAP_FILE_TYPE_MINIMAP:
+						minimapCount++;
+						break;
+					case tibia::protobuf::map::MAP_FILE_TYPE_SATELLITE:
+						satelliteCount++;
+						break;
+					case tibia::protobuf::map::MAP_FILE_TYPE_SUBAREA:
+						subareaCount++;
+						break;
 					}
 				}
 			}
@@ -473,9 +528,15 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 				std::string typeName = "UNKNOWN";
 				if (file.has_file_type()) {
 					switch (file.file_type()) {
-						case tibia::protobuf::map::MAP_FILE_TYPE_MINIMAP: typeName = "MINIMAP"; break;
-						case tibia::protobuf::map::MAP_FILE_TYPE_SATELLITE: typeName = "SATELLITE"; break;
-						case tibia::protobuf::map::MAP_FILE_TYPE_SUBAREA: typeName = "SUBAREA"; break;
+					case tibia::protobuf::map::MAP_FILE_TYPE_MINIMAP:
+						typeName = "MINIMAP";
+						break;
+					case tibia::protobuf::map::MAP_FILE_TYPE_SATELLITE:
+						typeName = "SATELLITE";
+						break;
+					case tibia::protobuf::map::MAP_FILE_TYPE_SUBAREA:
+						typeName = "SUBAREA";
+						break;
 					}
 				}
 
@@ -504,46 +565,72 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 		}
 	}
 
-	spdlog::info("Map exportado: {} areas, {} npcs, {} resource files",
-		mapData.areas_size(), mapData.npcs_size(), mapData.resource_files_size());
+	spdlog::info("Map exportado: {} areas, {} npcs, {} resource files", mapData.areas_size(), mapData.npcs_size(),
+	             mapData.resource_files_size());
 	return true;
 }
 
 // Converter enum ENumericSoundType para texto
 std::string numericSoundTypeToString(tibia::protobuf::sound::ENumericSoundType type) {
 	switch (type) {
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_UNKNOWN: return "Unknown";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_SPELL_ATTACK: return "SpellAttack";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_SPELL_HEALING: return "SpellHealing";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_SPELL_SUPPORT: return "SpellSupport";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_WEAPON_ATTACK: return "WeaponAttack";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_CREATURE_NOISE: return "CreatureNoise";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_CREATURE_DEATH: return "CreatureDeath";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_CREATURE_ATTACK: return "CreatureAttack";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_AMBIENCE_STREAM: return "AmbienceStream";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_FOOD_AND_DRINK: return "FoodAndDrink";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_ITEM_MOVEMENT: return "ItemMovement";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_EVENT: return "Event";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_UI: return "UI";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_WHISPER_WITHOUT_OPEN_CHAT: return "WhisperWithoutOpenChat";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_CHAT_MESSAGE: return "ChatMessage";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_PARTY: return "Party";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_VIP_LIST: return "VipList";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_RAID_ANNOUNCEMENT: return "RaidAnnouncement";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_SERVER_MESSAGE: return "ServerMessage";
-		case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_SPELL_GENERIC: return "SpellGeneric";
-		default: return "Unknown";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_UNKNOWN:
+		return "Unknown";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_SPELL_ATTACK:
+		return "SpellAttack";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_SPELL_HEALING:
+		return "SpellHealing";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_SPELL_SUPPORT:
+		return "SpellSupport";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_WEAPON_ATTACK:
+		return "WeaponAttack";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_CREATURE_NOISE:
+		return "CreatureNoise";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_CREATURE_DEATH:
+		return "CreatureDeath";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_CREATURE_ATTACK:
+		return "CreatureAttack";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_AMBIENCE_STREAM:
+		return "AmbienceStream";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_FOOD_AND_DRINK:
+		return "FoodAndDrink";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_ITEM_MOVEMENT:
+		return "ItemMovement";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_EVENT:
+		return "Event";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_UI:
+		return "UI";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_WHISPER_WITHOUT_OPEN_CHAT:
+		return "WhisperWithoutOpenChat";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_CHAT_MESSAGE:
+		return "ChatMessage";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_PARTY:
+		return "Party";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_VIP_LIST:
+		return "VipList";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_RAID_ANNOUNCEMENT:
+		return "RaidAnnouncement";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_SERVER_MESSAGE:
+		return "ServerMessage";
+	case tibia::protobuf::sound::NUMERIC_SOUND_TYPE_SPELL_GENERIC:
+		return "SpellGeneric";
+	default:
+		return "Unknown";
 	}
 }
 
 // Converter enum EMusicType para texto
 std::string musicTypeToString(tibia::protobuf::sound::EMusicType type) {
 	switch (type) {
-		case tibia::protobuf::sound::MUSIC_TYPE_UNKNOWN: return "Unknown";
-		case tibia::protobuf::sound::MUSIC_TYPE_MUSIC: return "Music";
-		case tibia::protobuf::sound::MUSIC_TYPE_MUSIC_IMMEDIATE: return "MusicImmediate";
-		case tibia::protobuf::sound::MUSIC_TYPE_MUSIC_TITLE: return "MusicTitle";
-		default: return "Unknown";
+	case tibia::protobuf::sound::MUSIC_TYPE_UNKNOWN:
+		return "Unknown";
+	case tibia::protobuf::sound::MUSIC_TYPE_MUSIC:
+		return "Music";
+	case tibia::protobuf::sound::MUSIC_TYPE_MUSIC_IMMEDIATE:
+		return "MusicImmediate";
+	case tibia::protobuf::sound::MUSIC_TYPE_MUSIC_TITLE:
+		return "MusicTitle";
+	default:
+		return "Unknown";
 	}
 }
 
@@ -603,10 +690,14 @@ bool exportSoundsToFile(const std::string& soundsFilePath, const std::string& ou
 	for (int i = 0; i < soundsData.sound_size(); ++i) {
 		const auto& sound = soundsData.sound(i);
 		outFile << "\t\t<sound";
-		if (sound.has_id()) outFile << " id=\"" << sound.id() << "\"";
-		if (sound.has_filename()) outFile << " filename=\"" << escapeXmlText(sound.filename()) << "\"";
-		if (sound.has_original_filename()) outFile << " original_filename=\"" << escapeXmlText(sound.original_filename()) << "\"";
-		if (sound.has_is_stream()) outFile << " is_stream=\"" << (sound.is_stream() ? "true" : "false") << "\"";
+		if (sound.has_id())
+			outFile << " id=\"" << sound.id() << "\"";
+		if (sound.has_filename())
+			outFile << " filename=\"" << escapeXmlText(sound.filename()) << "\"";
+		if (sound.has_original_filename())
+			outFile << " original_filename=\"" << escapeXmlText(sound.original_filename()) << "\"";
+		if (sound.has_is_stream())
+			outFile << " is_stream=\"" << (sound.is_stream() ? "true" : "false") << "\"";
 		outFile << " />\n";
 	}
 	outFile << "\t</sound_files>\n";
@@ -616,13 +707,17 @@ bool exportSoundsToFile(const std::string& soundsFilePath, const std::string& ou
 	for (int i = 0; i < soundsData.numeric_sound_effect_size(); ++i) {
 		const auto& effect = soundsData.numeric_sound_effect(i);
 		outFile << "\t\t<effect";
-		if (effect.has_id()) outFile << " id=\"" << effect.id() << "\"";
-		if (effect.has_numeric_sound_type()) outFile << " type=\"" << numericSoundTypeToString(effect.numeric_sound_type()) << "\"";
+		if (effect.has_id())
+			outFile << " id=\"" << effect.id() << "\"";
+		if (effect.has_numeric_sound_type())
+			outFile << " type=\"" << numericSoundTypeToString(effect.numeric_sound_type()) << "\"";
 		if (effect.has_random_pitch()) {
-			outFile << " pitch_min=\"" << effect.random_pitch().min() << "\" pitch_max=\"" << effect.random_pitch().max() << "\"";
+			outFile << " pitch_min=\"" << effect.random_pitch().min() << "\" pitch_max=\"" << effect.random_pitch().max()
+			        << "\"";
 		}
 		if (effect.has_random_volume()) {
-			outFile << " volume_min=\"" << effect.random_volume().min() << "\" volume_max=\"" << effect.random_volume().max() << "\"";
+			outFile << " volume_min=\"" << effect.random_volume().min() << "\" volume_max=\"" << effect.random_volume().max()
+			        << "\"";
 		}
 		if (effect.has_simple_sound_effect()) {
 			outFile << " sound_id=\"" << effect.simple_sound_effect().sound_id() << "\"";
@@ -630,7 +725,8 @@ bool exportSoundsToFile(const std::string& soundsFilePath, const std::string& ou
 		if (effect.has_random_sound_effect() && effect.random_sound_effect().random_sound_id_size() > 0) {
 			outFile << " random_sounds=\"";
 			for (int j = 0; j < effect.random_sound_effect().random_sound_id_size(); ++j) {
-				if (j > 0) outFile << ",";
+				if (j > 0)
+					outFile << ",";
 				outFile << effect.random_sound_effect().random_sound_id(j);
 			}
 			outFile << "\"";
@@ -644,15 +740,19 @@ bool exportSoundsToFile(const std::string& soundsFilePath, const std::string& ou
 	for (int i = 0; i < soundsData.ambience_stream_size(); ++i) {
 		const auto& stream = soundsData.ambience_stream(i);
 		outFile << "\t\t<stream";
-		if (stream.has_id()) outFile << " id=\"" << stream.id() << "\"";
-		if (stream.has_looping_sound_id()) outFile << " looping_sound_id=\"" << stream.looping_sound_id() << "\"";
+		if (stream.has_id())
+			outFile << " id=\"" << stream.id() << "\"";
+		if (stream.has_looping_sound_id())
+			outFile << " looping_sound_id=\"" << stream.looping_sound_id() << "\"";
 		if (stream.delayed_effects_size() > 0) {
 			outFile << ">\n";
 			for (int j = 0; j < stream.delayed_effects_size(); ++j) {
 				const auto& delayed = stream.delayed_effects(j);
 				outFile << "\t\t\t<delayed_effect";
-				if (delayed.has_numeric_sound_effect_id()) outFile << " effect_id=\"" << delayed.numeric_sound_effect_id() << "\"";
-				if (delayed.has_delay_seconds()) outFile << " delay=\"" << delayed.delay_seconds() << "\"";
+				if (delayed.has_numeric_sound_effect_id())
+					outFile << " effect_id=\"" << delayed.numeric_sound_effect_id() << "\"";
+				if (delayed.has_delay_seconds())
+					outFile << " delay=\"" << delayed.delay_seconds() << "\"";
 				outFile << " />\n";
 			}
 			outFile << "\t\t</stream>\n";
@@ -667,12 +767,15 @@ bool exportSoundsToFile(const std::string& soundsFilePath, const std::string& ou
 	for (int i = 0; i < soundsData.ambience_object_stream_size(); ++i) {
 		const auto& stream = soundsData.ambience_object_stream(i);
 		outFile << "\t\t<object_stream";
-		if (stream.has_id()) outFile << " id=\"" << stream.id() << "\"";
-		if (stream.has_max_sound_distance()) outFile << " max_distance=\"" << stream.max_sound_distance() << "\"";
+		if (stream.has_id())
+			outFile << " id=\"" << stream.id() << "\"";
+		if (stream.has_max_sound_distance())
+			outFile << " max_distance=\"" << stream.max_sound_distance() << "\"";
 		if (stream.counted_appearance_types_size() > 0) {
 			outFile << " appearance_types=\"";
 			for (int j = 0; j < stream.counted_appearance_types_size(); ++j) {
-				if (j > 0) outFile << ",";
+				if (j > 0)
+					outFile << ",";
 				outFile << stream.counted_appearance_types(j);
 			}
 			outFile << "\"";
@@ -682,8 +785,10 @@ bool exportSoundsToFile(const std::string& soundsFilePath, const std::string& ou
 			for (int j = 0; j < stream.sound_effects_size(); ++j) {
 				const auto& effect = stream.sound_effects(j);
 				outFile << "\t\t\t<sound_effect";
-				if (effect.has_count()) outFile << " count=\"" << effect.count() << "\"";
-				if (effect.has_looping_sound_id()) outFile << " looping_sound_id=\"" << effect.looping_sound_id() << "\"";
+				if (effect.has_count())
+					outFile << " count=\"" << effect.count() << "\"";
+				if (effect.has_looping_sound_id())
+					outFile << " looping_sound_id=\"" << effect.looping_sound_id() << "\"";
 				outFile << " />\n";
 			}
 			outFile << "\t\t</object_stream>\n";
@@ -698,9 +803,12 @@ bool exportSoundsToFile(const std::string& soundsFilePath, const std::string& ou
 	for (int i = 0; i < soundsData.music_template_size(); ++i) {
 		const auto& music = soundsData.music_template(i);
 		outFile << "\t\t<music";
-		if (music.has_id()) outFile << " id=\"" << music.id() << "\"";
-		if (music.has_sound_id()) outFile << " sound_id=\"" << music.sound_id() << "\"";
-		if (music.has_music_type()) outFile << " type=\"" << musicTypeToString(music.music_type()) << "\"";
+		if (music.has_id())
+			outFile << " id=\"" << music.id() << "\"";
+		if (music.has_sound_id())
+			outFile << " sound_id=\"" << music.sound_id() << "\"";
+		if (music.has_music_type())
+			outFile << " type=\"" << musicTypeToString(music.music_type()) << "\"";
 		outFile << " />\n";
 	}
 	outFile << "\t</music_templates>\n";
@@ -710,7 +818,8 @@ bool exportSoundsToFile(const std::string& soundsFilePath, const std::string& ou
 
 	// === Exportar arquivo adicional com informacoes sobre sons de criaturas ===
 	std::string outputDir = filePath.parent_path().string();
-	if (outputDir.empty()) outputDir = ".";
+	if (outputDir.empty())
+		outputDir = ".";
 
 	// 1. Referencia de sons de criaturas (sons de vida + sons de morte)
 	std::string creatureSoundsPath = outputDir + "/creature-sounds.txt";
@@ -844,9 +953,8 @@ bool exportSoundsToFile(const std::string& soundsFilePath, const std::string& ou
 	}
 
 	spdlog::info("Sounds exportado: {} sounds, {} effects, {} ambience streams, {} object streams, {} music templates",
-		soundsData.sound_size(), soundsData.numeric_sound_effect_size(),
-		soundsData.ambience_stream_size(), soundsData.ambience_object_stream_size(),
-		soundsData.music_template_size());
+	             soundsData.sound_size(), soundsData.numeric_sound_effect_size(), soundsData.ambience_stream_size(),
+	             soundsData.ambience_object_stream_size(), soundsData.music_template_size());
 	return true;
 }
 
@@ -882,22 +990,33 @@ bool exportStaticDataToFile(const std::string& staticDataFilePath, const std::st
 			for (int i = 0; i < staticData.house_size(); ++i) {
 				const auto& house = staticData.house(i);
 				housesFile << "\t<house";
-				if (house.has_house_id()) housesFile << " clientid=\"" << house.house_id() << "\"";
-				if (house.has_name()) housesFile << " name=\"" << escapeXmlText(house.name()) << "\"";
+				if (house.has_house_id())
+					housesFile << " clientid=\"" << house.house_id() << "\"";
+				if (house.has_name())
+					housesFile << " name=\"" << escapeXmlText(house.name()) << "\"";
 				if (house.has_unknownstring() && !house.unknownstring().empty()) {
 					housesFile << " description=\"" << escapeXmlText(house.unknownstring()) << "\"";
 				}
-				if (house.has_price()) housesFile << " rent=\"" << house.price() << "\"";
-				if (house.has_beds()) housesFile << " beds=\"" << house.beds() << "\"";
-				if (house.has_size_sqm()) housesFile << " size=\"" << house.size_sqm() << "\"";
-				if (house.has_city()) housesFile << " city=\"" << escapeXmlText(house.city()) << "\"";
-				if (house.has_guildhall()) housesFile << " guildhall=\"" << (house.guildhall() ? "true" : "false") << "\"";
-				if (house.has_shop()) housesFile << " shop=\"" << (house.shop() ? "true" : "false") << "\"";
+				if (house.has_price())
+					housesFile << " rent=\"" << house.price() << "\"";
+				if (house.has_beds())
+					housesFile << " beds=\"" << house.beds() << "\"";
+				if (house.has_size_sqm())
+					housesFile << " size=\"" << house.size_sqm() << "\"";
+				if (house.has_city())
+					housesFile << " city=\"" << escapeXmlText(house.city()) << "\"";
+				if (house.has_guildhall())
+					housesFile << " guildhall=\"" << (house.guildhall() ? "true" : "false") << "\"";
+				if (house.has_shop())
+					housesFile << " shop=\"" << (house.shop() ? "true" : "false") << "\"";
 				if (house.has_houseposition()) {
 					const auto& pos = house.houseposition();
-					if (pos.has_pos_x()) housesFile << " posx=\"" << pos.pos_x() << "\"";
-					if (pos.has_pos_y()) housesFile << " posy=\"" << pos.pos_y() << "\"";
-					if (pos.has_pos_z()) housesFile << " posz=\"" << pos.pos_z() << "\"";
+					if (pos.has_pos_x())
+						housesFile << " posx=\"" << pos.pos_x() << "\"";
+					if (pos.has_pos_y())
+						housesFile << " posy=\"" << pos.pos_y() << "\"";
+					if (pos.has_pos_z())
+						housesFile << " posz=\"" << pos.pos_z() << "\"";
 				}
 				housesFile << " />\n";
 			}
@@ -927,7 +1046,8 @@ bool exportStaticDataToFile(const std::string& staticDataFilePath, const std::st
 					cityToTownId[cityName] = nextTownId++;
 				}
 
-				canaryHousesFile << "\t<house name=\"" << escapeXmlText(house.has_name() ? house.name() : "Unnamed House") << "\"";
+				canaryHousesFile << "\t<house name=\"" << escapeXmlText(house.has_name() ? house.name() : "Unnamed House")
+				                 << "\"";
 				canaryHousesFile << " houseid=\"" << (house.has_house_id() ? house.house_id() : 0) << "\"";
 				canaryHousesFile << " size=\"" << (house.has_size_sqm() ? house.size_sqm() : 0) << "\"";
 				canaryHousesFile << " townid=\"" << cityToTownId[cityName] << "\"";
@@ -969,19 +1089,28 @@ bool exportStaticDataToFile(const std::string& staticDataFilePath, const std::st
 			for (int i = 0; i < staticData.monster_size(); ++i) {
 				const auto& monster = staticData.monster(i);
 				monstersFile << "\t<monster";
-				if (monster.has_raceid()) monstersFile << " raceid=\"" << monster.raceid() << "\"";
-				if (monster.has_name()) monstersFile << " name=\"" << escapeXmlText(monster.name()) << "\"";
+				if (monster.has_raceid())
+					monstersFile << " raceid=\"" << monster.raceid() << "\"";
+				if (monster.has_name())
+					monstersFile << " name=\"" << escapeXmlText(monster.name()) << "\"";
 				if (monster.has_appearance_type()) {
 					const auto& app = monster.appearance_type();
-					if (app.has_outfittype()) monstersFile << " looktype=\"" << app.outfittype() << "\"";
-					if (app.has_outfitaddon()) monstersFile << " lookaddon=\"" << app.outfitaddon() << "\"";
-					if (app.has_itemtype()) monstersFile << " lookitem=\"" << app.itemtype() << "\"";
+					if (app.has_outfittype())
+						monstersFile << " looktype=\"" << app.outfittype() << "\"";
+					if (app.has_outfitaddon())
+						monstersFile << " lookaddon=\"" << app.outfitaddon() << "\"";
+					if (app.has_itemtype())
+						monstersFile << " lookitem=\"" << app.itemtype() << "\"";
 					if (app.has_colors()) {
 						const auto& colors = app.colors();
-						if (colors.has_lookhead()) monstersFile << " lookhead=\"" << colors.lookhead() << "\"";
-						if (colors.has_lookbody()) monstersFile << " lookbody=\"" << colors.lookbody() << "\"";
-						if (colors.has_looklegs()) monstersFile << " looklegs=\"" << colors.looklegs() << "\"";
-						if (colors.has_lookfeet()) monstersFile << " lookfeet=\"" << colors.lookfeet() << "\"";
+						if (colors.has_lookhead())
+							monstersFile << " lookhead=\"" << colors.lookhead() << "\"";
+						if (colors.has_lookbody())
+							monstersFile << " lookbody=\"" << colors.lookbody() << "\"";
+						if (colors.has_looklegs())
+							monstersFile << " looklegs=\"" << colors.looklegs() << "\"";
+						if (colors.has_lookfeet())
+							monstersFile << " lookfeet=\"" << colors.lookfeet() << "\"";
 					}
 				}
 				monstersFile << " />\n";
@@ -1005,19 +1134,28 @@ bool exportStaticDataToFile(const std::string& staticDataFilePath, const std::st
 			for (int i = 0; i < staticData.boss_size(); ++i) {
 				const auto& boss = staticData.boss(i);
 				bossesFile << "\t<boss";
-				if (boss.has_id()) bossesFile << " id=\"" << boss.id() << "\"";
-				if (boss.has_name()) bossesFile << " name=\"" << escapeXmlText(boss.name()) << "\"";
+				if (boss.has_id())
+					bossesFile << " id=\"" << boss.id() << "\"";
+				if (boss.has_name())
+					bossesFile << " name=\"" << escapeXmlText(boss.name()) << "\"";
 				if (boss.has_appearance_type()) {
 					const auto& app = boss.appearance_type();
-					if (app.has_outfittype()) bossesFile << " looktype=\"" << app.outfittype() << "\"";
-					if (app.has_outfitaddon()) bossesFile << " lookaddon=\"" << app.outfitaddon() << "\"";
-					if (app.has_itemtype()) bossesFile << " lookitem=\"" << app.itemtype() << "\"";
+					if (app.has_outfittype())
+						bossesFile << " looktype=\"" << app.outfittype() << "\"";
+					if (app.has_outfitaddon())
+						bossesFile << " lookaddon=\"" << app.outfitaddon() << "\"";
+					if (app.has_itemtype())
+						bossesFile << " lookitem=\"" << app.itemtype() << "\"";
 					if (app.has_colors()) {
 						const auto& colors = app.colors();
-						if (colors.has_lookhead()) bossesFile << " lookhead=\"" << colors.lookhead() << "\"";
-						if (colors.has_lookbody()) bossesFile << " lookbody=\"" << colors.lookbody() << "\"";
-						if (colors.has_looklegs()) bossesFile << " looklegs=\"" << colors.looklegs() << "\"";
-						if (colors.has_lookfeet()) bossesFile << " lookfeet=\"" << colors.lookfeet() << "\"";
+						if (colors.has_lookhead())
+							bossesFile << " lookhead=\"" << colors.lookhead() << "\"";
+						if (colors.has_lookbody())
+							bossesFile << " lookbody=\"" << colors.lookbody() << "\"";
+						if (colors.has_looklegs())
+							bossesFile << " looklegs=\"" << colors.looklegs() << "\"";
+						if (colors.has_lookfeet())
+							bossesFile << " lookfeet=\"" << colors.lookfeet() << "\"";
 					}
 				}
 				bossesFile << " />\n";
@@ -1041,9 +1179,12 @@ bool exportStaticDataToFile(const std::string& staticDataFilePath, const std::st
 			for (int i = 0; i < staticData.achievements_size(); ++i) {
 				const auto& achievement = staticData.achievements(i);
 				achievementsFile << "\t<achievement";
-				if (achievement.has_achievement_id()) achievementsFile << " id=\"" << achievement.achievement_id() << "\"";
-				if (achievement.has_name()) achievementsFile << " name=\"" << escapeXmlText(achievement.name()) << "\"";
-				if (achievement.has_grade()) achievementsFile << " grade=\"" << achievement.grade() << "\"";
+				if (achievement.has_achievement_id())
+					achievementsFile << " id=\"" << achievement.achievement_id() << "\"";
+				if (achievement.has_name())
+					achievementsFile << " name=\"" << escapeXmlText(achievement.name()) << "\"";
+				if (achievement.has_grade())
+					achievementsFile << " grade=\"" << achievement.grade() << "\"";
 				if (achievement.has_description()) {
 					achievementsFile << " description=\"" << escapeXmlText(achievement.description()) << "\"";
 				}
@@ -1068,8 +1209,10 @@ bool exportStaticDataToFile(const std::string& staticDataFilePath, const std::st
 			for (int i = 0; i < staticData.quest_size(); ++i) {
 				const auto& quest = staticData.quest(i);
 				questsFile << "\t<quest";
-				if (quest.has_id()) questsFile << " id=\"" << quest.id() << "\"";
-				if (quest.has_name()) questsFile << " name=\"" << escapeXmlText(quest.name()) << "\"";
+				if (quest.has_id())
+					questsFile << " id=\"" << quest.id() << "\"";
+				if (quest.has_name())
+					questsFile << " name=\"" << escapeXmlText(quest.name()) << "\"";
 				questsFile << " />\n";
 			}
 
@@ -1123,8 +1266,7 @@ bool exportEffectsListToFile(const std::string& outputPath) {
 	}
 
 	// Ordenar por ID
-	std::sort(effectsList.begin(), effectsList.end(),
-		[](const auto& a, const auto& b) { return a.first < b.first; });
+	std::sort(effectsList.begin(), effectsList.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
 
 	outFile << "ID     | Name\n";
 	outFile << "-------|--------------------------------------------------\n";
@@ -1182,8 +1324,7 @@ bool exportMissilesListToFile(const std::string& outputPath) {
 	}
 
 	// Ordenar por ID
-	std::sort(missilesList.begin(), missilesList.end(),
-		[](const auto& a, const auto& b) { return a.first < b.first; });
+	std::sort(missilesList.begin(), missilesList.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
 
 	outFile << "ID     | Name\n";
 	outFile << "-------|--------------------------------------------------\n";
@@ -1256,7 +1397,7 @@ bool exportOutfitsListToFile(const std::string& outputPath) {
 
 	// Ordenar por ID
 	std::sort(outfitsList.begin(), outfitsList.end(),
-		[](const auto& a, const auto& b) { return std::get<0>(a) < std::get<0>(b); });
+	          [](const auto& a, const auto& b) { return std::get<0>(a) < std::get<0>(b); });
 
 	outFile << "ID     | Name                                      | Type\n";
 	outFile << "-------|-------------------------------------------|----------\n";
@@ -1321,30 +1462,78 @@ bool exportObjectsListToFile(const std::string& outputPath) {
 					const auto& market = flags.market();
 					if (market.has_category()) {
 						switch (market.category()) {
-							case 1: category = "armor"; break;
-							case 2: category = "amulet/necklace"; break;
-							case 3: category = "boots"; break;
-							case 4: category = "container"; break;
-							case 5: category = "decoration"; break;
-							case 6: category = "food"; break;
-							case 7: category = "helmet"; break;
-							case 8: category = "legs"; break;
-							case 9: category = "other"; break;
-							case 10: category = "potion"; break;
-							case 11: category = "ring"; break;
-							case 12: category = "rune"; break;
-							case 13: category = "shield"; break;
-							case 14: category = "tool"; break;
-							case 15: category = "valuable"; break;
-							case 16: category = "ammunition"; break;
-							case 17: category = "axe"; break;
-							case 18: category = "club"; break;
-							case 19: category = "distance"; break;
-							case 20: category = "sword"; break;
-							case 21: category = "wand/rod"; break;
-							case 22: category = "premium scroll"; break;
-							case 23: category = "gold pouch"; break;
-							default: category = "market item"; break;
+						case 1:
+							category = "armor";
+							break;
+						case 2:
+							category = "amulet/necklace";
+							break;
+						case 3:
+							category = "boots";
+							break;
+						case 4:
+							category = "container";
+							break;
+						case 5:
+							category = "decoration";
+							break;
+						case 6:
+							category = "food";
+							break;
+						case 7:
+							category = "helmet";
+							break;
+						case 8:
+							category = "legs";
+							break;
+						case 9:
+							category = "other";
+							break;
+						case 10:
+							category = "potion";
+							break;
+						case 11:
+							category = "ring";
+							break;
+						case 12:
+							category = "rune";
+							break;
+						case 13:
+							category = "shield";
+							break;
+						case 14:
+							category = "tool";
+							break;
+						case 15:
+							category = "valuable";
+							break;
+						case 16:
+							category = "ammunition";
+							break;
+						case 17:
+							category = "axe";
+							break;
+						case 18:
+							category = "club";
+							break;
+						case 19:
+							category = "distance";
+							break;
+						case 20:
+							category = "sword";
+							break;
+						case 21:
+							category = "wand/rod";
+							break;
+						case 22:
+							category = "premium scroll";
+							break;
+						case 23:
+							category = "gold pouch";
+							break;
+						default:
+							category = "market item";
+							break;
 						}
 					}
 				} else if (flags.has_write()) {
@@ -1362,7 +1551,7 @@ bool exportObjectsListToFile(const std::string& outputPath) {
 
 	// Ordenar por ID
 	std::sort(objectsList.begin(), objectsList.end(),
-		[](const auto& a, const auto& b) { return std::get<0>(a) < std::get<0>(b); });
+	          [](const auto& a, const auto& b) { return std::get<0>(a) < std::get<0>(b); });
 
 	outFile << "ID     | Name                                      | Category\n";
 	outFile << "-------|-------------------------------------------|------------------\n";
@@ -1397,14 +1586,9 @@ std::unique_ptr<SnifferState> g_sniffer;
 
 /// Iniciar o sniffer a partir da GUI (chamado via /api/start POST).
 /// Retorna string vazia em caso de sucesso, ou mensagem de erro em caso de falha.
-std::string startSnifferFromGUI(
-	asio::io_context& io,
-	ttrace::web::WebServer& webServer,
-	const std::string& loginUrl,
-	const std::string& tibiaDir,
-	int rsaKeyType = 0,
-	const std::string& rsaCustomModulus = "")
-{
+std::string startSnifferFromGUI(asio::io_context& io, ttrace::web::WebServer& webServer, const std::string& loginUrl,
+                                const std::string& tibiaDir, int rsaKeyType = 0,
+                                const std::string& rsaCustomModulus = "") {
 	// 1) Validar diretorio
 	{
 		std::error_code fsError;
@@ -1432,8 +1616,8 @@ std::string startSnifferFromGUI(
 	if (staticDataFileOpt) {
 		auto& assetProvider = ttrace::extractor::AssetDataProvider::getInstance();
 		if (assetProvider.loadStaticData(*staticDataFileOpt)) {
-			spdlog::info("Static data loaded: {} monsters, {} bosses",
-						 assetProvider.getMonsterCount(), assetProvider.getBossCount());
+			spdlog::info("Static data loaded: {} monsters, {} bosses", assetProvider.getMonsterCount(),
+			             assetProvider.getBossCount());
 		}
 	}
 
@@ -1465,8 +1649,7 @@ std::string startSnifferFromGUI(
 
 	g_sniffer->endpointStore = std::make_unique<GameEndpointStore>();
 
-	g_sniffer->gameProxy = std::make_unique<TcpProxy>(
-		io, "127.0.0.1", 0, *g_sniffer->endpointStore, nullptr);
+	g_sniffer->gameProxy = std::make_unique<TcpProxy>(io, "127.0.0.1", 0, *g_sniffer->endpointStore, nullptr);
 
 	// Configura o tipo de chave RSA para re-encriptacao
 	auto rsaType = static_cast<ttrace::utils::constants::RsaKeyType>(rsaKeyType);
@@ -1474,14 +1657,16 @@ std::string startSnifferFromGUI(
 	if (!rsaCustomModulus.empty()) {
 		g_sniffer->gameProxy->setCustomRsaModulusHex(rsaCustomModulus);
 	}
-	spdlog::info("RSA key type configured: {}", rsaKeyType == 0 ? "OpenTibiaServer" : rsaKeyType == 1 ? "CipSoft" : "Custom");
+	spdlog::info("RSA key type configured: {}", rsaKeyType == 0   ? "OpenTibiaServer"
+	                                            : rsaKeyType == 1 ? "CipSoft"
+	                                                              : "Custom");
 
 	g_sniffer->gameProxy->start();
 
 	const unsigned short gameProxyPort = g_sniffer->gameProxy->listenPort();
 
-	g_sniffer->recorder = std::make_unique<ttrace::recorder::SessionRecorder>(
-		recordsDirectory, clientVersion, loginUrl, static_cast<int>(gameProxyPort));
+	g_sniffer->recorder = std::make_unique<ttrace::recorder::SessionRecorder>(recordsDirectory, clientVersion, loginUrl,
+	                                                                          static_cast<int>(gameProxyPort));
 	if (!g_sniffer->recorder->ok()) {
 		g_sniffer.reset();
 		return "Falha ao iniciar SessionRecorder";
@@ -1489,115 +1674,102 @@ std::string startSnifferFromGUI(
 
 	g_sniffer->gameProxy->setRecorder(g_sniffer->recorder.get());
 
-	asio::ip::tcp::endpoint loginListenEp(
-		asio::ip::make_address("0.0.0.0"),
-		ttrace::utils::constants::LOGIN_PROXY_LISTEN_PORT);
-	g_sniffer->loginProxy = std::make_unique<HttpLoginProxy>(
-		io, loginListenEp, loginUrl, static_cast<int>(gameProxyPort),
-		*g_sniffer->endpointStore);
+	asio::ip::tcp::endpoint loginListenEp(asio::ip::make_address("0.0.0.0"),
+	                                      ttrace::utils::constants::LOGIN_PROXY_LISTEN_PORT);
+	g_sniffer->loginProxy = std::make_unique<HttpLoginProxy>(io, loginListenEp, loginUrl, static_cast<int>(gameProxyPort),
+	                                                         *g_sniffer->endpointStore);
 	g_sniffer->loginProxy->start();
 
 	spdlog::info("Sniffer iniciado - Game proxy na porta {}", gameProxyPort);
 
 	// 7) Conectar callback dos parsers ao painel web
-	ttrace::web::g_packetNotifier = [&webServer](
-		const std::string& direction,
-		uint8_t opcode,
-		const std::string& opcodeName,
-		size_t packetSize,
-		const uint8_t* payloadData,
-		size_t payloadLen,
-		const std::string& summary
-	) {
-		ttrace::web::PacketInfo info;
-		info.direction = direction;
-		info.opcode = opcode;
-		info.opcodeName = opcodeName;
-		info.size = packetSize;
-		info.messageId = ttrace::web::g_currentMessageId;
+	ttrace::web::g_packetNotifier =
+	    [&webServer](const std::string& direction, uint8_t opcode, const std::string& opcodeName, size_t packetSize,
+	                 const uint8_t* payloadData, size_t payloadLen, const std::string& summary) {
+		    ttrace::web::PacketInfo info;
+		    info.direction = direction;
+		    info.opcode = opcode;
+		    info.opcodeName = opcodeName;
+		    info.size = packetSize;
+		    info.messageId = ttrace::web::g_currentMessageId;
 
-		// Limpar o summary capturado
-		{
-			std::string cleaned;
-			std::istringstream stream(summary);
-			std::string line;
-			bool firstLine = true;
-			while (std::getline(stream, line)) {
-				if (firstLine) { firstLine = false; continue; }
-				if (line.starts_with("--- ")) line = line.substr(4);
-				else if (line.starts_with("- ")) line = line.substr(2);
-				while (!line.empty() && (line.front() == ' ' || line.front() == '\t'))
-					line.erase(line.begin());
-				while (!line.empty() && (line.back() == ' ' || line.back() == '\t' || line.back() == '\r'))
-					line.pop_back();
-				if (!line.empty()) {
-					if (!cleaned.empty()) cleaned += '\n';
-					cleaned += line;
-				}
-			}
-			info.summary = std::move(cleaned);
-		}
+		    // Limpar o summary capturado
+		    {
+			    std::string cleaned;
+			    std::istringstream stream(summary);
+			    std::string line;
+			    bool firstLine = true;
+			    while (std::getline(stream, line)) {
+				    if (firstLine) {
+					    firstLine = false;
+					    continue;
+				    }
+				    if (line.starts_with("--- "))
+					    line = line.substr(4);
+				    else if (line.starts_with("- "))
+					    line = line.substr(2);
+				    while (!line.empty() && (line.front() == ' ' || line.front() == '\t'))
+					    line.erase(line.begin());
+				    while (!line.empty() && (line.back() == ' ' || line.back() == '\t' || line.back() == '\r'))
+					    line.pop_back();
+				    if (!line.empty()) {
+					    if (!cleaned.empty())
+						    cleaned += '\n';
+					    cleaned += line;
+				    }
+			    }
+			    info.summary = std::move(cleaned);
+		    }
 
-		// Copiar items e outfits capturados
-		for (const auto& ci : ttrace::web::g_capturedItems) {
-			info.items.push_back({ci.itemId, ci.name, ci.isContainer, ci.isStackable, ci.count});
-		}
-		for (const auto& co : ttrace::web::g_capturedOutfits) {
-			info.outfits.push_back({co.lookType, co.head, co.body, co.legs, co.feet, co.addons, co.mount});
-		}
-		ttrace::web::g_capturedItems.clear();
-		ttrace::web::g_capturedOutfits.clear();
+		    // Copiar items e outfits capturados
+		    for (const auto& ci : ttrace::web::g_capturedItems) {
+			    info.items.push_back({ci.itemId, ci.name, ci.isContainer, ci.isStackable, ci.count});
+		    }
+		    for (const auto& co : ttrace::web::g_capturedOutfits) {
+			    info.outfits.push_back({co.lookType, co.head, co.body, co.legs, co.feet, co.addons, co.mount});
+		    }
+		    ttrace::web::g_capturedItems.clear();
+		    ttrace::web::g_capturedOutfits.clear();
 
-		// Encaminhar eventos de tracker capturados para agregacao no WebServer
-		if (!ttrace::web::g_capturedExpEvents.empty() ||
-			!ttrace::web::g_capturedKillEvents.empty() ||
-			!ttrace::web::g_capturedImpactEvents.empty() ||
-			!ttrace::web::g_capturedSupplyEvents.empty() ||
-			!ttrace::web::g_capturedLootEvents.empty() ||
-			!ttrace::web::g_capturedPartyEvents.empty() ||
-			!ttrace::web::g_capturedBestiaryEvents.empty() ||
-			!ttrace::web::g_capturedPreyEvents.empty() ||
-			!ttrace::web::g_capturedMarketEvents.empty()) {
-			webServer.processTrackerEvents(
-				ttrace::web::g_capturedExpEvents,
-				ttrace::web::g_capturedKillEvents,
-				ttrace::web::g_capturedImpactEvents,
-				ttrace::web::g_capturedSupplyEvents,
-				ttrace::web::g_capturedLootEvents,
-				ttrace::web::g_capturedPartyEvents,
-				ttrace::web::g_capturedBestiaryEvents,
-				ttrace::web::g_capturedPreyEvents,
-				ttrace::web::g_capturedMarketEvents
-			);
-			ttrace::web::clearTrackerCaptures();
-		}
+		    // Encaminhar eventos de tracker capturados para agregacao no WebServer
+		    if (!ttrace::web::g_capturedExpEvents.empty() || !ttrace::web::g_capturedKillEvents.empty() ||
+		        !ttrace::web::g_capturedImpactEvents.empty() || !ttrace::web::g_capturedSupplyEvents.empty() ||
+		        !ttrace::web::g_capturedLootEvents.empty() || !ttrace::web::g_capturedPartyEvents.empty() ||
+		        !ttrace::web::g_capturedBestiaryEvents.empty() || !ttrace::web::g_capturedPreyEvents.empty() ||
+		        !ttrace::web::g_capturedMarketEvents.empty()) {
+			    webServer.processTrackerEvents(ttrace::web::g_capturedExpEvents, ttrace::web::g_capturedKillEvents,
+			                                   ttrace::web::g_capturedImpactEvents, ttrace::web::g_capturedSupplyEvents,
+			                                   ttrace::web::g_capturedLootEvents, ttrace::web::g_capturedPartyEvents,
+			                                   ttrace::web::g_capturedBestiaryEvents, ttrace::web::g_capturedPreyEvents,
+			                                   ttrace::web::g_capturedMarketEvents);
+			    ttrace::web::clearTrackerCaptures();
+		    }
 
-		// Despejo hexadecimal
-		constexpr size_t MAX_HEX_BYTES = 256;
-		size_t hexLen = std::min(payloadLen, MAX_HEX_BYTES);
-		std::string hexDump;
-		hexDump.reserve(hexLen * 2);
-		for (size_t i = 0; i < hexLen; ++i) {
-			hexDump += std::format("{:02X}", payloadData[i]);
-		}
-		info.hexDump = std::move(hexDump);
+		    // Despejo hexadecimal
+		    constexpr size_t MAX_HEX_BYTES = 256;
+		    size_t hexLen = std::min(payloadLen, MAX_HEX_BYTES);
+		    std::string hexDump;
+		    hexDump.reserve(hexLen * 2);
+		    for (size_t i = 0; i < hexLen; ++i) {
+			    hexDump += std::format("{:02X}", payloadData[i]);
+		    }
+		    info.hexDump = std::move(hexDump);
 
-		// Carimbo de data/hora
-		auto now = std::chrono::system_clock::now();
-		auto timeT = std::chrono::system_clock::to_time_t(now);
-		auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(
-			now.time_since_epoch()) % 1000;
-		std::tm tm{};
+		    // Carimbo de data/hora
+		    auto now = std::chrono::system_clock::now();
+		    auto timeT = std::chrono::system_clock::to_time_t(now);
+		    auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(now.time_since_epoch()) % 1000;
+		    std::tm tm{};
 #ifdef _WIN32
-		localtime_s(&tm, &timeT);
+		    localtime_s(&tm, &timeT);
 #else
-		localtime_r(&timeT, &tm);
+		    localtime_r(&timeT, &tm);
 #endif
-		info.timestamp = std::format("{:02d}:{:02d}:{:02d}.{:03d}",
-			tm.tm_hour, tm.tm_min, tm.tm_sec, static_cast<int>(ms.count()));
+		    info.timestamp = std::format("{:02d}:{:02d}:{:02d}.{:03d}", tm.tm_hour, tm.tm_min, tm.tm_sec,
+		                                 static_cast<int>(ms.count()));
 
-		webServer.pushPacket(info);
-	};
+		    webServer.pushPacket(info);
+	    };
 
 	// 8) Registrar callback de envio de pacotes
 	webServer.setSendPacketCallback([](const std::string& direction, const std::string& hexPayload) -> std::string {
@@ -1638,10 +1810,10 @@ std::string startSnifferFromGUI(
 	status.clientVersion = clientVersion;
 	webServer.updateStatus(status);
 
-	return ""; // sucesso
+	return "";  // sucesso
 }
 
-} // namespace
+}  // namespace
 
 // ============================================================================
 // Ponto de entrada - Aplicacao somente GUI (sem console)
@@ -1676,17 +1848,16 @@ int main() {
 		// 2.1) Adicionar sink de log do sistema via SSE para que o frontend veja mensagens do spdlog
 		{
 			auto systemLogSink = std::make_shared<ttrace::web::ToolLogSinkMt>(
-				[&webServer](const std::string& level, const std::string& message) {
-					webServer.broadcastSystemLog(level, message);
-				}
-			);
+			    [&webServer](const std::string& level, const std::string& message) {
+				    webServer.broadcastSystemLog(level, message);
+			    });
 			spdlog::default_logger()->sinks().push_back(systemLogSink);
 		}
 
 		// 3) Configurar o callback de inicio (chamado quando o usuario envia config pela GUI)
-		webServer.setStartCallback([&io, &webServer](
-			const std::string& loginUrl, const std::string& tibiaDir, int rsaKeyType, const std::string& rsaCustomModulus, const std::string& serverType
-		) -> std::string {
+		webServer.setStartCallback([&io, &webServer](const std::string& loginUrl, const std::string& tibiaDir,
+		                                             int rsaKeyType, const std::string& rsaCustomModulus,
+		                                             const std::string& serverType) -> std::string {
 			// Configura o tipo de servidor OT antes de iniciar
 			ttrace::utils::constants::OPENTIBIASERVER_TYPE = serverType;
 			spdlog::info("Server type set to: {}", serverType);
@@ -1732,12 +1903,11 @@ int main() {
 				auto previousLogger = spdlog::default_logger();
 				auto fileSink = std::make_shared<ttrace::utils::common::FileLoggerSinkMt>();
 				auto sseSink = std::make_shared<ttrace::web::ToolLogSinkMt>(
-					[&webServer](const std::string& level, const std::string& message) {
-						webServer.broadcastToolLog("extractor", level, message);
-					}
-				);
+				    [&webServer](const std::string& level, const std::string& message) {
+					    webServer.broadcastToolLog("extractor", level, message);
+				    });
 				auto toolLogger = std::make_shared<spdlog::logger>("tool_extractor",
-					spdlog::sinks_init_list{fileSink, sseSink});
+				                                                   spdlog::sinks_init_list{fileSink, sseSink});
 				toolLogger->set_level(spdlog::level::info);
 				spdlog::set_default_logger(toolLogger);
 
@@ -1748,7 +1918,7 @@ int main() {
 					const auto appearancesFileOpt = findAppearancesFile(tibiaDir);
 					if (!appearancesFileOpt) {
 						webServer.broadcastToolStatus("extractor", "failed",
-							"Arquivo appearances-*.dat nao encontrado em: " + tibiaDir);
+						                              "Arquivo appearances-*.dat nao encontrado em: " + tibiaDir);
 						spdlog::set_default_logger(previousLogger);
 						webServer.setToolIdle();
 						return;
@@ -1757,7 +1927,7 @@ int main() {
 					auto& itemDb = ttrace::protocol::items::ItemDatabase::getInstance();
 					if (!itemDb.loadFromProtobuf(*appearancesFileOpt)) {
 						webServer.broadcastToolStatus("extractor", "failed",
-							"Falha ao carregar appearances: " + *appearancesFileOpt);
+						                              "Falha ao carregar appearances: " + *appearancesFileOpt);
 						spdlog::set_default_logger(previousLogger);
 						webServer.setToolIdle();
 						return;
@@ -1775,8 +1945,8 @@ int main() {
 					const auto staticDataFileOpt = findStaticDataFile(tibiaDir);
 					if (staticDataFileOpt) {
 						if (assetProvider.loadStaticData(*staticDataFileOpt)) {
-							spdlog::info("Asset provider loaded {} monsters, {} bosses",
-								assetProvider.getMonsterCount(), assetProvider.getBossCount());
+							spdlog::info("Asset provider loaded {} monsters, {} bosses", assetProvider.getMonsterCount(),
+							             assetProvider.getBossCount());
 						}
 					}
 
@@ -1793,22 +1963,18 @@ int main() {
 					if (std::filesystem::exists(outputDir, ec)) {
 						for (const auto& entry : std::filesystem::recursive_directory_iterator(outputDir, ec)) {
 							if (!ec && entry.is_regular_file()) {
-								extra["files"].push_back(
-									std::filesystem::relative(entry.path(), outputDir).string());
+								extra["files"].push_back(std::filesystem::relative(entry.path(), outputDir).string());
 							}
 						}
 					}
 
 					if (success) {
-						webServer.broadcastToolStatus("extractor", "completed",
-							"Extracao concluida com sucesso!", extra);
+						webServer.broadcastToolStatus("extractor", "completed", "Extracao concluida com sucesso!", extra);
 					} else {
-						webServer.broadcastToolStatus("extractor", "failed",
-							"Falha na extracao", extra);
+						webServer.broadcastToolStatus("extractor", "failed", "Falha na extracao", extra);
 					}
 				} catch (const std::exception& e) {
-					webServer.broadcastToolStatus("extractor", "failed",
-						std::string("Erro: ") + e.what());
+					webServer.broadcastToolStatus("extractor", "failed", std::string("Erro: ") + e.what());
 				}
 
 				// Restaurar logger padrao
@@ -1816,7 +1982,7 @@ int main() {
 				webServer.setToolIdle();
 			});
 
-			return ""; // iniciado com sucesso
+			return "";  // iniciado com sucesso
 		});
 
 		// --- Informacoes de Assets ---
@@ -1837,12 +2003,11 @@ int main() {
 				auto previousLogger = spdlog::default_logger();
 				auto fileSink = std::make_shared<ttrace::utils::common::FileLoggerSinkMt>();
 				auto sseSink = std::make_shared<ttrace::web::ToolLogSinkMt>(
-					[&webServer](const std::string& level, const std::string& message) {
-						webServer.broadcastToolLog("assets_info", level, message);
-					}
-				);
+				    [&webServer](const std::string& level, const std::string& message) {
+					    webServer.broadcastToolLog("assets_info", level, message);
+				    });
 				auto toolLogger = std::make_shared<spdlog::logger>("tool_assets_info",
-					spdlog::sinks_init_list{fileSink, sseSink});
+				                                                   spdlog::sinks_init_list{fileSink, sseSink});
 				toolLogger->set_level(spdlog::level::info);
 				spdlog::set_default_logger(toolLogger);
 
@@ -1857,8 +2022,7 @@ int main() {
 					// 1/6 - Appearances
 					const auto appearancesFileOpt = findAppearancesFile(tibiaDir);
 					if (!appearancesFileOpt) {
-						webServer.broadcastToolStatus("assets_info", "failed",
-							"Arquivo appearances-*.dat nao encontrado");
+						webServer.broadcastToolStatus("assets_info", "failed", "Arquivo appearances-*.dat nao encontrado");
 						spdlog::set_default_logger(previousLogger);
 						webServer.setToolIdle();
 						return;
@@ -1947,12 +2111,10 @@ int main() {
 					}
 
 					spdlog::info("Processamento concluido!");
-					webServer.broadcastToolStatus("assets_info", "completed",
-						"Extracao de assets concluida!", extra);
+					webServer.broadcastToolStatus("assets_info", "completed", "Extracao de assets concluida!", extra);
 
 				} catch (const std::exception& e) {
-					webServer.broadcastToolStatus("assets_info", "failed",
-						std::string("Erro: ") + e.what());
+					webServer.broadcastToolStatus("assets_info", "failed", std::string("Erro: ") + e.what());
 				}
 
 				spdlog::set_default_logger(previousLogger);
@@ -1984,12 +2146,11 @@ int main() {
 				auto previousLogger = spdlog::default_logger();
 				auto fileSink = std::make_shared<ttrace::utils::common::FileLoggerSinkMt>();
 				auto sseSink = std::make_shared<ttrace::web::ToolLogSinkMt>(
-					[&webServer](const std::string& level, const std::string& message) {
-						webServer.broadcastToolLog("proto_extractor", level, message);
-					}
-				);
+				    [&webServer](const std::string& level, const std::string& message) {
+					    webServer.broadcastToolLog("proto_extractor", level, message);
+				    });
 				auto toolLogger = std::make_shared<spdlog::logger>("tool_proto_extractor",
-					spdlog::sinks_init_list{fileSink, sseSink});
+				                                                   spdlog::sinks_init_list{fileSink, sseSink});
 				toolLogger->set_level(spdlog::level::info);
 				spdlog::set_default_logger(toolLogger);
 
@@ -2101,15 +2262,12 @@ message Quest {
 					}
 
 					if (success) {
-						webServer.broadcastToolStatus("proto_extractor", "completed",
-							"Extracao de .proto concluida!", extra);
+						webServer.broadcastToolStatus("proto_extractor", "completed", "Extracao de .proto concluida!", extra);
 					} else {
-						webServer.broadcastToolStatus("proto_extractor", "failed",
-							"Falha na extracao de .proto", extra);
+						webServer.broadcastToolStatus("proto_extractor", "failed", "Falha na extracao de .proto", extra);
 					}
 				} catch (const std::exception& e) {
-					webServer.broadcastToolStatus("proto_extractor", "failed",
-						std::string("Erro: ") + e.what());
+					webServer.broadcastToolStatus("proto_extractor", "failed", std::string("Erro: ") + e.what());
 				}
 
 				spdlog::set_default_logger(previousLogger);
@@ -2164,19 +2322,16 @@ message Quest {
 		wvConfig.width = 1400;
 		wvConfig.height = 900;
 
-		int wvResult = ttrace::web::runWebViewWindow(wvConfig, [&shutdownFn]() {
-			shutdownFn();
-		});
+		int wvResult = ttrace::web::runWebViewWindow(wvConfig, [&shutdownFn]() { shutdownFn(); });
 
 		if (wvResult != 0) {
 			// WebView2 nao disponivel - mostrar erro e sair
 			spdlog::error("WebView2 nao disponivel (Edge WebView2 Runtime instalado?)");
 			MessageBoxW(nullptr,
-				L"Edge WebView2 Runtime nao encontrado.\n\n"
-				L"Instale o Microsoft Edge WebView2 Runtime para usar o TibiaTrace.\n"
-				L"Download: https://developer.microsoft.com/en-us/microsoft-edge/webview2/",
-				L"TibiaTrace - Erro",
-				MB_OK | MB_ICONERROR);
+			            L"Edge WebView2 Runtime nao encontrado.\n\n"
+			            L"Instale o Microsoft Edge WebView2 Runtime para usar o TibiaTrace.\n"
+			            L"Download: https://developer.microsoft.com/en-us/microsoft-edge/webview2/",
+			            L"TibiaTrace - Erro", MB_OK | MB_ICONERROR);
 			shutdownFn();
 		}
 
@@ -2209,4 +2364,3 @@ message Quest {
 		return 1;
 	}
 }
-

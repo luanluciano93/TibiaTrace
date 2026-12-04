@@ -1,16 +1,16 @@
 #include "extractor/extractors/ItemsDatabaseExtractor.hpp"
-#include "protocol/items/ItemDatabase.hpp"
-#include "utils/StringUtils.hpp"
 
-#include "appearances.pb.h"
-
-#include <fstream>
-#include <sstream>
-#include <regex>
 #include <algorithm>
+#include <fstream>
 #include <functional>
 #include <limits>
+#include <regex>
 #include <spdlog/spdlog.h>
+#include <sstream>
+
+#include "appearances.pb.h"
+#include "protocol/items/ItemDatabase.hpp"
+#include "utils/StringUtils.hpp"
 
 /**
  * ItemsDatabaseExtractor - Mescla dados de itens de multiplas fontes
@@ -55,81 +55,139 @@ const ItemInfo* ItemsDatabaseExtractor::getItem(uint16_t itemId) const {
 
 std::string ItemsDatabaseExtractor::weaponTypeToString(int weaponType) const {
 	switch (weaponType) {
-		case 1: return "sword";
-		case 2: return "axe";
-		case 3: return "club";
-		case 4: return "fist";
-		case 5: return "distance";  // arco
-		case 6: return "distance";  // besta
-		case 7: return "wand";	  // varinha/cajado
-		case 8: return "ammunition"; // arremesso
-		default: return "";
+	case 1:
+		return "sword";
+	case 2:
+		return "axe";
+	case 3:
+		return "club";
+	case 4:
+		return "fist";
+	case 5:
+		return "distance";  // arco
+	case 6:
+		return "distance";  // besta
+	case 7:
+		return "wand";  // varinha/cajado
+	case 8:
+		return "ammunition";  // arremesso
+	default:
+		return "";
 	}
 }
 
 std::string ItemsDatabaseExtractor::vocationToString(int vocation) const {
 	switch (vocation) {
-		case -1: return "all";
-		case 0: return "none";
-		case 1: return "knight";
-		case 2: return "paladin";
-		case 3: return "sorcerer";
-		case 4: return "druid";
-		case 5: return "monk";
-		case 10: return "promoted";
-		default: return "";
+	case -1:
+		return "all";
+	case 0:
+		return "none";
+	case 1:
+		return "knight";
+	case 2:
+		return "paladin";
+	case 3:
+		return "sorcerer";
+	case 4:
+		return "druid";
+	case 5:
+		return "monk";
+	case 10:
+		return "promoted";
+	default:
+		return "";
 	}
 }
 
 std::string ItemsDatabaseExtractor::clothSlotToString(uint32_t slot) const {
 	// Valores comuns de slot de vestimenta do cliente Tibia
 	switch (slot) {
-		case 1: return "head";
-		case 2: return "necklace";
-		case 3: return "backpack";
-		case 4: return "body";
-		case 5: return "right-hand";
-		case 6: return "left-hand";
-		case 7: return "legs";
-		case 8: return "feet";
-		case 9: return "ring";
-		case 10: return "ammo";
-		case 11: return "two-handed";
-		default: return "";
+	case 1:
+		return "head";
+	case 2:
+		return "necklace";
+	case 3:
+		return "backpack";
+	case 4:
+		return "body";
+	case 5:
+		return "right-hand";
+	case 6:
+		return "left-hand";
+	case 7:
+		return "legs";
+	case 8:
+		return "feet";
+	case 9:
+		return "ring";
+	case 10:
+		return "ammo";
+	case 11:
+		return "two-handed";
+	default:
+		return "";
 	}
 }
 
 std::string ItemsDatabaseExtractor::marketCategoryToString(int category) const {
 	// Categorias do mercado mapeadas para valores primarytype do Canary
 	switch (category) {
-		case 1: return "armors";
-		case 2: return "amulets";
-		case 3: return "boots";
-		case 4: return "containers";
-		case 5: return "decoration";
-		case 6: return "food";
-		case 7: return "helmets";
-		case 8: return "legs";
-		case 9: return "others";
-		case 10: return "potions";
-		case 11: return "rings";
-		case 12: return "runes";
-		case 13: return "shields";
-		case 14: return "tools";
-		case 15: return "valuables";
-		case 16: return "ammunition";
-		case 17: return "axes";
-		case 18: return "clubs";
-		case 19: return "distance weapons";
-		case 20: return "swords";
-		case 21: return "wands and rods";
-		case 22: return "premium scrolls";
-		case 23: return "tibia coins";
-		case 24: return "creature products";
-		case 25: return "quiver";
-		case 26: return "soul cores";
-		case 27: return "fist weapons";
-		default: return "";
+	case 1:
+		return "armors";
+	case 2:
+		return "amulets";
+	case 3:
+		return "boots";
+	case 4:
+		return "containers";
+	case 5:
+		return "decoration";
+	case 6:
+		return "food";
+	case 7:
+		return "helmets";
+	case 8:
+		return "legs";
+	case 9:
+		return "others";
+	case 10:
+		return "potions";
+	case 11:
+		return "rings";
+	case 12:
+		return "runes";
+	case 13:
+		return "shields";
+	case 14:
+		return "tools";
+	case 15:
+		return "valuables";
+	case 16:
+		return "ammunition";
+	case 17:
+		return "axes";
+	case 18:
+		return "clubs";
+	case 19:
+		return "distance weapons";
+	case 20:
+		return "swords";
+	case 21:
+		return "wands and rods";
+	case 22:
+		return "premium scrolls";
+	case 23:
+		return "tibia coins";
+	case 24:
+		return "creature products";
+	case 25:
+		return "quiver";
+	case 26:
+		return "soul cores";
+	case 27:
+		return "fist weapons";
+	default:
+		return "";
 	}
 }
 
@@ -139,28 +197,32 @@ int ItemsDatabaseExtractor::validateAndFixItem(ItemInfo& item, std::map<std::str
 	// Auxiliar para verificar se o atributo existe (verificacao de chave sem diferenciar maiusculas/minusculas)
 	auto hasAttr = [&attrMap](const std::string& key) -> bool {
 		// Verificar correspondencia exata primeiro
-		if (attrMap.count(key) > 0) return true;
+		if (attrMap.count(key) > 0)
+			return true;
 		// Verificar sem diferenciar maiusculas/minusculas
 		std::string lowerKey = key;
 		std::transform(lowerKey.begin(), lowerKey.end(), lowerKey.begin(), ::tolower);
 		for (const auto& [k, v] : attrMap) {
 			std::string lk = k;
 			std::transform(lk.begin(), lk.end(), lk.begin(), ::tolower);
-			if (lk == lowerKey) return true;
+			if (lk == lowerKey)
+				return true;
 		}
 		return false;
 	};
 
 	auto hasAttrValue = [&attrMap](const std::string& key, const std::string& value) -> bool {
 		auto it = attrMap.find(key);
-		if (it != attrMap.end() && it->second == value) return true;
+		if (it != attrMap.end() && it->second == value)
+			return true;
 		// Verificar variacoes de maiusculas/minusculas
 		for (const auto& [k, v] : attrMap) {
 			std::string lk = k;
 			std::transform(lk.begin(), lk.end(), lk.begin(), ::tolower);
 			std::string lkey = key;
 			std::transform(lkey.begin(), lkey.end(), lkey.begin(), ::tolower);
-			if (lk == lkey && v == value) return true;
+			if (lk == lkey && v == value)
+				return true;
 		}
 		return false;
 	};
@@ -171,66 +233,61 @@ int ItemsDatabaseExtractor::validateAndFixItem(ItemInfo& item, std::map<std::str
 
 	// 1. isRotatable -> requer atributo rotateto
 	if (item.isRotatable && !hasAttr("rotateto") && !hasAttr("rotateTo")) {
-		spdlog::warn("[ItemsXML] Item {} '{}': has rotate flag but missing 'rotateto' attribute",
-					 item.id, item.name);
+		spdlog::warn("[ItemsXML] Item {} '{}': has rotate flag but missing 'rotateto' attribute", item.id, item.name);
 		issues++;
 	}
 
 	// 2. isWrap -> requer atributo wrapableto
 	if (item.isWrap && !hasAttr("wrapableto") && !hasAttr("wrapableTo")) {
-		spdlog::warn("[ItemsXML] Item {} '{}': has wrap flag but missing 'wrapableto' attribute",
-					 item.id, item.name);
+		spdlog::warn("[ItemsXML] Item {} '{}': has wrap flag but missing 'wrapableto' attribute", item.id, item.name);
 		issues++;
 	}
 
 	// 3. minimumLevel -> requer atributo level (ja tratado por checkAndSetAttr)
 	if (item.minimumLevel > 0 && !hasAttr("level")) {
-		spdlog::warn("[ItemsXML] Item {} '{}': has minimumLevel={} but missing 'level' attribute",
-					 item.id, item.name, item.minimumLevel);
+		spdlog::warn("[ItemsXML] Item {} '{}': has minimumLevel={} but missing 'level' attribute", item.id, item.name,
+		             item.minimumLevel);
 		issues++;
 	}
 
 	// 4. isAmmo -> requer atributo slot="ammo"
 	if (item.isAmmo && !hasAttrValue("slot", "ammo") && !hasAttrValue("slotType", "ammo")) {
-		spdlog::warn("[ItemsXML] Item {} '{}': has ammo flag but missing slot='ammo' attribute",
-					 item.id, item.name);
+		spdlog::warn("[ItemsXML] Item {} '{}': has ammo flag but missing slot='ammo' attribute", item.id, item.name);
 		issues++;
 	}
 
 	// 5. weaponType -> requer atributo weaponType (ja tratado por checkAndSetAttr)
 	if (item.weaponType > 0 && !item.weaponTypeName.empty() && !hasAttr("weaponType")) {
-		spdlog::warn("[ItemsXML] Item {} '{}': has weaponType={} but missing 'weaponType' attribute",
-					 item.id, item.name, item.weaponTypeName);
+		spdlog::warn("[ItemsXML] Item {} '{}': has weaponType={} but missing 'weaponType' attribute", item.id, item.name,
+		             item.weaponTypeName);
 		issues++;
 	}
 
 	// 6. maxTextLength -> requer atributo maxtextlen (se escrevivel)
-	if ((item.isWriteable || item.isWriteOnce) && item.maxTextLength > 0 &&
-		!hasAttr("maxtextlen") && !hasAttr("maxTextLen")) {
-		spdlog::warn("[ItemsXML] Item {} '{}': is writeable with maxTextLength={} but missing 'maxtextlen'",
-					 item.id, item.name, item.maxTextLength);
+	if ((item.isWriteable || item.isWriteOnce) && item.maxTextLength > 0 && !hasAttr("maxtextlen") &&
+	    !hasAttr("maxTextLen")) {
+		spdlog::warn("[ItemsXML] Item {} '{}': is writeable with maxTextLength={} but missing 'maxtextlen'", item.id,
+		             item.name, item.maxTextLength);
 		issues++;
 	}
 
 	// 7. clothSlot -> requer atributo slot (ja tratado por checkAndSetAttr para slotType)
-	if (item.clothSlot > 0 && !item.slotType.empty() &&
-		!hasAttr("slot") && !hasAttr("slotType")) {
-		spdlog::warn("[ItemsXML] Item {} '{}': has clothSlot={} but missing 'slot' attribute",
-					 item.id, item.name, item.slotType);
+	if (item.clothSlot > 0 && !item.slotType.empty() && !hasAttr("slot") && !hasAttr("slotType")) {
+		spdlog::warn("[ItemsXML] Item {} '{}': has clothSlot={} but missing 'slot' attribute", item.id, item.name,
+		             item.slotType);
 		issues++;
 	}
 
 	// 8. imbuementSlots -> requer atributo imbuementslot
 	if (item.imbuementSlots > 0 && !hasAttr("imbuementslot")) {
-		spdlog::warn("[ItemsXML] Item {} '{}': has imbuementSlots={} but missing 'imbuementslot'",
-					 item.id, item.name, item.imbuementSlots);
+		spdlog::warn("[ItemsXML] Item {} '{}': has imbuementSlots={} but missing 'imbuementslot'", item.id, item.name,
+		             item.imbuementSlots);
 		issues++;
 	}
 
 	// 9. isWriteable -> requer atributo writeable
 	if ((item.isWriteable || item.isWriteOnce) && !hasAttr("writeable")) {
-		spdlog::warn("[ItemsXML] Item {} '{}': has write flag but missing 'writeable' attribute",
-					 item.id, item.name);
+		spdlog::warn("[ItemsXML] Item {} '{}': has write flag but missing 'writeable' attribute", item.id, item.name);
 		issues++;
 	}
 
@@ -238,16 +295,15 @@ int ItemsDatabaseExtractor::validateAndFixItem(ItemInfo& item, std::map<std::str
 	if (item.marketCategory > 0) {
 		std::string expectedType = marketCategoryToString(item.marketCategory);
 		if (!expectedType.empty() && !hasAttr("primarytype")) {
-			spdlog::warn("[ItemsXML] Item {} '{}': has marketCategory={} but missing 'primarytype'",
-						 item.id, item.name, expectedType);
+			spdlog::warn("[ItemsXML] Item {} '{}': has marketCategory={} but missing 'primarytype'", item.id, item.name,
+			             expectedType);
 			issues++;
 		}
 	}
 
 	// 11. isCorpse -> requer atributo corpse
 	if (item.isCorpse && !hasAttr("corpse")) {
-		spdlog::warn("[ItemsXML] Item {} '{}': has corpse flag but missing 'corpse' attribute",
-					 item.id, item.name);
+		spdlog::warn("[ItemsXML] Item {} '{}': has corpse flag but missing 'corpse' attribute", item.id, item.name);
 		issues++;
 	}
 
@@ -351,10 +407,10 @@ void ItemsDatabaseExtractor::extractFromProtobuf(ItemInfo& item, uint16_t itemId
 	}
 
 	// Flags de validacao - usadas para verificar se o XML base tem atributos obrigatorios
-	item.isRotatable = flags.rotate();	  // valida atributo rotateto
-	item.isWrap = flags.wrap();			 // valida atributo wrapableto
-	item.isAmmo = flags.ammo();			 // valida atributo slot="ammo"
-	item.isCorpse = flags.corpse();		 // adiciona atributo corpse se ausente
+	item.isRotatable = flags.rotate();  // valida atributo rotateto
+	item.isWrap = flags.wrap();         // valida atributo wrapableto
+	item.isAmmo = flags.ammo();         // valida atributo slot="ammo"
+	item.isCorpse = flags.corpse();     // adiciona atributo corpse se ausente
 
 	// Categoria do mercado (para validacao de primarytype)
 	if (flags.has_market()) {
@@ -548,8 +604,7 @@ void ItemsDatabaseExtractor::determineArticle(ItemInfo& item) {
 	std::string firstChar = item.name.substr(0, 1);
 	std::transform(firstChar.begin(), firstChar.end(), firstChar.begin(), ::tolower);
 
-	if (firstChar == "a" || firstChar == "e" || firstChar == "i" ||
-		firstChar == "o" || firstChar == "u") {
+	if (firstChar == "a" || firstChar == "e" || firstChar == "i" || firstChar == "o" || firstChar == "u") {
 		item.article = "an";
 	} else {
 		item.article = "a";
@@ -575,18 +630,14 @@ void ItemsDatabaseExtractor::determineWeaponType(ItemInfo& item) {
 			item.weaponTypeName = "sword";
 		} else if (nameLower.find("axe") != std::string::npos) {
 			item.weaponTypeName = "axe";
-		} else if (nameLower.find("club") != std::string::npos ||
-				   nameLower.find("hammer") != std::string::npos ||
-				   nameLower.find("mace") != std::string::npos) {
+		} else if (nameLower.find("club") != std::string::npos || nameLower.find("hammer") != std::string::npos ||
+		           nameLower.find("mace") != std::string::npos) {
 			item.weaponTypeName = "club";
-		} else if (nameLower.find("bow") != std::string::npos ||
-				   nameLower.find("crossbow") != std::string::npos) {
+		} else if (nameLower.find("bow") != std::string::npos || nameLower.find("crossbow") != std::string::npos) {
 			item.weaponTypeName = "distance";
-		} else if (nameLower.find("wand") != std::string::npos ||
-				   nameLower.find("rod") != std::string::npos) {
+		} else if (nameLower.find("wand") != std::string::npos || nameLower.find("rod") != std::string::npos) {
 			item.weaponTypeName = "wand";
-		} else if (nameLower.find("arrow") != std::string::npos ||
-				   nameLower.find("bolt") != std::string::npos) {
+		} else if (nameLower.find("arrow") != std::string::npos || nameLower.find("bolt") != std::string::npos) {
 			item.weaponTypeName = "ammunition";
 		}
 	}
@@ -610,8 +661,7 @@ static ItemAttribute xmlAttrToItemAttr(const XmlAttribute& xmlAttr) {
  * Auxiliar para encontrar valor de atributo recursivamente (busca atributos aninhados tambem)
  * Retorna string vazia se nao encontrado
  */
-static std::string findAttrValueRecursive(const std::vector<ItemAttribute>& attrs,
-										   const std::string& key) {
+static std::string findAttrValueRecursive(const std::vector<ItemAttribute>& attrs, const std::string& key) {
 	std::string lowerKey = key;
 	std::transform(lowerKey.begin(), lowerKey.end(), lowerKey.begin(), ::tolower);
 
@@ -634,9 +684,8 @@ static std::string findAttrValueRecursive(const std::vector<ItemAttribute>& attr
  * Auxiliar para atualizar valor de atributo recursivamente (busca atributos aninhados tambem)
  * Retorna true se encontrado e atualizado
  */
-static bool updateAttrValueRecursive(std::vector<ItemAttribute>& attrs,
-									  const std::string& key,
-									  const std::string& newValue) {
+static bool updateAttrValueRecursive(std::vector<ItemAttribute>& attrs, const std::string& key,
+                                     const std::string& newValue) {
 	std::string lowerKey = key;
 	std::transform(lowerKey.begin(), lowerKey.end(), lowerKey.begin(), ::tolower);
 
@@ -658,8 +707,7 @@ static bool updateAttrValueRecursive(std::vector<ItemAttribute>& attrs,
 /**
  * Auxiliar para preencher um mapa com todos os atributos incluindo aninhados (para validacao)
  */
-static void fillAttrMapRecursive(const std::vector<ItemAttribute>& attrs,
-								  std::map<std::string, std::string>& attrMap) {
+static void fillAttrMapRecursive(const std::vector<ItemAttribute>& attrs, std::map<std::string, std::string>& attrMap) {
 	for (const auto& attr : attrs) {
 		attrMap[attr.key] = attr.value;
 		// Tambem adicionar filhos
@@ -678,14 +726,16 @@ void ItemsDatabaseExtractor::buildMergedAttributes(ItemInfo& item, const BaseIte
 		for (size_t i = 0; i < orderedAttrs.size(); ++i) {
 			std::string lk = orderedAttrs[i].key;
 			std::transform(lk.begin(), lk.end(), lk.begin(), ::tolower);
-			if (lk == lowerKey) return static_cast<int>(i);
+			if (lk == lowerKey)
+				return static_cast<int>(i);
 		}
 		return -1;
 	};
 
 	// Auxiliar para definir ou adicionar atributo simples (preservando ordem)
 	auto setAttr = [&](const std::string& key, const std::string& value) {
-		if (value.empty()) return;
+		if (value.empty())
+			return;
 		int idx = findAttrIndex(key);
 		if (idx >= 0) {
 			// Atualizar existente - manter maiusculas/minusculas originais da chave, atualizar valor
@@ -709,21 +759,22 @@ void ItemsDatabaseExtractor::buildMergedAttributes(ItemInfo& item, const BaseIte
 	// 2. Comparar e registrar diferencas de nome entre appearances e XML base
 	if (baseItem && item.fromProtobuf && !item.name.empty() && !baseItem->name.empty()) {
 		if (item.name != baseItem->name) {
-			spdlog::info("[ItemsXML] Item {}: name differs - appearances='{}' vs base='{}'",
-						 item.id, item.name, baseItem->name);
+			spdlog::info("[ItemsXML] Item {}: name differs - appearances='{}' vs base='{}'", item.id, item.name,
+			             baseItem->name);
 		}
 	}
 
 	// Auxiliar para verificar e definir atributo (verifica aninhados primeiro, so adiciona se nao encontrado)
 	auto checkAndSetAttr = [&](const std::string& key, const std::string& value, const std::string& displayName) {
-		if (value.empty()) return;
+		if (value.empty())
+			return;
 
 		std::string existingValue = findAttrValueRecursive(orderedAttrs, key);
 		if (!existingValue.empty()) {
 			// Encontrado em atributos aninhados
 			if (existingValue != value) {
-				spdlog::warn("[ItemsXML] Item {} '{}': {} differs - appearances='{}' vs base='{}' - updating",
-							 item.id, item.name, displayName, value, existingValue);
+				spdlog::warn("[ItemsXML] Item {} '{}': {} differs - appearances='{}' vs base='{}' - updating", item.id,
+				             item.name, displayName, value, existingValue);
 				updateAttrValueRecursive(orderedAttrs, key, value);
 			}
 			// Nao adicionar no nivel superior se ja existe aninhado
@@ -755,16 +806,16 @@ void ItemsDatabaseExtractor::buildMergedAttributes(ItemInfo& item, const BaseIte
 			if (!existingSlot.empty()) {
 				// Encontrado atributo 'slot' aninhado
 				if (existingSlot != item.slotType) {
-					spdlog::warn("[ItemsXML] Item {} '{}': slot differs - appearances='{}' vs base='{}' - updating",
-								 item.id, item.name, item.slotType, existingSlot);
+					spdlog::warn("[ItemsXML] Item {} '{}': slot differs - appearances='{}' vs base='{}' - updating", item.id,
+					             item.name, item.slotType, existingSlot);
 					updateAttrValueRecursive(orderedAttrs, "slot", item.slotType);
 				}
 				// Nao adicionar slotType se slot ja existe
 			} else if (!existingSlotType.empty()) {
 				// Encontrado slotType existente
 				if (existingSlotType != item.slotType) {
-					spdlog::warn("[ItemsXML] Item {} '{}': slotType differs - appearances='{}' vs base='{}' - updating",
-								 item.id, item.name, item.slotType, existingSlotType);
+					spdlog::warn("[ItemsXML] Item {} '{}': slotType differs - appearances='{}' vs base='{}' - updating", item.id,
+					             item.name, item.slotType, existingSlotType);
 					setAttr("slotType", item.slotType);
 				}
 			} else {
@@ -787,9 +838,11 @@ void ItemsDatabaseExtractor::buildMergedAttributes(ItemInfo& item, const BaseIte
 		if (!item.vocations.empty()) {
 			std::string vocStr;
 			for (size_t i = 0; i < item.vocations.size(); ++i) {
-				if (i > 0) vocStr += ",";
+				if (i > 0)
+					vocStr += ",";
 				std::string vs = vocationToString(item.vocations[i]);
-				if (!vs.empty()) vocStr += vs;
+				if (!vs.empty())
+					vocStr += vs;
 			}
 			if (!vocStr.empty()) {
 				checkAndSetAttr("vocation", vocStr, "vocation");
@@ -861,18 +914,12 @@ bool ItemsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 			for (const auto& attr : attrs) {
 				if (attr.children.empty()) {
 					// Atributo simples - tag auto-fechante
-					file << indentStr << "<attribute key=\""
-						 << ttrace::utils::strings::xmlEscape(attr.key)
-						 << "\" value=\""
-						 << ttrace::utils::strings::xmlEscape(attr.value)
-						 << "\"/>\n";
+					file << indentStr << "<attribute key=\"" << ttrace::utils::strings::xmlEscape(attr.key) << "\" value=\""
+					     << ttrace::utils::strings::xmlEscape(attr.value) << "\"/>\n";
 				} else {
 					// Atributo aninhado - tem filhos
-					file << indentStr << "<attribute key=\""
-						 << ttrace::utils::strings::xmlEscape(attr.key)
-						 << "\" value=\""
-						 << ttrace::utils::strings::xmlEscape(attr.value)
-						 << "\">\n";
+					file << indentStr << "<attribute key=\"" << ttrace::utils::strings::xmlEscape(attr.key) << "\" value=\""
+					     << ttrace::utils::strings::xmlEscape(attr.value) << "\">\n";
 					// Escrever filhos com indentacao aumentada
 					writeAttributes(attr.children, indent + 1);
 					file << indentStr << "</attribute>\n";
@@ -881,10 +928,8 @@ bool ItemsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 		};
 
 		// Auxiliar para escrever um unico item ou intervalo
-		auto writeItem = [&file, &writeAttributes](uint16_t fromId, uint16_t toId,
-													const std::string& article,
-													const std::string& name,
-													const std::vector<ItemAttribute>& attributes) {
+		auto writeItem = [&file, &writeAttributes](uint16_t fromId, uint16_t toId, const std::string& article,
+		                                           const std::string& name, const std::vector<ItemAttribute>& attributes) {
 			if (fromId == toId) {
 				file << "\t<item id=\"" << fromId << "\"";
 			} else {
@@ -943,6 +988,7 @@ bool ItemsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 			uint16_t originalRangeFrom = 0;  // Info de intervalo original do XML base
 			uint16_t originalRangeTo = 0;
 		};
+
 		std::map<uint16_t, ProcessedItem> processedItems;
 
 		for (auto rawId : sortedIds) {
@@ -962,11 +1008,14 @@ bool ItemsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 
 			const BaseItemInfo* baseItem = m_baseXmlLoader.getBaseItem(id);
 			if (baseItem) {
-				if (itemCopy.name.empty()) itemCopy.name = baseItem->name;
-				if (itemCopy.article.empty()) itemCopy.article = baseItem->article;
+				if (itemCopy.name.empty())
+					itemCopy.name = baseItem->name;
+				if (itemCopy.article.empty())
+					itemCopy.article = baseItem->article;
 			}
 
-			if (itemCopy.name.empty()) continue;
+			if (itemCopy.name.empty())
+				continue;
 
 			buildMergedAttributes(itemCopy, baseItem);
 
@@ -985,10 +1034,13 @@ bool ItemsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 		// Auxiliar para comparar atributos (incluindo filhos aninhados)
 		std::function<bool(const std::vector<ItemAttribute>&, const std::vector<ItemAttribute>&)> attrsEqual;
 		attrsEqual = [&attrsEqual](const std::vector<ItemAttribute>& a, const std::vector<ItemAttribute>& b) -> bool {
-			if (a.size() != b.size()) return false;
+			if (a.size() != b.size())
+				return false;
 			for (size_t i = 0; i < a.size(); ++i) {
-				if (a[i].key != b[i].key || a[i].value != b[i].value) return false;
-				if (!attrsEqual(a[i].children, b[i].children)) return false;
+				if (a[i].key != b[i].key || a[i].value != b[i].value)
+					return false;
+				if (!attrsEqual(a[i].children, b[i].children))
+					return false;
 			}
 			return true;
 		};
@@ -997,7 +1049,7 @@ bool ItemsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 		std::set<uint16_t> writtenIds;
 		size_t exportedCount = 0;
 
-		for (auto it = processedItems.begin(); it != processedItems.end(); ) {
+		for (auto it = processedItems.begin(); it != processedItems.end();) {
 			const auto& current = it->second;
 
 			// Verificar se este item pertence a um intervalo original que deve ser preservado
@@ -1011,9 +1063,8 @@ bool ItemsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 					auto rit = processedItems.find(rid);
 					if (rit == processedItems.end()) {
 						keepAsRange = false;
-					} else if (rit->second.name != current.name ||
-							   rit->second.article != current.article ||
-							   !attrsEqual(rit->second.attributes, current.attributes)) {
+					} else if (rit->second.name != current.name || rit->second.article != current.article ||
+					           !attrsEqual(rit->second.attributes, current.attributes)) {
 						keepAsRange = false;
 					}
 				}
@@ -1048,8 +1099,8 @@ bool ItemsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 		spdlog::info("[ItemsExtractor] Exported {} items to Canary format: {}", exportedCount, filepath);
 
 		if (m_baseXmlLoader.isLoaded()) {
-			spdlog::info("[ItemsExtractor] Merged with {} base items from {}",
-						 m_baseXmlLoader.getItemCount(), m_baseXmlLoader.getLoadedPath());
+			spdlog::info("[ItemsExtractor] Merged with {} base items from {}", m_baseXmlLoader.getItemCount(),
+			             m_baseXmlLoader.getLoadedPath());
 		}
 
 		return true;
@@ -1060,4 +1111,4 @@ bool ItemsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 	}
 }
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

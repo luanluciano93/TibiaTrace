@@ -9,14 +9,12 @@
 namespace ttrace::recorder {
 
 class SessionRecorder {
- public:
+public:
 	enum class Dir { ClientToServer = 0, ServerToClient = 1 };
 
 	// Construtor usado pelo main (4 args)
-	SessionRecorder(const std::string& outDir,
-			  const std::string& clientVersion,
-			  const std::string& loginUrl,
-			  int gameProxyPort);
+	SessionRecorder(const std::string& outDir, const std::string& clientVersion, const std::string& loginUrl,
+	                int gameProxyPort);
 
 	~SessionRecorder();
 
@@ -32,24 +30,20 @@ class SessionRecorder {
 	void renameFile(const std::string& characterName, const std::string& worldName);
 
 private:
-	bool openNewFile(const std::string& outDir,
-					 const std::string& clientVersion,
-					 const std::string& loginUrl,
-					 int gameProxyPort);
+	bool openNewFile(const std::string& outDir, const std::string& clientVersion, const std::string& loginUrl,
+	                 int gameProxyPort);
 
-	void writeHeader(const std::string& clientVersion,
-					 const std::string& loginUrl,
-					 int gameProxyPort);
+	void writeHeader(const std::string& clientVersion, const std::string& loginUrl, int gameProxyPort);
 
 private:
 	std::ofstream m_out;
 	bool m_ok = false;
-	std::string m_filePath;     // Caminho atual do arquivo .oxr (para renomear)
-	std::string m_outDir;       // Diretório de saída (para construir novo caminho)
-	std::string m_timestamp;    // Timestamp original (YYYYMMDD_HHMMSS) para evitar acumulação no rename
+	std::string m_filePath;   // Caminho atual do arquivo .oxr (para renomear)
+	std::string m_outDir;     // Diretório de saída (para construir novo caminho)
+	std::string m_timestamp;  // Timestamp original (YYYYMMDD_HHMMSS) para evitar acumulação no rename
 
 	std::chrono::steady_clock::time_point m_t0 = std::chrono::steady_clock::now();
 	int m_gamePort = 0;
 };
 
-} // namespace ttrace::recorder
+}  // namespace ttrace::recorder

@@ -3,10 +3,9 @@
 #include <chrono>
 #include <cstdint>
 #include <map>
+#include <nlohmann/json.hpp>
 #include <string>
 #include <vector>
-
-#include <nlohmann/json.hpp>
 
 namespace ttrace::web {
 
@@ -25,7 +24,7 @@ struct CapturedKillEvent {
 };
 
 struct CapturedImpactEvent {
-	uint8_t analyzerType = 0; // 1=dealt, 2=received
+	uint8_t analyzerType = 0;  // 1=dealt, 2=received
 	uint32_t amount = 0;
 	uint8_t effect = 0;
 	std::string target;
@@ -45,6 +44,7 @@ struct CapturedPartyAnalyzerEvent {
 	uint32_t startTime = 0;
 	uint32_t leaderId = 0;
 	uint8_t lootType = 0;
+
 	struct Member {
 		uint32_t memberId = 0;
 		std::string name;
@@ -54,6 +54,7 @@ struct CapturedPartyAnalyzerEvent {
 		uint64_t damage = 0;
 		uint64_t healing = 0;
 	};
+
 	std::vector<Member> members;
 };
 
@@ -64,7 +65,7 @@ struct CapturedBestiaryEvent {
 	uint16_t firstUnlock = 0;
 	uint16_t secondUnlock = 0;
 	uint16_t lastUnlock = 0;
-	uint8_t status = 0;       // 0-3 progress
+	uint8_t status = 0;  // 0-3 progress
 	bool isBoss = false;
 };
 
@@ -75,11 +76,11 @@ struct CapturedPreyEvent {
 	uint8_t bonusType = 0;
 	uint16_t bonusValue = 0;
 	uint8_t bonusGrade = 0;
-	uint16_t timeLeft = 0;    // minutos
+	uint16_t timeLeft = 0;  // minutos
 };
 
 struct CapturedMarketEvent {
-	uint8_t type = 0;         // 1=browse item, 2=own offers, 3=own history
+	uint8_t type = 0;  // 1=browse item, 2=own offers, 3=own history
 	uint16_t itemId = 0;
 	std::string itemName;
 	uint32_t buyOfferCount = 0;
@@ -182,6 +183,7 @@ struct TrackerState {
 		std::string name;
 		uint32_t count = 0;
 	};
+
 	std::map<uint16_t, ItemEntry> suppliesUsed;
 	std::map<uint16_t, ItemEntry> itemsLooted;
 
@@ -200,6 +202,7 @@ struct TrackerState {
 		uint8_t status = 0;
 		bool isBoss = false;
 	};
+
 	std::map<uint16_t, BestiaryEntry> bestiaryEntries;
 
 	// Prey Tracker: slotId -> slot
@@ -212,6 +215,7 @@ struct TrackerState {
 		uint8_t bonusGrade = 0;
 		uint16_t timeLeft = 0;
 	};
+
 	std::map<uint8_t, PreySlot> preySlots;
 
 	// Market Tracker: itemId -> ultima consulta
@@ -223,6 +227,7 @@ struct TrackerState {
 		uint32_t buyOfferCount = 0;
 		uint32_t sellOfferCount = 0;
 	};
+
 	std::map<uint16_t, MarketOffer> marketOffers;
 
 	/// Serializa para JSON
@@ -236,8 +241,7 @@ struct TrackerState {
 
 		double xpPerHour = 0;
 		if (expEventCount > 0 && firstExpTime != std::chrono::steady_clock::time_point{}) {
-			auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(
-				lastExpTime - firstExpTime).count();
+			auto elapsed = std::chrono::duration_cast<std::chrono::seconds>(lastExpTime - firstExpTime).count();
 			if (elapsed > 0) {
 				xpPerHour = static_cast<double>(totalFinalExp) / static_cast<double>(elapsed) * 3600.0;
 			}
@@ -259,17 +263,13 @@ struct TrackerState {
 		// Supplies
 		j["supplies"] = nlohmann::json::array();
 		for (const auto& [id, entry] : suppliesUsed) {
-			j["supplies"].push_back({
-				{"itemId", entry.itemId}, {"name", entry.name}, {"count", entry.count}
-			});
+			j["supplies"].push_back({{"itemId", entry.itemId}, {"name", entry.name}, {"count", entry.count}});
 		}
 
 		// Loot
 		j["loot"] = nlohmann::json::array();
 		for (const auto& [id, entry] : itemsLooted) {
-			j["loot"].push_back({
-				{"itemId", entry.itemId}, {"name", entry.name}, {"count", entry.count}
-			});
+			j["loot"].push_back({{"itemId", entry.itemId}, {"name", entry.name}, {"count", entry.count}});
 		}
 
 		// Party
@@ -280,12 +280,13 @@ struct TrackerState {
 			pj["lootType"] = lastPartyData.lootType;
 			pj["members"] = nlohmann::json::array();
 			for (const auto& m : lastPartyData.members) {
-				pj["members"].push_back({
-					{"memberId", m.memberId}, {"name", m.name},
-					{"isOnline", m.isOnline}, {"lootPrice", m.lootPrice},
-					{"supplyPrice", m.supplyPrice}, {"damage", m.damage},
-					{"healing", m.healing}
-				});
+				pj["members"].push_back({{"memberId", m.memberId},
+				                         {"name", m.name},
+				                         {"isOnline", m.isOnline},
+				                         {"lootPrice", m.lootPrice},
+				                         {"supplyPrice", m.supplyPrice},
+				                         {"damage", m.damage},
+				                         {"healing", m.healing}});
 			}
 			j["party"] = pj;
 		} else {
@@ -295,42 +296,44 @@ struct TrackerState {
 		// Bestiary
 		j["bestiary"] = nlohmann::json::array();
 		for (const auto& [id, entry] : bestiaryEntries) {
-			j["bestiary"].push_back({
-				{"raceId", entry.raceId}, {"name", entry.monsterName},
-				{"killCount", entry.killCount}, {"firstUnlock", entry.firstUnlock},
-				{"secondUnlock", entry.secondUnlock}, {"lastUnlock", entry.lastUnlock},
-				{"status", entry.status}, {"isBoss", entry.isBoss}
-			});
+			j["bestiary"].push_back({{"raceId", entry.raceId},
+			                         {"name", entry.monsterName},
+			                         {"killCount", entry.killCount},
+			                         {"firstUnlock", entry.firstUnlock},
+			                         {"secondUnlock", entry.secondUnlock},
+			                         {"lastUnlock", entry.lastUnlock},
+			                         {"status", entry.status},
+			                         {"isBoss", entry.isBoss}});
 		}
 
 		// Prey
 		j["prey"] = nlohmann::json::array();
 		for (const auto& [id, slot] : preySlots) {
-			j["prey"].push_back({
-				{"slotId", slot.slotId}, {"state", slot.state},
-				{"monsterName", slot.monsterName}, {"bonusType", slot.bonusType},
-				{"bonusValue", slot.bonusValue}, {"bonusGrade", slot.bonusGrade},
-				{"timeLeft", slot.timeLeft}
-			});
+			j["prey"].push_back({{"slotId", slot.slotId},
+			                     {"state", slot.state},
+			                     {"monsterName", slot.monsterName},
+			                     {"bonusType", slot.bonusType},
+			                     {"bonusValue", slot.bonusValue},
+			                     {"bonusGrade", slot.bonusGrade},
+			                     {"timeLeft", slot.timeLeft}});
 		}
 
 		// Market
 		j["market"] = nlohmann::json::array();
 		for (const auto& [id, offer] : marketOffers) {
-			j["market"].push_back({
-				{"itemId", offer.itemId}, {"name", offer.itemName},
-				{"bestBuyPrice", offer.bestBuyPrice}, {"bestSellPrice", offer.bestSellPrice},
-				{"buyOfferCount", offer.buyOfferCount}, {"sellOfferCount", offer.sellOfferCount}
-			});
+			j["market"].push_back({{"itemId", offer.itemId},
+			                       {"name", offer.itemName},
+			                       {"bestBuyPrice", offer.bestBuyPrice},
+			                       {"bestSellPrice", offer.bestSellPrice},
+			                       {"buyOfferCount", offer.buyOfferCount},
+			                       {"sellOfferCount", offer.sellOfferCount}});
 		}
 
 		return j;
 	}
 
 	/// Reseta todo o estado
-	void reset() {
-		*this = TrackerState{};
-	}
+	void reset() { *this = TrackerState{}; }
 };
 
-} // namespace ttrace::web
+}  // namespace ttrace::web

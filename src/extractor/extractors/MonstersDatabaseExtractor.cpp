@@ -1,10 +1,11 @@
 #include "extractor/extractors/MonstersDatabaseExtractor.hpp"
-#include "utils/StringUtils.hpp"
 
 #include <cmath>
 #include <set>
-#include <tinyxml2.h>
 #include <spdlog/spdlog.h>
+#include <tinyxml2.h>
+
+#include "utils/StringUtils.hpp"
 
 namespace ttrace::extractor {
 
@@ -20,10 +21,9 @@ void MonstersDatabaseExtractor::registerMonster(const Creature& creature) {
 	// Verificar se ja temos um monstro com mesmo nome e posicao de spawn
 	// Isto previne entradas de spawn duplicadas quando monstros respawnam com novos IDs
 	for (const auto* existing : m_monsters) {
-		if (existing->name == creature.name &&
-			existing->spawnPosition.x == creature.spawnPosition.x &&
-			existing->spawnPosition.y == creature.spawnPosition.y &&
-			existing->spawnPosition.z == creature.spawnPosition.z) {
+		if (existing->name == creature.name && existing->spawnPosition.x == creature.spawnPosition.x &&
+		    existing->spawnPosition.y == creature.spawnPosition.y &&
+		    existing->spawnPosition.z == creature.spawnPosition.z) {
 			// Ja registrado este ponto de spawn, pular
 			return;
 		}
@@ -45,7 +45,7 @@ void MonstersDatabaseExtractor::groupMonstersByProximity() {
 
 	for (const auto* monster : m_monsters) {
 		if (grouped.find(monster) != grouped.end()) {
-			continue; // Ja agrupado
+			continue;  // Ja agrupado
 		}
 
 		// Criar novo grupo
@@ -128,8 +128,7 @@ void MonstersDatabaseExtractor::groupMonstersByProximity() {
 	}
 
 	m_grouped = true;
-	spdlog::info("[MonstersExtractor] Grouped {} monsters into {} spawn groups",
-				 m_monsters.size(), m_spawnGroups.size());
+	spdlog::info("[MonstersExtractor] Grouped {} monsters into {} spawn groups", m_monsters.size(), m_spawnGroups.size());
 }
 
 size_t MonstersDatabaseExtractor::getSpawnGroupCount() const {
@@ -153,19 +152,13 @@ bool MonstersDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 
 		// Escrever cada grupo
 		for (const auto& group : m_spawnGroups) {
-			file << "\t<monster centerx=\"" << group.centerx
-				 << "\" centery=\"" << group.centery
-				 << "\" centerz=\"" << group.centerz
-				 << "\" radius=\"" << group.radius << "\">\n";
+			file << "\t<monster centerx=\"" << group.centerx << "\" centery=\"" << group.centery << "\" centerz=\""
+			     << group.centerz << "\" radius=\"" << group.radius << "\">\n";
 
 			// Escrever cada spawn no grupo
 			for (const auto& spawn : group.spawns) {
-				file << "\t\t<monster name=\""
-					 << ttrace::utils::strings::xmlEscape(spawn.name)
-					 << "\" x=\"" << spawn.x
-					 << "\" y=\"" << spawn.y
-					 << "\" z=\"" << spawn.z
-					 << "\" spawntime=\"" << spawn.spawntime << "\" />\n";
+				file << "\t\t<monster name=\"" << ttrace::utils::strings::xmlEscape(spawn.name) << "\" x=\"" << spawn.x
+				     << "\" y=\"" << spawn.y << "\" z=\"" << spawn.z << "\" spawntime=\"" << spawn.spawntime << "\" />\n";
 			}
 
 			file << "\t</monster>\n";
@@ -174,8 +167,8 @@ bool MonstersDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 		file << "</monsters>\n";
 		file.close();
 
-		spdlog::info("[MonstersExtractor] Exported {} spawn groups ({} monsters) to: {}",
-					 m_spawnGroups.size(), m_monsters.size(), filepath);
+		spdlog::info("[MonstersExtractor] Exported {} spawn groups ({} monsters) to: {}", m_spawnGroups.size(),
+		             m_monsters.size(), filepath);
 		return true;
 	} catch (const std::exception& e) {
 		spdlog::error("[MonstersExtractor] Failed to export: {}", e.what());
@@ -189,8 +182,8 @@ bool MonstersDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
 
 		tinyxml2::XMLDocument doc;
 		if (doc.LoadFile(filepath.c_str()) != tinyxml2::XML_SUCCESS) {
-			spdlog::warn("[MonstersExtractor] Failed to open file: {} (error: {})",
-						 filepath, doc.ErrorStr() ? doc.ErrorStr() : "unknown");
+			spdlog::warn("[MonstersExtractor] Failed to open file: {} (error: {})", filepath,
+			             doc.ErrorStr() ? doc.ErrorStr() : "unknown");
 			return false;
 		}
 
@@ -205,10 +198,8 @@ bool MonstersDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
 		size_t totalMonsters = 0;
 
 		// Fazer parse de todos os grupos de monstros
-		for (tinyxml2::XMLElement* groupElement = root->FirstChildElement("monster");
-			 groupElement != nullptr;
-			 groupElement = groupElement->NextSiblingElement("monster")) {
-
+		for (tinyxml2::XMLElement* groupElement = root->FirstChildElement("monster"); groupElement != nullptr;
+		     groupElement = groupElement->NextSiblingElement("monster")) {
 			MonsterSpawnGroup group;
 
 			// Obter atributos do grupo
@@ -230,10 +221,8 @@ bool MonstersDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
 			}
 
 			// Fazer parse de todos os spawns de monstros neste grupo
-			for (tinyxml2::XMLElement* spawnElement = groupElement->FirstChildElement("monster");
-				 spawnElement != nullptr;
-				 spawnElement = spawnElement->NextSiblingElement("monster")) {
-
+			for (tinyxml2::XMLElement* spawnElement = groupElement->FirstChildElement("monster"); spawnElement != nullptr;
+			     spawnElement = spawnElement->NextSiblingElement("monster")) {
 				MonsterSpawn spawn;
 
 				// Obter nome do monstro
@@ -293,8 +282,8 @@ bool MonstersDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
 
 		m_grouped = true;
 
-		spdlog::info("[MonstersExtractor] Loaded {} spawn groups ({} monsters) from: {}",
-					 m_spawnGroups.size(), totalMonsters, filepath);
+		spdlog::info("[MonstersExtractor] Loaded {} spawn groups ({} monsters) from: {}", m_spawnGroups.size(),
+		             totalMonsters, filepath);
 		return true;
 	} catch (const std::exception& e) {
 		spdlog::error("[MonstersExtractor] Failed to load: {}", e.what());
@@ -302,4 +291,4 @@ bool MonstersDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
 	}
 }
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

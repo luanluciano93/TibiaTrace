@@ -1,11 +1,12 @@
 #include "extractor/extractors/NPCsDatabaseExtractor.hpp"
-#include "utils/StringUtils.hpp"
 
 #include <cmath>
 #include <set>
-#include <unordered_set>
-#include <tinyxml2.h>
 #include <spdlog/spdlog.h>
+#include <tinyxml2.h>
+#include <unordered_set>
+
+#include "utils/StringUtils.hpp"
 
 namespace ttrace::extractor {
 
@@ -21,10 +22,9 @@ void NPCsDatabaseExtractor::registerNPC(const Creature& creature) {
 	// Verificar se ja temos um NPC com mesmo nome e posicao de spawn
 	// Isto previne entradas de spawn duplicadas quando NPCs respawnam com novos IDs
 	for (const auto* existing : m_npcs) {
-		if (existing->name == creature.name &&
-			existing->spawnPosition.x == creature.spawnPosition.x &&
-			existing->spawnPosition.y == creature.spawnPosition.y &&
-			existing->spawnPosition.z == creature.spawnPosition.z) {
+		if (existing->name == creature.name && existing->spawnPosition.x == creature.spawnPosition.x &&
+		    existing->spawnPosition.y == creature.spawnPosition.y &&
+		    existing->spawnPosition.z == creature.spawnPosition.z) {
 			// Ja registrado este ponto de spawn, pular
 			return;
 		}
@@ -73,7 +73,7 @@ void NPCsDatabaseExtractor::groupNPCsByProximity() {
 					spawn.y = assetNPC.y;
 					spawn.z = assetNPC.z;
 					spawn.spawntime = DEFAULT_SPAWNTIME;
-					spawn.direction = 0; // Direcao padrao (asset nao possui esta informacao)
+					spawn.direction = 0;  // Direcao padrao (asset nao possui esta informacao)
 					spawn.fromAsset = true;
 
 					group.spawns.push_back(spawn);
@@ -100,15 +100,14 @@ void NPCsDatabaseExtractor::groupNPCsByProximity() {
 
 						group.spawns.push_back(spawn);
 						m_spawnGroups.push_back(group);
-						break; // Usar apenas primeira ocorrencia quando sem dados de asset
+						break;  // Usar apenas primeira ocorrencia quando sem dados de asset
 					}
 				}
 			}
 		}
 
 		m_grouped = true;
-		spdlog::info("[NPCsExtractor] Created {} spawn groups from asset data",
-					 m_spawnGroups.size());
+		spdlog::info("[NPCsExtractor] Created {} spawn groups from asset data", m_spawnGroups.size());
 		return;
 	}
 
@@ -120,7 +119,7 @@ void NPCsDatabaseExtractor::groupNPCsByProximity() {
 
 	for (const auto* npc : m_npcs) {
 		if (grouped.find(npc) != grouped.end()) {
-			continue; // Ja agrupado
+			continue;  // Ja agrupado
 		}
 
 		// Criar novo grupo
@@ -177,7 +176,7 @@ void NPCsDatabaseExtractor::groupNPCsByProximity() {
 			spawn.y = member->spawnPosition.y - group.centery;
 			spawn.z = member->spawnPosition.z - group.centerz;
 			spawn.spawntime = DEFAULT_SPAWNTIME;
-			spawn.direction = member->direction; // 0=Norte, 1=Leste, 2=Sul, 3=Oeste
+			spawn.direction = member->direction;  // 0=Norte, 1=Leste, 2=Sul, 3=Oeste
 			spawn.fromAsset = false;
 
 			group.spawns.push_back(spawn);
@@ -187,8 +186,7 @@ void NPCsDatabaseExtractor::groupNPCsByProximity() {
 	}
 
 	m_grouped = true;
-	spdlog::info("[NPCsExtractor] Grouped {} NPCs into {} spawn groups",
-				 m_npcs.size(), m_spawnGroups.size());
+	spdlog::info("[NPCsExtractor] Grouped {} NPCs into {} spawn groups", m_npcs.size(), m_spawnGroups.size());
 }
 
 size_t NPCsDatabaseExtractor::getSpawnGroupCount() const {
@@ -212,10 +210,8 @@ bool NPCsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 
 		// Escrever cada grupo
 		for (const auto& group : m_spawnGroups) {
-			file << "\t<npc centerx=\"" << group.centerx
-				 << "\" centery=\"" << group.centery
-				 << "\" centerz=\"" << group.centerz
-				 << "\" radius=\"" << group.radius << "\">\n";
+			file << "\t<npc centerx=\"" << group.centerx << "\" centery=\"" << group.centery << "\" centerz=\""
+			     << group.centerz << "\" radius=\"" << group.radius << "\">\n";
 
 			// Escrever cada spawn no grupo
 			for (const auto& spawn : group.spawns) {
@@ -225,12 +221,8 @@ bool NPCsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 				int32_t offsetY = spawn.fromAsset ? 0 : spawn.y;
 				int32_t offsetZ = spawn.fromAsset ? 0 : spawn.z;
 
-				file << "\t\t<npc name=\""
-					 << ttrace::utils::strings::xmlEscape(spawn.name)
-					 << "\" x=\"" << offsetX
-					 << "\" y=\"" << offsetY
-					 << "\" z=\"" << offsetZ
-					 << "\" spawntime=\"" << spawn.spawntime << "\"";
+				file << "\t\t<npc name=\"" << ttrace::utils::strings::xmlEscape(spawn.name) << "\" x=\"" << offsetX << "\" y=\""
+				     << offsetY << "\" z=\"" << offsetZ << "\" spawntime=\"" << spawn.spawntime << "\"";
 
 				// Adicionar atributo direction se presente (opcional no formato Canary)
 				if (spawn.direction != 0) {
@@ -246,8 +238,8 @@ bool NPCsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 		file << "</npcs>\n";
 		file.close();
 
-		spdlog::info("[NPCsExtractor] Exported {} spawn groups ({} NPCs) to: {}",
-					 m_spawnGroups.size(), m_npcs.size(), filepath);
+		spdlog::info("[NPCsExtractor] Exported {} spawn groups ({} NPCs) to: {}", m_spawnGroups.size(), m_npcs.size(),
+		             filepath);
 		return true;
 	} catch (const std::exception& e) {
 		spdlog::error("[NPCsExtractor] Failed to export: {}", e.what());
@@ -261,8 +253,8 @@ bool NPCsDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
 
 		tinyxml2::XMLDocument doc;
 		if (doc.LoadFile(filepath.c_str()) != tinyxml2::XML_SUCCESS) {
-			spdlog::warn("[NPCsExtractor] Failed to open file: {} (error: {})",
-						 filepath, doc.ErrorStr() ? doc.ErrorStr() : "unknown");
+			spdlog::warn("[NPCsExtractor] Failed to open file: {} (error: {})", filepath,
+			             doc.ErrorStr() ? doc.ErrorStr() : "unknown");
 			return false;
 		}
 
@@ -277,10 +269,8 @@ bool NPCsDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
 		size_t totalNPCs = 0;
 
 		// Fazer parse de todos os grupos de NPCs
-		for (tinyxml2::XMLElement* groupElement = root->FirstChildElement("npc");
-			 groupElement != nullptr;
-			 groupElement = groupElement->NextSiblingElement("npc")) {
-
+		for (tinyxml2::XMLElement* groupElement = root->FirstChildElement("npc"); groupElement != nullptr;
+		     groupElement = groupElement->NextSiblingElement("npc")) {
 			NPCSpawnGroup group;
 
 			// Obter atributos do grupo
@@ -302,10 +292,8 @@ bool NPCsDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
 			}
 
 			// Fazer parse de todos os spawns de NPCs neste grupo
-			for (tinyxml2::XMLElement* spawnElement = groupElement->FirstChildElement("npc");
-				 spawnElement != nullptr;
-				 spawnElement = spawnElement->NextSiblingElement("npc")) {
-
+			for (tinyxml2::XMLElement* spawnElement = groupElement->FirstChildElement("npc"); spawnElement != nullptr;
+			     spawnElement = spawnElement->NextSiblingElement("npc")) {
 				NPCSpawn spawn;
 
 				// Obter nome do NPC
@@ -344,7 +332,7 @@ bool NPCsDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
 				if (spawnElement->QueryIntAttribute("direction", &direction) == tinyxml2::XML_SUCCESS) {
 					spawn.direction = static_cast<uint8_t>(direction);
 				} else {
-					spawn.direction = 0; // Padrao: Norte
+					spawn.direction = 0;  // Padrao: Norte
 				}
 
 				spawn.fromAsset = false;
@@ -360,8 +348,8 @@ bool NPCsDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
 
 		m_grouped = true;
 
-		spdlog::info("[NPCsExtractor] Loaded {} spawn groups ({} NPCs) from: {}",
-					 m_spawnGroups.size(), totalNPCs, filepath);
+		spdlog::info("[NPCsExtractor] Loaded {} spawn groups ({} NPCs) from: {}", m_spawnGroups.size(), totalNPCs,
+		             filepath);
 		return true;
 	} catch (const std::exception& e) {
 		spdlog::error("[NPCsExtractor] Failed to load: {}", e.what());
@@ -369,4 +357,4 @@ bool NPCsDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
 	}
 }
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

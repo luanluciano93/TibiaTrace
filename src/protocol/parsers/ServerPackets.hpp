@@ -1,18 +1,5 @@
 #pragma once
 
-#include "crypto/Xtea.hpp"
-#include "extractor/assets/AssetDataProvider.hpp"
-#include "protocol/enums/ProtocolDefinitions.hpp"
-#include "protocol/enums/ServerOpcodes.hpp"
-#include "protocol/enums/ServerOpcodeConfig.hpp"
-#include "protocol/enums/OTClientFeatures.hpp"
-#include "protocol/items/ItemDatabase.hpp"
-#include "protocol/parsers/NetworkMessage.hpp"
-#include "protocol/parsers/ServerPacketParser.hpp"
-#include "protocol/OTClientFeatureManager.hpp"
-#include "utils/Common.hpp"
-#include "utils/Constants.hpp"
-
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -21,10 +8,23 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <string_view>
 #include <syncstream>
 #include <unordered_set>
 #include <vector>
-#include <string_view>
+
+#include "crypto/Xtea.hpp"
+#include "extractor/assets/AssetDataProvider.hpp"
+#include "protocol/OTClientFeatureManager.hpp"
+#include "protocol/enums/OTClientFeatures.hpp"
+#include "protocol/enums/ProtocolDefinitions.hpp"
+#include "protocol/enums/ServerOpcodeConfig.hpp"
+#include "protocol/enums/ServerOpcodes.hpp"
+#include "protocol/items/ItemDatabase.hpp"
+#include "protocol/parsers/NetworkMessage.hpp"
+#include "protocol/parsers/ServerPacketParser.hpp"
+#include "utils/Common.hpp"
+#include "utils/Constants.hpp"
 
 // Nota: o range do magic_enum (0-255) e configurado em pch.hpp antes de incluir magic_enum.hpp
 // Isso permite que o magic_enum reconheca todos os opcodes do Tibia (0x00 - 0xFF)
@@ -38,19 +38,22 @@
 // ============================================================================
 
 #ifdef _WIN32
-	#include <windows.h>
-	inline void enableVirtualTerminalColors() {
-		HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
-		if (hOut == INVALID_HANDLE_VALUE) return;
+#include <windows.h>
 
-		DWORD dwMode = 0;
-		if (!GetConsoleMode(hOut, &dwMode)) return;
+inline void enableVirtualTerminalColors() {
+	HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+	if (hOut == INVALID_HANDLE_VALUE)
+		return;
 
-		dwMode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
-		SetConsoleMode(hOut, dwMode);
-	}
+	DWORD dwMode = 0;
+	if (!GetConsoleMode(hOut, &dwMode))
+		return;
+
+	dwMode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
+	SetConsoleMode(hOut, dwMode);
+}
 #else
-	inline void enableVirtualTerminalColors() { /* sem operacao no Unix */ }
+inline void enableVirtualTerminalColors() { /* sem operacao no Unix */ }
 #endif
 
 namespace {
@@ -66,79 +69,94 @@ inline constexpr std::string_view MAGENTA = "\x1b[35m";
 struct GreenLog {
 	std::osyncstream m_syncOut;
 	ttrace::web::TeeOStream out;
-	explicit GreenLog(std::ostream& os = std::cout)
-		: m_syncOut(os), out{m_syncOut} { m_syncOut << GREEN; }
+
+	explicit GreenLog(std::ostream& os = std::cout) : m_syncOut(os), out{m_syncOut} { m_syncOut << GREEN; }
+
 	~GreenLog() {
 		m_syncOut << RESET << '\n';
-		if (ttrace::web::g_capturingSummary) { ttrace::web::g_summaryCapture << '\n'; }
+		if (ttrace::web::g_capturingSummary) {
+			ttrace::web::g_summaryCapture << '\n';
+		}
 	}
 };
 
 struct RedLog {
 	std::osyncstream m_syncOut;
 	ttrace::web::TeeOStream out;
-	explicit RedLog(std::ostream& os = std::cout)
-		: m_syncOut(os), out{m_syncOut} { m_syncOut << RED; }
+
+	explicit RedLog(std::ostream& os = std::cout) : m_syncOut(os), out{m_syncOut} { m_syncOut << RED; }
+
 	~RedLog() {
 		m_syncOut << RESET << '\n';
-		if (ttrace::web::g_capturingSummary) { ttrace::web::g_summaryCapture << '\n'; }
+		if (ttrace::web::g_capturingSummary) {
+			ttrace::web::g_summaryCapture << '\n';
+		}
 	}
 };
 
 struct YellowLog {
 	std::osyncstream m_syncOut;
 	ttrace::web::TeeOStream out;
-	explicit YellowLog(std::ostream& os = std::cout)
-		: m_syncOut(os), out{m_syncOut} { m_syncOut << YELLOW; }
+
+	explicit YellowLog(std::ostream& os = std::cout) : m_syncOut(os), out{m_syncOut} { m_syncOut << YELLOW; }
+
 	~YellowLog() {
 		m_syncOut << RESET << '\n';
-		if (ttrace::web::g_capturingSummary) { ttrace::web::g_summaryCapture << '\n'; }
+		if (ttrace::web::g_capturingSummary) {
+			ttrace::web::g_summaryCapture << '\n';
+		}
 	}
 };
 
 struct GreyLog {
 	std::osyncstream m_syncOut;
 	ttrace::web::TeeOStream out;
-	explicit GreyLog(std::ostream& os = std::cout)
-		: m_syncOut(os), out{m_syncOut} { m_syncOut << GRAY; }
+
+	explicit GreyLog(std::ostream& os = std::cout) : m_syncOut(os), out{m_syncOut} { m_syncOut << GRAY; }
+
 	~GreyLog() {
 		m_syncOut << RESET << '\n';
-		if (ttrace::web::g_capturingSummary) { ttrace::web::g_summaryCapture << '\n'; }
+		if (ttrace::web::g_capturingSummary) {
+			ttrace::web::g_summaryCapture << '\n';
+		}
 	}
 };
 
 struct MagentaLog {
 	std::osyncstream m_syncOut;
 	ttrace::web::TeeOStream out;
-	explicit MagentaLog(std::ostream& os = std::cout)
-		: m_syncOut(os), out{m_syncOut} { m_syncOut << MAGENTA; }
+
+	explicit MagentaLog(std::ostream& os = std::cout) : m_syncOut(os), out{m_syncOut} { m_syncOut << MAGENTA; }
+
 	~MagentaLog() {
 		m_syncOut << RESET << '\n';
-		if (ttrace::web::g_capturingSummary) { ttrace::web::g_summaryCapture << '\n'; }
+		if (ttrace::web::g_capturingSummary) {
+			ttrace::web::g_summaryCapture << '\n';
+		}
 	}
 };
 
-} // namespace
+}  // namespace
 
 // ============================================================================
 
-using ttrace::protocol::parsers::NetworkMessage;
-using ttrace::protocol::enums::ServerOpcode;
 using ttrace::protocol::Position;
-using ttrace::protocol::items::ItemType;
-using ttrace::protocol::enums::CreatureInstanceType;
-using ttrace::protocol::enums::ResourceTypes;
-using ttrace::protocol::enums::ScreenshotAndBannerTypes;
-using ttrace::protocol::enums::BannerTypes;
 using ttrace::protocol::enums::BannerSkillsEnums;
-using ttrace::protocol::enums::CyclopediaMapDataTypes;
-using ttrace::protocol::enums::SkillsEnums;
-using ttrace::protocol::enums::CyclopediaSkillsEnums;
+using ttrace::protocol::enums::BannerTypes;
 using ttrace::protocol::enums::CombatEnums;
-using ttrace::protocol::enums::ImpactAnalyzerType;
+using ttrace::protocol::enums::CreatureInstanceType;
 using ttrace::protocol::enums::CreatureTypeEnums;
 using ttrace::protocol::enums::CyclopediaCharacterInfoTypeEnums;
+using ttrace::protocol::enums::CyclopediaMapDataTypes;
+using ttrace::protocol::enums::CyclopediaSkillsEnums;
+using ttrace::protocol::enums::ImpactAnalyzerType;
+using ttrace::protocol::enums::ResourceTypes;
+using ttrace::protocol::enums::ScreenshotAndBannerTypes;
+using ttrace::protocol::enums::ServerOpcode;
+using ttrace::protocol::enums::SkillsEnums;
 using ttrace::protocol::enums::TaskBoardEnums;
+using ttrace::protocol::items::ItemType;
+using ttrace::protocol::parsers::NetworkMessage;
 
 namespace {
 
@@ -149,14 +167,17 @@ namespace {
 static std::string hexPreview(const std::vector<uint8_t>& v, size_t maxBytes = 16) {
 	static const char* k = "0123456789ABCDEF";
 	const size_t n = std::min(maxBytes, v.size());
-	std::string s; s.reserve(n * 3);
+	std::string s;
+	s.reserve(n * 3);
 	for (size_t i = 0; i < n; ++i) {
 		unsigned b = v[i];
 		s.push_back(k[(b >> 4) & 0xF]);
 		s.push_back(k[b & 0xF]);
-		if (i + 1 < n) s.push_back(' ');
+		if (i + 1 < n)
+			s.push_back(' ');
 	}
-	if (v.size() > n) s += " ...";
+	if (v.size() > n)
+		s += " ...";
 	return s;
 }
 
@@ -195,24 +216,18 @@ void logException(NetworkMessage& msg, const std::exception& exception) {
 		cache.insert(packetHash);
 
 		YellowLog log;
-		log.out << std::format(
-			"[SERVER][{}] Exception: {} at pos {}/{}",
-			msg.getOpcodeName(),
-			exception.what(),
-			msg.getBufferPosition(),
-			msg.getLength()
-		);
+		log.out << std::format("[SERVER][{}] Exception: {} at pos {}/{}", msg.getOpcodeName(), exception.what(),
+		                       msg.getBufferPosition(), msg.getLength());
 
 		// Analise profissional de bytes mostrando todas as interpretacoes possiveis
 		// Mostra do inicio do pacote ate o fim da mensagem, marcando a posicao do erro
 		ttrace::utils::common::analyzePacketBytes(
-			"warn",
-			std::format("[SERVER][{}] PARSE ERROR (failed at pos {})",
-			msg.getOpcodeName(), msg.getBufferPosition()).c_str(),
-			msg.getFullMessageData(),
-			msg.getFullMessageLength(),
-			msg.getCurrentPacketOffset(),  // Posicao de inicio do pacote na mensagem completa
-			msg.getBufferPosition()  // Posicao do erro
+		    "warn",
+		    std::format("[SERVER][{}] PARSE ERROR (failed at pos {})", msg.getOpcodeName(), msg.getBufferPosition())
+		        .c_str(),
+		    msg.getFullMessageData(), msg.getFullMessageLength(),
+		    msg.getCurrentPacketOffset(),  // Posicao de inicio do pacote na mensagem completa
+		    msg.getBufferPosition()        // Posicao do erro
 		);
 	}
 
@@ -220,17 +235,20 @@ void logException(NetworkMessage& msg, const std::exception& exception) {
 }
 
 static std::string joinQuoted(const std::vector<std::string>& v) {
-	if (v.empty()) return "[]";
+	if (v.empty())
+		return "[]";
 
 	// calcula capacidade para evitar realocacoes
-	size_t cap = 2; // '[' e ']'
-	for (const auto& s : v) cap += s.size() + 4; // "'', " (4 chars) + conteudo
+	size_t cap = 2;  // '[' e ']'
+	for (const auto& s : v)
+		cap += s.size() + 4;  // "'', " (4 chars) + conteudo
 	std::string out;
 	out.reserve(cap);
 
 	out.push_back('[');
 	for (size_t i = 0; i < v.size(); ++i) {
-		if (i) out += ", ";
+		if (i)
+			out += ", ";
 		out.push_back('\'');
 		out += v[i];
 		out.push_back('\'');
@@ -243,7 +261,8 @@ inline bool parseNoPayload(NetworkMessage& msg, bool printLog = true) {
 	if (printLog) {
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
+			                       static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 	}
 	return true;
@@ -254,17 +273,17 @@ inline bool parseNoPayload(NetworkMessage& msg, bool printLog = true) {
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // Importa constantes da localizacao centralizada
-using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_X;
-using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_Y;
-using ttrace::utils::constants::MAP_RANGE_RIGHT;
-using ttrace::utils::constants::MAP_RANGE_LEFT;
-using ttrace::utils::constants::MAP_RANGE_TOP;
-using ttrace::utils::constants::MAP_RANGE_BOTTOM;
-using ttrace::utils::constants::MAP_WIDTH;
 using ttrace::utils::constants::MAP_HEIGHT;
-using ttrace::utils::constants::MAP_MAX_LAYERS;
 using ttrace::utils::constants::MAP_INIT_SURFACE_LAYER;
 using ttrace::utils::constants::MAP_LAYER_VIEW_LIMIT;
+using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_X;
+using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_Y;
+using ttrace::utils::constants::MAP_MAX_LAYERS;
+using ttrace::utils::constants::MAP_RANGE_BOTTOM;
+using ttrace::utils::constants::MAP_RANGE_LEFT;
+using ttrace::utils::constants::MAP_RANGE_RIGHT;
+using ttrace::utils::constants::MAP_RANGE_TOP;
+using ttrace::utils::constants::MAP_WIDTH;
 using ttrace::utils::constants::OPENTIBIASERVER_TYPE;
 
 // Estado global para rastrear a posicao do jogador para protocolo 14.05+ (onde a posicao nao e enviada nos pacotes de movimento)
@@ -288,10 +307,9 @@ uint16_t getOutfit(NetworkMessage& msg, bool printLog = false) {
 
 			if (printLog) {
 				GreyLog log;
-				log.out << std::format(
-					"[SERVER][getOutfit][{}] outfitLookType: {}, lookHead: {}, lookBody: {}, lookLegs: {}, lookFeet: {}, lookAddons: {}",
-					msg.getOpcodeName(), outfitLookType, lookHead, lookBody, lookLegs, lookFeet, lookAddons
-				);
+				log.out << std::format("[SERVER][getOutfit][{}] outfitLookType: {}, lookHead: {}, lookBody: {}, lookLegs: {}, "
+				                       "lookFeet: {}, lookAddons: {}",
+				                       msg.getOpcodeName(), outfitLookType, lookHead, lookBody, lookLegs, lookFeet, lookAddons);
 			}
 
 			// Captura outfit para o dashboard web
@@ -303,7 +321,8 @@ uint16_t getOutfit(NetworkMessage& msg, bool printLog = false) {
 
 			if (printLog) {
 				GreyLog log;
-				log.out << std::format("[SERVER][getOutfit][{}] lookType: {}, lookTypeEx: {}", msg.getOpcodeName(), outfitLookType, outfitLookTypeEx);
+				log.out << std::format("[SERVER][getOutfit][{}] lookType: {}, lookTypeEx: {}", msg.getOpcodeName(),
+				                       outfitLookType, outfitLookTypeEx);
 			}
 
 			return outfitLookTypeEx;
@@ -311,10 +330,8 @@ uint16_t getOutfit(NetworkMessage& msg, bool printLog = false) {
 	} catch (const std::exception& e) {
 		if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 			YellowLog log;
-			log.out << std::format(
-				"[SERVER][getOutfit][{}] Exception: {} at pos {}/{}",
-				msg.getOpcodeName(), e.what(), msg.getBufferPosition(), msg.getLength()
-			);
+			log.out << std::format("[SERVER][getOutfit][{}] Exception: {} at pos {}/{}", msg.getOpcodeName(), e.what(),
+			                       msg.getBufferPosition(), msg.getLength());
 		}
 
 		return 0;
@@ -333,10 +350,10 @@ uint16_t getMount(NetworkMessage& msg, bool printLog = false, const bool noSkipW
 
 			if (printLog) {
 				GreyLog log;
-				log.out << std::format(
-					"[SERVER][getMount][{}] mountLooktype: {}, lookMountHead: {}, lookMountBody: {}, lookMountLegs: {}, lookMountFeet: {}",
-					msg.getOpcodeName(), mountLooktype, lookMountHead, lookMountBody, lookMountLegs, lookMountFeet
-				);
+				log.out << std::format("[SERVER][getMount][{}] mountLooktype: {}, lookMountHead: {}, lookMountBody: {}, "
+				                       "lookMountLegs: {}, lookMountFeet: {}",
+				                       msg.getOpcodeName(), mountLooktype, lookMountHead, lookMountBody, lookMountLegs,
+				                       lookMountFeet);
 			}
 
 		} else {
@@ -351,10 +368,8 @@ uint16_t getMount(NetworkMessage& msg, bool printLog = false, const bool noSkipW
 	} catch (const std::exception& e) {
 		if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 			YellowLog log;
-			log.out << std::format(
-				"[SERVER][getMount][{}] Exception: {} at pos {}/{}",
-				msg.getOpcodeName(), e.what(), msg.getBufferPosition(), msg.getLength()
-			);
+			log.out << std::format("[SERVER][getMount][{}] Exception: {} at pos {}/{}", msg.getOpcodeName(), e.what(),
+			                       msg.getBufferPosition(), msg.getLength());
 		}
 
 		return 0;
@@ -375,10 +390,8 @@ uint16_t getFamiliar(NetworkMessage& msg, bool printLog = false) {
 	} catch (const std::exception& e) {
 		if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 			YellowLog log;
-			log.out << std::format(
-				"[SERVER][getFamiliar][{}] Exception: {} at pos {}/{}",
-				msg.getOpcodeName(), e.what(), msg.getBufferPosition(), msg.getLength()
-			);
+			log.out << std::format("[SERVER][getFamiliar][{}] Exception: {} at pos {}/{}", msg.getOpcodeName(), e.what(),
+			                       msg.getBufferPosition(), msg.getLength());
 		}
 
 		return 0;
@@ -397,15 +410,16 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 		if (!db.hasItem(itemId)) {
 			if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 				RedLog log;
-				log.out << std::format("[SERVER][getItem][{}] Unknown itemId: {} in ItemDatabase.", msg.getOpcodeName(), itemId);
+				log.out << std::format("[SERVER][getItem][{}] Unknown itemId: {} in ItemDatabase.", msg.getOpcodeName(),
+				                       itemId);
 			}
 			return 0;
 		}
-		
+
 		std::string itemNameDatabase = db.getItemName(itemId);
 		const ItemType& item = db.getItemDatabase(itemId);
 
-		uint8_t itemCount = 0; // rastreado para captura do dashboard web
+		uint8_t itemCount = 0;  // rastreado para captura do dashboard web
 
 		if (item.stackable) {
 			uint8_t count = msg.getU8();
@@ -414,46 +428,45 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 			if (printLog) {
 				if (printLog) {
 					GreyLog log;
-					log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), count: {}", msg.getOpcodeName(), itemId, itemNameDatabase, count);
+					log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), count: {}",
+					                       msg.getOpcodeName(), itemId, itemNameDatabase, count);
 				}
 			}
-	
 		}
-		
+
 		if (item.isFluidContainer || item.isSplash) {
 			uint8_t fluidType = msg.getU8();
 
 			if (printLog) {
 				if (printLog) {
 					GreyLog log;
-					log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), fluidType: {}", msg.getOpcodeName(), itemId, itemNameDatabase, fluidType);
+					log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), fluidType: {}",
+					                       msg.getOpcodeName(), itemId, itemNameDatabase, fluidType);
 				}
 			}
-
 		}
-		
+
 		if (item.isContainer) {
 			bool containerActived = true;
 			if (OPENTIBIASERVER_TYPE == "CANARY") {
 				const uint8_t peekContainerType = msg.peekU8();
 				containerActived = false;
 				// ContainerSpecial_t: None=0, ContentCounter=2, LootHighlight=4, Manager=9, QuiverLoot=11
-				if (peekContainerType == 0 || peekContainerType == 2 || peekContainerType == 4 || peekContainerType == 9 || peekContainerType == 11) {
+				if (peekContainerType == 0 || peekContainerType == 2 || peekContainerType == 4 || peekContainerType == 9 ||
+				    peekContainerType == 11) {
 					if (printLog) {
 						GreyLog log;
 						log.out << std::format(
-							"[SERVER][getItem][{}][CANARY] itemId: {} (itemNameDatabase: '{}'), peekContainerType: {}",
-							msg.getOpcodeName(), itemId, itemNameDatabase, peekContainerType
-						);
+						    "[SERVER][getItem][{}][CANARY] itemId: {} (itemNameDatabase: '{}'), peekContainerType: {}",
+						    msg.getOpcodeName(), itemId, itemNameDatabase, peekContainerType);
 					}
 					containerActived = true;
 				} else {
 					if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 						YellowLog yellowLog;
 						yellowLog.out << std::format(
-							"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), no object container in Canary!",
-							msg.getOpcodeName(), itemId, itemNameDatabase
-						);
+						    "[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), no object container in Canary!",
+						    msg.getOpcodeName(), itemId, itemNameDatabase);
 					}
 				}
 			}
@@ -461,161 +474,151 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 			if (containerActived) {
 				uint8_t containerType = msg.getU8();
 				switch (containerType) {
-					case 0: {
+				case 0: {
+					if (printLog) {
 						if (printLog) {
-							if (printLog) {
-								GreyLog log;
-								log.out << std::format(
-									"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}",
-									msg.getOpcodeName(), itemId, itemNameDatabase, containerType
-								);
-							}
+							GreyLog log;
+							log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}",
+							                       msg.getOpcodeName(), itemId, itemNameDatabase, containerType);
 						}
-
-						break;
 					}
-					case 1: { // LootContainer
-						// CipSoft Real Tibia 15.24+: containerType=1 envia
-						// 4 bytes adicionais (u32 LE, padrao observado:
-						// 0x80000000) que nao existem em TFS/Canary/OTClient.
-						// Semantica desconhecida — possivelmente flags de
-						// loot / quick loot mode.
-						uint32_t cipsoftUnknown1 = 0;
-						if (OPENTIBIASERVER_TYPE == "CIPSOFT") {
-							cipsoftUnknown1 = msg.getU32();
-						}
 
+					break;
+				}
+				case 1: {  // LootContainer
+					// CipSoft Real Tibia 15.24+: containerType=1 envia
+					// 4 bytes adicionais (u32 LE, padrao observado:
+					// 0x80000000) que nao existem em TFS/Canary/OTClient.
+					// Semantica desconhecida — possivelmente flags de
+					// loot / quick loot mode.
+					uint32_t cipsoftUnknown1 = 0;
+					if (OPENTIBIASERVER_TYPE == "CIPSOFT") {
+						cipsoftUnknown1 = msg.getU32();
+					}
+
+					if (printLog) {
+						GreyLog log;
+						log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {} "
+						                       "(LootContainer), cipsoftUnknown1: 0x{:08X}",
+						                       msg.getOpcodeName(), itemId, itemNameDatabase, containerType, cipsoftUnknown1);
+					}
+
+					break;
+				}
+				case 2: {  // Quiver
+					uint32_t quiverAmount = msg.getU32();
+
+					if (printLog) {
 						if (printLog) {
 							GreyLog log;
 							log.out << std::format(
-								"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {} (LootContainer), cipsoftUnknown1: 0x{:08X}",
-								msg.getOpcodeName(), itemId, itemNameDatabase, containerType, cipsoftUnknown1
-							);
+							    "[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}, quiverAmount: {}",
+							    msg.getOpcodeName(), itemId, itemNameDatabase, containerType, quiverAmount);
 						}
-
-						break;
 					}
-					case 2: { // Quiver
-						uint32_t quiverAmount = msg.getU32();
 
-						if (printLog) {
-							if (printLog) {
-								GreyLog log;
-								log.out << std::format(
-									"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}, quiverAmount: {}",
-									msg.getOpcodeName(), itemId, itemNameDatabase, containerType, quiverAmount
-								);
-							}
-						}
+					break;
+				}
+				case 3: {  // ManagerUnknown
+					uint32_t managerLoot = msg.getU32();
+					uint32_t managerObtain = msg.getU32();
 
-						break;
-					}
-					case 3: { // ManagerUnknown
-						uint32_t managerLoot = msg.getU32();
-						uint32_t managerObtain = msg.getU32();
-
-						if (printLog) {
-							if (printLog) {
-								GreyLog log;
-								log.out << std::format(
-									"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}, managerLoot: {}, managerObtain: {}",
-									msg.getOpcodeName(), itemId, itemNameDatabase, containerType, managerLoot, managerObtain
-								);
-							}
-						}
-
-						break;
-					}
-					case 4: { // Loot Highlight
-
-						if (printLog) {
-							if (printLog) {
-								GreyLog log;
-								log.out << std::format(
-									"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}",
-									msg.getOpcodeName(), itemId, itemNameDatabase, containerType
-								);
-							}
-						}
-
-						break;
-					}
-					case 8: { // Obtain (Canary default - no extra bytes)
+					if (printLog) {
 						if (printLog) {
 							GreyLog log;
-							log.out << std::format(
-								"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {} (Obtain)",
-								msg.getOpcodeName(), itemId, itemNameDatabase, containerType
-							);
+							log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}, "
+							                       "managerLoot: {}, managerObtain: {}",
+							                       msg.getOpcodeName(), itemId, itemNameDatabase, containerType, managerLoot,
+							                       managerObtain);
 						}
-
-						break;
 					}
-					case 9: { // Manager
-						uint32_t managerLoot = msg.getU32();
-						uint32_t managerObtain = msg.getU32();
 
+					break;
+				}
+				case 4: {  // Loot Highlight
+
+					if (printLog) {
 						if (printLog) {
-							if (printLog) {
-								GreyLog log;
-								log.out << std::format(
-									"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}, managerLoot: {}, managerObtain: {}",
-									msg.getOpcodeName(), itemId, itemNameDatabase, containerType, managerLoot, managerObtain
-								);
-							}
+							GreyLog log;
+							log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}",
+							                       msg.getOpcodeName(), itemId, itemNameDatabase, containerType);
 						}
-
-						break;
 					}
-					case 10: {
-						uint32_t unknown1 = msg.getU32();
-						uint32_t unknown2 = msg.getU32();
 
+					break;
+				}
+				case 8: {  // Obtain (Canary default - no extra bytes)
+					if (printLog) {
+						GreyLog log;
+						log.out << std::format(
+						    "[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {} (Obtain)",
+						    msg.getOpcodeName(), itemId, itemNameDatabase, containerType);
+					}
+
+					break;
+				}
+				case 9: {  // Manager
+					uint32_t managerLoot = msg.getU32();
+					uint32_t managerObtain = msg.getU32();
+
+					if (printLog) {
 						if (printLog) {
-							if (printLog) {
-								GreyLog log;
-								log.out << std::format(
-									"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}, unknown1: {}, unknown2: {}",
-									msg.getOpcodeName(), itemId, itemNameDatabase, containerType, unknown1, unknown2
-								);
-							}
+							GreyLog log;
+							log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}, "
+							                       "managerLoot: {}, managerObtain: {}",
+							                       msg.getOpcodeName(), itemId, itemNameDatabase, containerType, managerLoot,
+							                       managerObtain);
 						}
-
-						break;
 					}
-					case 11: {
-						uint32_t lootFlags = msg.getU32();
-						uint32_t ammoTotal = msg.getU32();
-						uint32_t obtainFlags = msg.getU32();
 
+					break;
+				}
+				case 10: {
+					uint32_t unknown1 = msg.getU32();
+					uint32_t unknown2 = msg.getU32();
+
+					if (printLog) {
 						if (printLog) {
-							if (printLog) {
-								GreyLog log;
-								log.out << std::format(
-									"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}, lootFlags: {}, ammoTotal: {}, obtainFlags: {}",
-									msg.getOpcodeName(), itemId, itemNameDatabase, containerType, lootFlags, ammoTotal, obtainFlags
-								);
-							}
+							GreyLog log;
+							log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}, "
+							                       "unknown1: {}, unknown2: {}",
+							                       msg.getOpcodeName(), itemId, itemNameDatabase, containerType, unknown1, unknown2);
 						}
-
-						break;
 					}
-					default: {
-						if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
-							YellowLog yellowLog;
-							yellowLog.out << std::format(
-								"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), unknown containerType: {}",
-								msg.getOpcodeName(), itemId, itemNameDatabase, containerType
-							);
+
+					break;
+				}
+				case 11: {
+					uint32_t lootFlags = msg.getU32();
+					uint32_t ammoTotal = msg.getU32();
+					uint32_t obtainFlags = msg.getU32();
+
+					if (printLog) {
+						if (printLog) {
+							GreyLog log;
+							log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), containerType: {}, "
+							                       "lootFlags: {}, ammoTotal: {}, obtainFlags: {}",
+							                       msg.getOpcodeName(), itemId, itemNameDatabase, containerType, lootFlags, ammoTotal,
+							                       obtainFlags);
 						}
-
-						break;
 					}
+
+					break;
+				}
+				default: {
+					if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
+						YellowLog yellowLog;
+						yellowLog.out << std::format(
+						    "[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), unknown containerType: {}",
+						    msg.getOpcodeName(), itemId, itemNameDatabase, containerType);
+					}
+
+					break;
+				}
 				}
 			}
-
 		}
-		
+
 		if (item.isPodium) {
 			getOutfit(msg);
 			getMount(msg);
@@ -627,28 +630,24 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 				if (printLog) {
 					GreyLog log;
 					log.out << std::format(
-					"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), lookDirection: {}, podiumVisible: {}",
-					msg.getOpcodeName(), itemId, itemNameDatabase, lookDirection, podiumVisible ? "true" : "false"
-				);
+					    "[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), lookDirection: {}, podiumVisible: {}",
+					    msg.getOpcodeName(), itemId, itemNameDatabase, lookDirection, podiumVisible ? "true" : "false");
 				}
 			}
 		}
-		
+
 		if (item.upgradeClassification > 0) {
 			uint8_t tier = msg.getU8();
 
 			if (printLog) {
 				if (printLog) {
 					GreyLog log;
-					log.out << std::format(
-					"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), tier: {}",
-					msg.getOpcodeName(), itemId, itemNameDatabase, tier
-				);
+					log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), tier: {}",
+					                       msg.getOpcodeName(), itemId, itemNameDatabase, tier);
 				}
 			}
-
 		}
-		
+
 		if ((item.clockExpire || item.expire || item.expireStop)) {
 			uint32_t decayTime = msg.getU32();
 			bool isTimerBrandNew = msg.getBool();
@@ -657,14 +656,12 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 				if (printLog) {
 					GreyLog log;
 					log.out << std::format(
-					"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), decayTime: {}, isTimerBrandNew: {}",
-					msg.getOpcodeName(), itemId, itemNameDatabase, decayTime, isTimerBrandNew ? "true" : "false"
-				);
+					    "[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), decayTime: {}, isTimerBrandNew: {}",
+					    msg.getOpcodeName(), itemId, itemNameDatabase, decayTime, isTimerBrandNew ? "true" : "false");
 				}
 			}
-
 		}
-		
+
 		if (item.wearOut) {
 			uint32_t charges = msg.getU32();
 			bool isChargeBrandNew = msg.getBool();
@@ -673,24 +670,20 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 				if (printLog) {
 					GreyLog log;
 					log.out << std::format(
-					"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), charges: {}, isChargeBrandNew: {}",
-					msg.getOpcodeName(), itemId, itemNameDatabase, charges, isChargeBrandNew ? "true" : "false"
-				);
+					    "[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), charges: {}, isChargeBrandNew: {}",
+					    msg.getOpcodeName(), itemId, itemNameDatabase, charges, isChargeBrandNew ? "true" : "false");
 				}
 			}
-
 		}
-		
-		if (item.isDecoKit) { // deco_kit = 57 in TFS / wrapkit = 57 in Canary
+
+		if (item.isDecoKit) {  // deco_kit = 57 in TFS / wrapkit = 57 in Canary
 			uint16_t decoKitId = msg.getU16();
 
 			if (printLog) {
 				if (printLog) {
 					GreyLog log;
-					log.out << std::format(
-					"[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), decoKitId: {}",
-					msg.getOpcodeName(), itemId, itemNameDatabase, decoKitId
-				);
+					log.out << std::format("[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), decoKitId: {}",
+					                       msg.getOpcodeName(), itemId, itemNameDatabase, decoKitId);
 				}
 			}
 		}
@@ -703,10 +696,8 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 	} catch (const std::exception& e) {
 		if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 			YellowLog log;
-			log.out << std::format(
-				"[SERVER][getItem][{}] Exception: {} at pos {}/{}",
-				msg.getOpcodeName(), e.what(), msg.getBufferPosition(), msg.getLength()
-			);
+			log.out << std::format("[SERVER][getItem][{}] Exception: {} at pos {}/{}", msg.getOpcodeName(), e.what(),
+			                       msg.getBufferPosition(), msg.getLength());
 		}
 
 		return 0;
@@ -724,20 +715,16 @@ void getCreatureIcon(NetworkMessage& msg, bool printLog = false) {
 
 			if (printLog) {
 				GreyLog log;
-				log.out << std::format(
-					"- [SERVER][getCreatureIcon][{}] [{}], icon: {}, iconCategory: {}, iconCount: {}",
-					msg.getOpcodeName(), i + 1, icon, iconCategory, iconCount
-				);
+				log.out << std::format("- [SERVER][getCreatureIcon][{}] [{}], icon: {}, iconCategory: {}, iconCount: {}",
+				                       msg.getOpcodeName(), i + 1, icon, iconCategory, iconCount);
 			}
 		}
 
 	} catch (const std::exception& e) {
 		if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 			YellowLog log;
-			log.out << std::format(
-				"[SERVER][getCreatureIcon][{}] Exception: {} at pos {}/{}",
-				msg.getOpcodeName(), e.what(), msg.getBufferPosition(), msg.getLength()
-			);
+			log.out << std::format("[SERVER][getCreatureIcon][{}] Exception: {} at pos {}/{}", msg.getOpcodeName(), e.what(),
+			                       msg.getBufferPosition(), msg.getLength());
 		}
 	}
 }
@@ -757,7 +744,6 @@ void getCreature(uint16_t type, NetworkMessage& msg, bool printLog = false) {
 		std::string creatureName = "";
 
 		if (type == CreatureInstanceType::OUTDATED_CREATURE || type == CreatureInstanceType::UNKNOWN_CREATURE) {
-		
 			if (type == CreatureInstanceType::OUTDATED_CREATURE) {
 				creatureId = msg.getU32();
 			} else if (type == CreatureInstanceType::UNKNOWN_CREATURE) {
@@ -811,16 +797,17 @@ void getCreature(uint16_t type, NetworkMessage& msg, bool printLog = false) {
 			if (printLog) {
 				if (printLog) {
 					GreyLog log;
-					log.out << std::format(
-					"[SERVER][getCreature][{}] type: {}, creatureId: {}, remove: {}, creatureType: {}, masterId: {}, creatureName: '{}', "
-					"healthPercent: {}, direction: {}, lightInfoLevel: {}, lightInfoColor: {}, stepSpeed: {}, skullClient: {}, "
-					"partyShield: {}, guildEmblem: {}, creatureType2: {}, vocationClientId: {}, speechBubble: {}, markUnmarked: {}, "
-					"inspectionType: {}, canWalkthroughEx: {}",
-					msg.getOpcodeName(), type, creatureId, remove, creatureType, masterId, creatureName,
-					healthPercent, direction, lightInfoLevel, lightInfoColor, stepSpeed, skullClient,
-					partyShield, guildEmblem, creatureType2, vocationClientId, speechBubble, markUnmarked,
-					inspectionType, canWalkthroughEx ? "true" : "false"
-				);
+					log.out << std::format("[SERVER][getCreature][{}] type: {}, creatureId: {}, remove: {}, creatureType: {}, "
+					                       "masterId: {}, creatureName: '{}', "
+					                       "healthPercent: {}, direction: {}, lightInfoLevel: {}, lightInfoColor: {}, stepSpeed: "
+					                       "{}, skullClient: {}, "
+					                       "partyShield: {}, guildEmblem: {}, creatureType2: {}, vocationClientId: {}, "
+					                       "speechBubble: {}, markUnmarked: {}, "
+					                       "inspectionType: {}, canWalkthroughEx: {}",
+					                       msg.getOpcodeName(), type, creatureId, remove, creatureType, masterId, creatureName,
+					                       healthPercent, direction, lightInfoLevel, lightInfoColor, stepSpeed, skullClient,
+					                       partyShield, guildEmblem, creatureType2, vocationClientId, speechBubble, markUnmarked,
+					                       inspectionType, canWalkthroughEx ? "true" : "false");
 				}
 			}
 		} else if (type == CreatureInstanceType::CREATURE) {
@@ -832,9 +819,8 @@ void getCreature(uint16_t type, NetworkMessage& msg, bool printLog = false) {
 				if (printLog) {
 					GreyLog log;
 					log.out << std::format(
-					"[SERVER][getCreature][{}] type: {}, creatureId: {}, direction: {}, canWalkthroughEx: {}",
-					msg.getOpcodeName(), type, creatureId, direction, canWalkthroughEx ? "true" : "false"
-				);
+					    "[SERVER][getCreature][{}] type: {}, creatureId: {}, direction: {}, canWalkthroughEx: {}",
+					    msg.getOpcodeName(), type, creatureId, direction, canWalkthroughEx ? "true" : "false");
 				}
 			}
 		}
@@ -842,10 +828,8 @@ void getCreature(uint16_t type, NetworkMessage& msg, bool printLog = false) {
 	} catch (const std::exception& e) {
 		if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 			YellowLog log;
-			log.out << std::format(
-				"[SERVER][getCreature][{}] Exception: {} at pos {}/{}",
-				msg.getOpcodeName(), e.what(), msg.getBufferPosition(), msg.getLength()
-			);
+			log.out << std::format("[SERVER][getCreature][{}] Exception: {} at pos {}/{}", msg.getOpcodeName(), e.what(),
+			                       msg.getBufferPosition(), msg.getLength());
 		}
 	}
 }
@@ -862,25 +846,25 @@ uint16_t getThing(NetworkMessage& msg, bool printLog = false) {
 	}
 
 	// Verifica se e criatura ou item baseado no ID
-	if (thingId == CreatureInstanceType::UNKNOWN_CREATURE ||
-		thingId == CreatureInstanceType::OUTDATED_CREATURE ||
-		thingId == CreatureInstanceType::CREATURE) {
+	if (thingId == CreatureInstanceType::UNKNOWN_CREATURE || thingId == CreatureInstanceType::OUTDATED_CREATURE ||
+	    thingId == CreatureInstanceType::CREATURE) {
 		getCreature(thingId, msg, printLog);
 	} else {
 		getItem(thingId, msg, printLog);
-	}	
+	}
 
 	return thingId;
 }
 
 void skipDailyRewardDay(NetworkMessage& msg, bool printLog = true) {
-	const uint8_t redeemMode = msg.getU8(); // 1 = select from list, 2 = redeem all (bundle)
+	const uint8_t redeemMode = msg.getU8();  // 1 = select from list, 2 = redeem all (bundle)
 	if (redeemMode == 1) {
-		const uint8_t itemsToSelect = msg.getU8(); // how many the player may pick
+		const uint8_t itemsToSelect = msg.getU8();  // how many the player may pick
 		const uint8_t itemListSize = msg.getU8();
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format("    [RewardDay] redeemMode: 1 (select), itemsToSelect: {}, items: {}", itemsToSelect, itemListSize);
+			log.out << std::format("    [RewardDay] redeemMode: 1 (select), itemsToSelect: {}, items: {}", itemsToSelect,
+			                       itemListSize);
 		}
 		for (auto i = 0; i < itemListSize; ++i) {
 			const uint16_t itemId = msg.getU16();
@@ -898,48 +882,50 @@ void skipDailyRewardDay(NetworkMessage& msg, bool printLog = true) {
 			log.out << std::format("    [RewardDay] redeemMode: 2 (bundle), items: {}", itemListSize);
 		}
 		for (auto i = 0; i < itemListSize; ++i) {
-			const uint8_t bundleType = msg.getU8(); // 1 = item, 2 = prey wildcards, 3 = xp boost
+			const uint8_t bundleType = msg.getU8();  // 1 = item, 2 = prey wildcards, 3 = xp boost
 			switch (bundleType) {
-				case 1: { // Regular item
-					const uint16_t itemId = msg.getU16();
-					const std::string itemName = msg.getString();
-					const uint8_t itemCount = msg.getU8();
+			case 1: {  // Regular item
+				const uint16_t itemId = msg.getU16();
+				const std::string itemName = msg.getString();
+				const uint8_t itemCount = msg.getU8();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("      [{}] bundleType: 1 (item), itemId: {}, name: '{}', count: {}", i, itemId,
+					                       itemName, itemCount);
+				}
+				break;
+			}
+			case 2: {  // Prey Wildcards
+				const uint8_t wildcardCount = msg.getU8();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("      [{}] bundleType: 2 (wildcards), count: {}", i, wildcardCount);
+				}
+				break;
+			}
+			case 3: {  // XP Boost
+				const uint16_t boostMinutes = msg.getU16();
+				if (OPENTIBIASERVER_TYPE == "CIPSOFT") {
+					// CipSoft Real Tibia 15.24+: payload e apenas u16 minutes.
+					// Ver docs/LOGIN_SEQUENCE.md / pacote #20 (DAILY_REWARD).
 					if (printLog) {
 						GreenLog log;
-						log.out << std::format("      [{}] bundleType: 1 (item), itemId: {}, name: '{}', count: {}", i, itemId, itemName, itemCount);
+						log.out << std::format("      [{}] bundleType: 3 (xpBoost), minutes: {}", i, boostMinutes);
 					}
-					break;
-				}
-				case 2: { // Prey Wildcards
-					const uint8_t wildcardCount = msg.getU8();
+				} else {
+					// TFS / Canary classico: ainda leem name + count.
+					const std::string boostName = msg.getString();
+					const uint8_t boostCount = msg.getU8();
 					if (printLog) {
 						GreenLog log;
-						log.out << std::format("      [{}] bundleType: 2 (wildcards), count: {}", i, wildcardCount);
+						log.out << std::format("      [{}] bundleType: 3 (xpBoost), minutes: {}, name: '{}', count: {}", i,
+						                       boostMinutes, boostName, boostCount);
 					}
-					break;
 				}
-				case 3: { // XP Boost
-					const uint16_t boostMinutes = msg.getU16();
-					if (OPENTIBIASERVER_TYPE == "CIPSOFT") {
-						// CipSoft Real Tibia 15.24+: payload e apenas u16 minutes.
-						// Ver docs/LOGIN_SEQUENCE.md / pacote #20 (DAILY_REWARD).
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format("      [{}] bundleType: 3 (xpBoost), minutes: {}", i, boostMinutes);
-						}
-					} else {
-						// TFS / Canary classico: ainda leem name + count.
-						const std::string boostName = msg.getString();
-						const uint8_t boostCount = msg.getU8();
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format("      [{}] bundleType: 3 (xpBoost), minutes: {}, name: '{}', count: {}", i, boostMinutes, boostName, boostCount);
-						}
-					}
-					break;
-				}
-				default:
-					break;
+				break;
+			}
+			default:
+				break;
 			}
 		}
 	}
@@ -951,15 +937,18 @@ void skipImbuementEntry(NetworkMessage& msg, bool printLog = true) {
 	const uint32_t imbuementId = msg.getU32();
 	const std::string imbuementName = msg.getString();
 	const std::string description = msg.getString();
-	const uint8_t category = msg.getU8(); // 0=Basic, 1=Intricate, 2=Powerful
+	const uint8_t category = msg.getU8();  // 0=Basic, 1=Intricate, 2=Powerful
 	const uint16_t iconId = msg.getU16();
 	const uint32_t duration = msg.getU32();
 
 	if (printLog) {
-		const char* categoryName = category == 0 ? "Basic" : category == 1 ? "Intricate" : category == 2 ? "Powerful" : "Unknown";
+		const char* categoryName = category == 0   ? "Basic"
+		                           : category == 1 ? "Intricate"
+		                           : category == 2 ? "Powerful"
+		                                           : "Unknown";
 		GreenLog log;
 		log.out << std::format("        [Imbuement] id: {}, name: '{}', category: {} ({}), iconId: {}, duration: {}s",
-			imbuementId, imbuementName, category, categoryName, iconId, duration);
+		                       imbuementId, imbuementName, category, categoryName, iconId, duration);
 	}
 
 	const uint8_t itemCount = msg.getU8();
@@ -969,7 +958,8 @@ void skipImbuementEntry(NetworkMessage& msg, bool printLog = true) {
 		const uint16_t requiredCount = msg.getU16();
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format("          [Source {}] itemId: {}, name: '{}', required: {}", i, sourceItemId, sourceItemName, requiredCount);
+			log.out << std::format("          [Source {}] itemId: {}, name: '{}', required: {}", i, sourceItemId,
+			                       sourceItemName, requiredCount);
 		}
 	}
 
@@ -1014,7 +1004,6 @@ MappedThing readMappedThing(NetworkMessage& msg) {
 
 // [SYNC] extractGetTileDescription
 int getTileDescription(NetworkMessage& msg, const Position& position) {
-
 	for (auto stackPos = 0; stackPos < 256; ++stackPos) {
 		// Marcador de fim de tile (0xFF00 - 0xFFFF)
 		if (msg.peekU16() >= 0xff00) {
@@ -1025,10 +1014,8 @@ int getTileDescription(NetworkMessage& msg, const Position& position) {
 		if (stackPos > 10) {
 			if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 				RedLog log;
-				log.out << std::format(
-					"getTileDescription: too many things, posX={}, posY={}, posZ={}, stackpos={}",
-					position.x, position.y, position.z, stackPos
-				);
+				log.out << std::format("getTileDescription: too many things, posX={}, posY={}, posZ={}, stackpos={}",
+				                       position.x, position.y, position.z, stackPos);
 			}
 		}
 
@@ -1039,14 +1026,12 @@ int getTileDescription(NetworkMessage& msg, const Position& position) {
 }
 
 // [SYNC] extractGetFloorDescription
-int getFloorDescription(NetworkMessage &msg, int positionX, int positionY, int positionZ, int width, int height, int offset, int skip) {
+int getFloorDescription(NetworkMessage& msg, int positionX, int positionY, int positionZ, int width, int height,
+                        int offset, int skip) {
 	for (auto x = 0; x < width; ++x) {
 		for (auto y = 0; y < height; ++y) {
-			const Position tilePos(
-				static_cast<uint16_t>(positionX + x + offset),
-				static_cast<uint16_t>(positionY + y + offset),
-				static_cast<uint8_t>(positionZ)
-			);
+			const Position tilePos(static_cast<uint16_t>(positionX + x + offset),
+			                       static_cast<uint16_t>(positionY + y + offset), static_cast<uint8_t>(positionZ));
 
 			if (skip == 0) {
 				skip = getTileDescription(msg, tilePos);
@@ -1059,7 +1044,7 @@ int getFloorDescription(NetworkMessage &msg, int positionX, int positionY, int p
 	return skip;
 }
 
-void getMapDescription(int positionX, int positionY, int positionZ, int width, int height, NetworkMessage &msg) {
+void getMapDescription(int positionX, int positionY, int positionZ, int width, int height, NetworkMessage& msg) {
 	int startPositionZ;
 	int endPositionZ;
 	int positionZStep;
@@ -1092,11 +1077,9 @@ void serverSendLoginOrPendingState(NetworkMessage& msg, bool printLog = true) {
 	try {
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- NO PAYLOAD.",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- NO PAYLOAD.",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 
 	} catch (const std::exception& e) {
@@ -1115,12 +1098,10 @@ void serverSendGmActions(NetworkMessage& msg, bool printLog = true) {
 			const std::string sessionUuid = msg.getString();
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- sessionUuid: '{}'",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					sessionUuid
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- sessionUuid: '{}'",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+				                       sessionUuid);
 			}
 			return;
 		}
@@ -1136,12 +1117,9 @@ void serverSendGmActions(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- reasons: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				reasonCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- reasons: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), reasonCount);
 		}
 
 		for (auto i = 0; i < reasonCount; ++i) {
@@ -1162,11 +1140,9 @@ void serverSendEnterGame(NetworkMessage& msg, bool printLog = true) {
 	try {
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- NO PAYLOAD.",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()),msg.getOpcodeName()
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- NO PAYLOAD.",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 
 	} catch (const std::exception& e) {
@@ -1180,12 +1156,9 @@ void serverSendUpdateNeeded(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- url: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				url
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- url: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), url);
 		}
 
 	} catch (const std::exception& e) {
@@ -1211,18 +1184,15 @@ void serverSendLoginError(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- message: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				message
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- message: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), message);
 			if (hasReason) {
-				log.out << std::format(
-					"\n--- reason: {} ({})",
-					static_cast<unsigned>(reason),
-					reason == 0 ? "Default" : reason == 1 ? "Notice" : reason == 2 ? "Outdated" : "Unknown"
-				);
+				log.out << std::format("\n--- reason: {} ({})", static_cast<unsigned>(reason),
+				                       reason == 0   ? "Default"
+				                       : reason == 1 ? "Notice"
+				                       : reason == 2 ? "Outdated"
+				                                     : "Unknown");
 			}
 		}
 
@@ -1238,12 +1208,10 @@ void serverSendLoginWait(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- message: '{}', time: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				message, time
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- message: '{}', time: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), message,
+			                       time);
 		}
 
 	} catch (const std::exception& e) {
@@ -1272,13 +1240,12 @@ void serverSendLoginSuccess(NetworkMessage& msg, bool printLog = true) {
 		if (printLog) {
 			GreenLog log;
 			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- playerId: {}, beat: {}, speedLaw: ({}, {}, {})"
-				"\n--- canChangePvpFrame: {}, expertMode: {}, storeUrl: '{}', coinPacket: {}, exivaButtonEnabled: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				playerId, serverBeat, speedA, speedB, speedC,
-				canChangePvpFrame, expertModeEnabled, storeImagesUrl, coinPacketSize, exivaButtonEnabled ? "enabled" : "disabled"
-			);
+			    "[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			    "\n--- playerId: {}, beat: {}, speedLaw: ({}, {}, {})"
+			    "\n--- canChangePvpFrame: {}, expertMode: {}, storeUrl: '{}', coinPacket: {}, exivaButtonEnabled: {}",
+			    msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), playerId, serverBeat, speedA,
+			    speedB, speedC, canChangePvpFrame, expertModeEnabled, storeImagesUrl, coinPacketSize,
+			    exivaButtonEnabled ? "enabled" : "disabled");
 		}
 
 	} catch (const std::exception& e) {
@@ -1292,12 +1259,9 @@ void serverSendSessionEnd(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- reason: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				reason
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- reason: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), reason);
 		}
 
 	} catch (const std::exception& e) {
@@ -1312,12 +1276,10 @@ void serverSendStoreButtonIndicators(NetworkMessage& msg, bool printLog = true) 
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- saleBannerVisible: {}, newBannerVisible: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				saleBannerVisible, newBannerVisible
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- saleBannerVisible: {}, newBannerVisible: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       saleBannerVisible, newBannerVisible);
 		}
 
 	} catch (const std::exception& e) {
@@ -1332,12 +1294,10 @@ void serverSendBugReport(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- bug report: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				bugReport ? "enabled" : "disabled"
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- bug report: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       bugReport ? "enabled" : "disabled");
 		}
 
 	} catch (const std::exception& e) {
@@ -1361,12 +1321,10 @@ void serverSendLoginChallenge(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- timestamp: {}, random: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				timestamp, randomNumber
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- timestamp: {}, random: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), timestamp,
+			                       randomNumber);
 		}
 
 	} catch (const std::exception& e) {
@@ -1383,7 +1341,7 @@ void serverSendDeath(NetworkMessage& msg, bool printLog = true) {
 		//   >= 1281             canUseDeathRedemption U8
 		const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
 
-		uint8_t deathType = 0; // Otc::DeathRegular
+		uint8_t deathType = 0;  // Otc::DeathRegular
 		if (protocolVersion >= 1055) {
 			deathType = msg.getU8();
 		}
@@ -1400,14 +1358,11 @@ void serverSendDeath(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- type: {}, penalty: {}, redemption: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				deathType,
-				penalty.has_value() ? std::to_string(*penalty) : "n/a",
-				canUseRedemption.has_value() ? std::to_string(*canUseRedemption) : "n/a"
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- type: {}, penalty: {}, redemption: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), deathType,
+			                       penalty.has_value() ? std::to_string(*penalty) : "n/a",
+			                       canUseRedemption.has_value() ? std::to_string(*canUseRedemption) : "n/a");
 		}
 
 	} catch (const std::exception& e) {
@@ -1421,12 +1376,9 @@ void serverSendSupplyStash(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- items: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				itemsSize
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- items: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), itemsSize);
 		}
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
@@ -1439,10 +1391,8 @@ void serverSendSupplyStash(NetworkMessage& msg, bool printLog = true) {
 				std::string itemNameDatabase = db.getItemName(itemId);
 
 				GreenLog log;
-				log.out << std::format(
-					"- [{}]: itemId: {} (itemNameDatabase: '{}'), itemCount: {}",
-					i + 1, itemId, itemNameDatabase, itemCount
-				);
+				log.out << std::format("- [{}]: itemId: {} (itemNameDatabase: '{}'), itemCount: {}", i + 1, itemId,
+				                       itemNameDatabase, itemCount);
 			}
 		}
 
@@ -1458,12 +1408,10 @@ void serverSendSpecialContainer(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- stash: {}, market: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				supplyStashAvailable, marketAvailable
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- stash: {}, market: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       supplyStashAvailable, marketAvailable);
 		}
 
 	} catch (const std::exception& e) {
@@ -1481,12 +1429,10 @@ void serverSendPartyAnalyzer(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- start: {}, leader: {}, lootType: {}, members: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				startTime, leaderId, lootType, memberCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- start: {}, leader: {}, lootType: {}, members: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), startTime,
+			                       leaderId, lootType, memberCount);
 		}
 
 		ttrace::web::CapturedPartyAnalyzerEvent partyEvent;
@@ -1506,10 +1452,8 @@ void serverSendPartyAnalyzer(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- Member [{}]: id = {}, online = {}, loot = {}, supply = {}, damage = {}, healing = {}",
-					i + 1, memberId, isOnline, lootPrice, supplyPrice, damage, healing
-				);
+				log.out << std::format("- Member [{}]: id = {}, online = {}, loot = {}, supply = {}, damage = {}, healing = {}",
+				                       i + 1, memberId, isOnline, lootPrice, supplyPrice, damage, healing);
 			}
 		}
 
@@ -1548,12 +1492,9 @@ void serverSendTeamFinderLeader(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- reset: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				reset
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- reset: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), reset);
 		}
 
 		if (reset != 0) {
@@ -1570,42 +1511,39 @@ void serverSendTeamFinderLeader(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"--- minLevel: {}, maxLevel: {}, vocationIDs: {}, teamSlots: {}, freeSlots: {}"
-				"\n--- timestamp: {}, teamType: {}",
-				minLevel, maxLevel, vocationIDs, teamSlots, freeSlots,
-				timestamp, teamType
-			);
+			log.out << std::format("--- minLevel: {}, maxLevel: {}, vocationIDs: {}, teamSlots: {}, freeSlots: {}"
+			                       "\n--- timestamp: {}, teamType: {}",
+			                       minLevel, maxLevel, vocationIDs, teamSlots, freeSlots, timestamp, teamType);
 		}
 
 		switch (teamType) {
-			case 1: {
-				uint16_t bossID = msg.getU16();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- teamType: Boss Hunt, bossID: {}", bossID);
-				}
-				break;
+		case 1: {
+			uint16_t bossID = msg.getU16();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- teamType: Boss Hunt, bossID: {}", bossID);
 			}
-			case 2: {
-				uint16_t huntType = msg.getU16();
-				uint16_t huntArea = msg.getU16();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- teamType: Hunt, huntType: {}, huntArea: {}", huntType, huntArea);
-				}
-				break;
+			break;
+		}
+		case 2: {
+			uint16_t huntType = msg.getU16();
+			uint16_t huntArea = msg.getU16();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- teamType: Hunt, huntType: {}, huntArea: {}", huntType, huntArea);
 			}
-			case 3: {
-				uint16_t questID = msg.getU16();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- teamType: Quest, questID: {}", questID);
-				}
-				break;
+			break;
+		}
+		case 3: {
+			uint16_t questID = msg.getU16();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- teamType: Quest, questID: {}", questID);
 			}
-			default:
-				break;
+			break;
+		}
+		default:
+			break;
 		}
 
 		// Membros (inclui o lider)
@@ -1619,10 +1557,8 @@ void serverSendTeamFinderLeader(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- Member [{}]: guid = {}, name = '{}', level = {}, vocation = {}, status = {}",
-					i + 1, memberGUID, memberName, memberLevel, memberVocation, memberStatus
-				);
+				log.out << std::format("- Member [{}]: guid = {}, name = '{}', level = {}, vocation = {}, status = {}", i + 1,
+				                       memberGUID, memberName, memberLevel, memberVocation, memberStatus);
 			}
 		}
 
@@ -1638,12 +1574,10 @@ void serverSendTeamFinderList(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- throttled: {}, teamCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				throttled, teamCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- throttled: {}, teamCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), throttled,
+			                       teamCount);
 		}
 
 		for (auto i = 0; i < teamCount; ++i) {
@@ -1660,39 +1594,38 @@ void serverSendTeamFinderList(NetworkMessage& msg, bool printLog = true) {
 			if (printLog) {
 				GreenLog log;
 				log.out << std::format(
-					"- Team [{}]: leader = '{}' (guid: {}), level: {}-{}, vocIDs: {}, slots: {}/{}, timestamp: {}",
-					i + 1, leaderName, leaderGUID, minLevel, maxLevel, vocationIDs, currentMembers, teamSlots, timestamp
-				);
+				    "- Team [{}]: leader = '{}' (guid: {}), level: {}-{}, vocIDs: {}, slots: {}/{}, timestamp: {}", i + 1,
+				    leaderName, leaderGUID, minLevel, maxLevel, vocationIDs, currentMembers, teamSlots, timestamp);
 			}
 
 			switch (teamType) {
-				case 1: {
-					uint16_t bossID = msg.getU16();
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("  --- teamType: Boss Hunt, bossID: {}", bossID);
-					}
-					break;
+			case 1: {
+				uint16_t bossID = msg.getU16();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("  --- teamType: Boss Hunt, bossID: {}", bossID);
 				}
-				case 2: {
-					uint16_t huntType = msg.getU16();
-					uint16_t huntArea = msg.getU16();
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("  --- teamType: Hunt, huntType: {}, huntArea: {}", huntType, huntArea);
-					}
-					break;
+				break;
+			}
+			case 2: {
+				uint16_t huntType = msg.getU16();
+				uint16_t huntArea = msg.getU16();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("  --- teamType: Hunt, huntType: {}, huntArea: {}", huntType, huntArea);
 				}
-				case 3: {
-					uint16_t questID = msg.getU16();
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("  --- teamType: Quest, questID: {}", questID);
-					}
-					break;
+				break;
+			}
+			case 3: {
+				uint16_t questID = msg.getU16();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("  --- teamType: Quest, questID: {}", questID);
 				}
-				default:
-					break;
+				break;
+			}
+			default:
+				break;
 			}
 
 			uint8_t playerStatus = msg.getU8();
@@ -1714,12 +1647,10 @@ void serverSendExtendedOpcode(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- extOpcode: {}, bufferLen: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				opcode, buffer.length()
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- extOpcode: {}, bufferLen: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), opcode,
+			                       buffer.length());
 		}
 
 	} catch (const std::exception& e) {
@@ -1734,12 +1665,10 @@ void serverSendChangeMapAwareRange(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- xRange: {}, yRange: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				xRange, yRange
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- xRange: {}, yRange: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), xRange,
+			                       yRange);
 		}
 
 	} catch (const std::exception& e) {
@@ -1754,12 +1683,10 @@ void serverSendAttachedEffect(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, effectId: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, effectId
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, effectId: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       effectId);
 		}
 
 	} catch (const std::exception& e) {
@@ -1774,12 +1701,10 @@ void serverSendDetachEffect(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, effectId: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, effectId
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, effectId: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       effectId);
 		}
 
 	} catch (const std::exception& e) {
@@ -1794,12 +1719,10 @@ void serverSendCreatureShader(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, shaderName: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, shaderName
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, shaderName: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       shaderName);
 		}
 
 	} catch (const std::exception& e) {
@@ -1813,12 +1736,9 @@ void serverSendMapShader(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- shaderName: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				shaderName
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- shaderName: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), shaderName);
 		}
 
 	} catch (const std::exception& e) {
@@ -1833,12 +1753,10 @@ void serverSendCreatureTyping(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, isTyping: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, isTyping
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, isTyping: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       isTyping);
 		}
 
 	} catch (const std::exception& e) {
@@ -1853,7 +1771,8 @@ void serverSendFeatures(NetworkMessage& msg, bool printLog = true) {
 		uint16_t featureCount = msg.getU16();
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format("[SERVER][OTC_FEATURES][Opcode: 0x{:02X}] CUSTOM OTClient features count: {}", msg.getOpcode(), featureCount);
+			log.out << std::format("[SERVER][OTC_FEATURES][Opcode: 0x{:02X}] CUSTOM OTClient features count: {}",
+			                       msg.getOpcode(), featureCount);
 		}
 
 		for (int i = 0; i < featureCount; ++i) {
@@ -1886,7 +1805,8 @@ void serverSendFeatures(NetworkMessage& msg, bool printLog = true) {
 			{
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("[OTC] CUSTOM Feature[{}]: ID={} ({}) enabled={}", i, featureId, featureName, enabled != 0);
+					log.out << std::format("[OTC] CUSTOM Feature[{}]: ID={} ({}) enabled={}", i, featureId, featureName,
+					                       enabled != 0);
 				}
 			}
 		}
@@ -1894,7 +1814,8 @@ void serverSendFeatures(NetworkMessage& msg, bool printLog = true) {
 		{
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format("[SERVER][OTC_FEATURES] Total CUSTOM OTClient features enabled: {}", otcFeatureManager.getEnabledCount());
+				log.out << std::format("[SERVER][OTC_FEATURES] Total CUSTOM OTClient features enabled: {}",
+				                       otcFeatureManager.getEnabledCount());
 			}
 		}
 	} catch (const std::exception& e) {
@@ -1904,13 +1825,10 @@ void serverSendFeatures(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendFloorDescription(NetworkMessage& msg, bool printLog = true) {
 	try {
-
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
+			                       static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 
 		while (msg.getBufferPosition() < msg.getLength()) {
@@ -1935,15 +1853,13 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			MagentaLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- taskBoardType: {} ({})",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				taskBoardTypeName, taskBoardType
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- taskBoardType: {} ({})",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       taskBoardTypeName, taskBoardType);
 		}
 
-		if (taskBoardType == 0) { // bounty task
+		if (taskBoardType == 0) {  // bounty task
 			const uint8_t creatureListSize = msg.getU8();
 
 			if (printLog) {
@@ -1964,14 +1880,11 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 				if (printLog) {
 					std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
 					MagentaLog log;
-					log.out << std::format(
-						"\n-- [{}] raceId: {} ({}), requiredKills: {}, rewardExp: {}"
-						"\n-- rewardBountyPoints: {}, currentKills: {}"
-						"\n-- claimRewardType: {}, taskGrade: {}",
-						index, raceId, creatureName, requiredKills, rewardExp,
-						rewardBountyPoints, currentKills,
-						claimRewardType, taskGrade
-					);
+					log.out << std::format("\n-- [{}] raceId: {} ({}), requiredKills: {}, rewardExp: {}"
+					                       "\n-- rewardBountyPoints: {}, currentKills: {}"
+					                       "\n-- claimRewardType: {}, taskGrade: {}",
+					                       index, raceId, creatureName, requiredKills, rewardExp, rewardBountyPoints,
+					                       currentKills, claimRewardType, taskGrade);
 				}
 			}
 
@@ -1981,7 +1894,8 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				MagentaLog log;
-				log.out << std::format("\n--- rerollTasks: {}, rerollMode: {}, taskDifficulty: {}\n", rerollTasks, rerollMode, taskDifficulty);
+				log.out << std::format("\n--- rerollTasks: {}, rerollMode: {}, taskDifficulty: {}\n", rerollTasks, rerollMode,
+				                       taskDifficulty);
 			}
 
 			const uint8_t bountyTalismanBonuses = 4;
@@ -1995,9 +1909,8 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 				if (printLog) {
 					MagentaLog log;
 					log.out << std::format(
-						"-- [{}] multiplier1: {}, multiplier2: {}, isActivedUpgrade: {}, bountyPointsToUpgrade: {}",
-						i + 1, multiplier1, multiplier2, isActivedUpgrade, bountyPointsToUpgrade
-					);
+					    "-- [{}] multiplier1: {}, multiplier2: {}, isActivedUpgrade: {}, bountyPointsToUpgrade: {}", i + 1,
+					    multiplier1, multiplier2, isActivedUpgrade, bountyPointsToUpgrade);
 				}
 			}
 
@@ -2015,14 +1928,12 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 
 				if (printLog) {
 					MagentaLog log;
-					log.out << std::format(
-						"-- [{}] listMode: {}, preferredMonsterRaceId: {}, unwantedMonsterRaceId: {}",
-						i + 1, listMode, preferredMonsterRaceId, unwantedMonsterRaceId
-					);
+					log.out << std::format("-- [{}] listMode: {}, preferredMonsterRaceId: {}, unwantedMonsterRaceId: {}", i + 1,
+					                       listMode, preferredMonsterRaceId, unwantedMonsterRaceId);
 				}
 			}
 
-		} else if (taskBoardType == 1) { // 1 = weekly task
+		} else if (taskBoardType == 1) {  // 1 = weekly task
 
 			// Tarefas de Abate
 
@@ -2048,14 +1959,10 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 
 				if (printLog) {
 					auto& assetProvider = ttrace::extractor::AssetDataProvider::getInstance();
-					std::string creatureName = assetProvider.hasStaticData()
-						? assetProvider.getMonsterNameByRaceId(raceId)
-						: "";
+					std::string creatureName = assetProvider.hasStaticData() ? assetProvider.getMonsterNameByRaceId(raceId) : "";
 					MagentaLog log;
-					log.out << std::format(
-						"-- [{}] raceId: {} ({}) = {}/{} kills",
-						i + 1, raceId, creatureName.empty() ? "unknown" : creatureName, currentKills, totalKills
-					);
+					log.out << std::format("-- [{}] raceId: {} ({}) = {}/{} kills", i + 1, raceId,
+					                       creatureName.empty() ? "unknown" : creatureName, currentKills, totalKills);
 				}
 			}
 
@@ -2083,12 +1990,10 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 					std::string itemNameDatabase = itemDb.getItemName(itemId);
 
 					MagentaLog log;
-					log.out << std::format(
-						"\n-- [{}] itemId: {} (itemNameDatabase: '{}'), unknownU8_1: {}, unknownU8_2: {}"
-						"\n-- totalItems: {}, collectedItems: {}, isDelivered: {}",
-						index, itemId, itemNameDatabase, unknownU8_1, unknownU8_2,
-						totalItems, collectedItems, isDelivered
-					);
+					log.out << std::format("\n-- [{}] itemId: {} (itemNameDatabase: '{}'), unknownU8_1: {}, unknownU8_2: {}"
+					                       "\n-- totalItems: {}, collectedItems: {}, isDelivered: {}",
+					                       index, itemId, itemNameDatabase, unknownU8_1, unknownU8_2, totalItems, collectedItems,
+					                       isDelivered);
 				}
 			}
 
@@ -2099,10 +2004,8 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				MagentaLog log;
-				log.out << std::format(
-					"\n--- killTaskMultiplier: {}, killTaskRewardExp: {}, deliveryTaskRewardExp: {}",
-					killTaskMultiplier, killTaskRewardExp, deliveryTaskRewardExp
-				);
+				log.out << std::format("\n--- killTaskMultiplier: {}, killTaskRewardExp: {}, deliveryTaskRewardExp: {}",
+				                       killTaskMultiplier, killTaskRewardExp, deliveryTaskRewardExp);
 			}
 
 			const uint8_t completedKillTasks = msg.getU8();
@@ -2120,17 +2023,15 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				MagentaLog log;
-				log.out << std::format(
-					"\n--- completedKillTasks: {}, completedDeliveryTasks: {}, weeklyProgressFinished: {}"
-					"\n--- weeklyProgressDifficulty: {}, timestamp: {}"
-					"\n--- hasWeeklyTaskExpansion: {}, rewardHuntingTasksPoints: {}, rewardSoulseals: {}",
-					completedKillTasks, completedDeliveryTasks, weeklyProgressFinished,
-					weeklyProgressDifficulty, timestamp,
-					hasWeeklyTaskExpansion, rewardHuntingTasksPoints, rewardSoulseals
-				);
+				log.out << std::format("\n--- completedKillTasks: {}, completedDeliveryTasks: {}, weeklyProgressFinished: {}"
+				                       "\n--- weeklyProgressDifficulty: {}, timestamp: {}"
+				                       "\n--- hasWeeklyTaskExpansion: {}, rewardHuntingTasksPoints: {}, rewardSoulseals: {}",
+				                       completedKillTasks, completedDeliveryTasks, weeklyProgressFinished,
+				                       weeklyProgressDifficulty, timestamp, hasWeeklyTaskExpansion, rewardHuntingTasksPoints,
+				                       rewardSoulseals);
 			}
 
-		} else if (taskBoardType == 2) { // 2 = Hunt Task Shop
+		} else if (taskBoardType == 2) {  // 2 = Hunt Task Shop
 
 			const uint8_t huntingTaskShopListSize = msg.getU8();
 
@@ -2140,7 +2041,8 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 			}
 
 			for (auto i = 0; i < huntingTaskShopListSize; ++i) {
-				const uint8_t offerType = msg.getU8(); // 0 = item// 2 = outfit // 1 = mount // 3 = item double // 4 = bonus promotion
+				const uint8_t offerType =
+				    msg.getU8();  // 0 = item// 2 = outfit // 1 = mount // 3 = item double // 4 = bonus promotion
 				if (offerType == 4) {
 					const uint16_t offerAlreadyPurchased = msg.getU16();
 					const uint32_t offerValue = msg.getU32();
@@ -2149,17 +2051,14 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 					if (printLog) {
 						MagentaLog log;
 						log.out << std::format(
-							"--- [{}] offerType: {}, offerName: 'Bonus Promotion Points', offerAlreadyPurchased: {}"
-							"\n--- offerValue: {}, buttonBuyMode: {}",
-							i + 1, offerType, offerAlreadyPurchased,
-							offerValue, buttonBuyMode
-						);
+						    "--- [{}] offerType: {}, offerName: 'Bonus Promotion Points', offerAlreadyPurchased: {}"
+						    "\n--- offerValue: {}, buttonBuyMode: {}",
+						    i + 1, offerType, offerAlreadyPurchased, offerValue, buttonBuyMode);
 					}
 				} else {
-
 					const std::string offerName = msg.getString();
 					const std::string offerDescription = msg.getString();
-					const uint32_t looktypeOrItemId = msg.getU32(); 
+					const uint32_t looktypeOrItemId = msg.getU32();
 
 					uint8_t addon = 0;
 					std::string extraAddon;
@@ -2181,20 +2080,18 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 					if (printLog) {
 						MagentaLog log;
 						log.out << std::format(
-							"--- [{}] offerType: {}, offerName: '{}', offerDescription: '{}', looktypeOrItemId: {}{}"
-							"\n--- {}offerValue: {}, buttonBuyMode: {}",
-							i + 1, offerType, offerName, offerDescription, looktypeOrItemId, extraItem,
-							extraAddon, offerValue, buttonBuyMode
-						);
+						    "--- [{}] offerType: {}, offerName: '{}', offerDescription: '{}', looktypeOrItemId: {}{}"
+						    "\n--- {}offerValue: {}, buttonBuyMode: {}",
+						    i + 1, offerType, offerName, offerDescription, looktypeOrItemId, extraItem, extraAddon, offerValue,
+						    buttonBuyMode);
 					}
 				}
 			}
 
 		} else {
-			throw std::runtime_error(std::format(
-				"Unknown SERVER_TASK_BOARD taskBoardType: {} (0x{:02X}) - cannot determine packet length",
-				static_cast<unsigned>(taskBoardType), taskBoardType
-			));
+			throw std::runtime_error(
+			    std::format("Unknown SERVER_TASK_BOARD taskBoardType: {} (0x{:02X}) - cannot determine packet length",
+			                static_cast<unsigned>(taskBoardType), taskBoardType));
 		}
 
 	} catch (const std::exception& e) {
@@ -2213,12 +2110,10 @@ void serverSendWeaponProficiencyExperience(NetworkMessage& msg, bool printLog = 
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- itemId: {} (itemNameDatabase: '{}'), experience: {}, UNKNOWN: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				itemId, itemNameDatabase, experience, UNKNOWN
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- itemId: {} (itemNameDatabase: '{}'), experience: {}, UNKNOWN: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), itemId,
+			                       itemNameDatabase, experience, UNKNOWN);
 		}
 
 	} catch (const std::exception& e) {
@@ -2232,34 +2127,29 @@ void serverSendImbuementDurations(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- itemCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				itemCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- itemCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), itemCount);
 		}
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
 
 		for (auto i = 0; i < itemCount; ++i) {
-			const uint8_t equipSlot = msg.getU8(); // equipment slot
+			const uint8_t equipSlot = msg.getU8();  // equipment slot
 			uint16_t itemId = getItem(0, msg);
 
-			const uint8_t slotsCount = msg.getU8(); // total imbuement slots on item
+			const uint8_t slotsCount = msg.getU8();  // total imbuement slots on item
 
 			if (printLog) {
 				std::string itemNameDatabase = db.getItemName(itemId);
 
 				GreenLog log;
-				log.out << std::format(
-					"-- [Item {}] itemId: {} (itemNameDatabase: {}), equipSlot: {}, imbuementSlots: {}",
-					i, itemId, itemNameDatabase, equipSlot, slotsCount
-				);
+				log.out << std::format("-- [Item {}] itemId: {} (itemNameDatabase: {}), equipSlot: {}, imbuementSlots: {}", i,
+				                       itemId, itemNameDatabase, equipSlot, slotsCount);
 			}
 
 			for (auto slotIndex = 0; slotIndex < slotsCount; ++slotIndex) {
-				const bool slotImbued = msg.getBool(); // 0 = empty, 1 = imbued
+				const bool slotImbued = msg.getBool();  // 0 = empty, 1 = imbued
 				if (!slotImbued) {
 					if (printLog) {
 						GreenLog log;
@@ -2270,14 +2160,12 @@ void serverSendImbuementDurations(NetworkMessage& msg, bool printLog = true) {
 				const std::string imbuementName = msg.getString();
 				const uint16_t iconId = msg.getU16();
 				const uint32_t duration = msg.getU32();
-				const uint8_t state = msg.getU8(); // 0 = paused, 1 = decaying
+				const uint8_t state = msg.getU8();  // 0 = paused, 1 = decaying
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"- [Slot {}] name: '{}', iconId: {}, duration: {}s, state: {} ({})",
-						slotIndex, imbuementName, iconId, duration, state, state == 1 ? "decaying" : "paused"
-					);
+					log.out << std::format("- [Slot {}] name: '{}', iconId: {}, duration: {}s, state: {} ({})", slotIndex,
+					                       imbuementName, iconId, duration, state, state == 1 ? "decaying" : "paused");
 				}
 			}
 		}
@@ -2299,14 +2187,11 @@ void serverSendPassiveCooldown(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- passiveId: {}, cooldownType: {}"
-					"\n--- currentCooldown: {}, maxCooldown: {}, canDecay: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					passiveId, cooldownType,
-					currentCooldown, maxCooldown, canDecay
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- passiveId: {}, cooldownType: {}"
+				                       "\n--- currentCooldown: {}, maxCooldown: {}, canDecay: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), passiveId,
+				                       cooldownType, currentCooldown, maxCooldown, canDecay);
 			}
 		} else if (cooldownType == 1) {
 			uint8_t unknown1 = msg.getU8();
@@ -2314,24 +2199,19 @@ void serverSendPassiveCooldown(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- passiveId: {}, cooldownType: {}"
-					"\n--- unknown1: {}, unknown2: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					passiveId, cooldownType,
-					unknown1, unknown2
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- passiveId: {}, cooldownType: {}"
+				                       "\n--- unknown1: {}, unknown2: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), passiveId,
+				                       cooldownType, unknown1, unknown2);
 			}
 		} else {
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- passiveId: {}, cooldownType: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					passiveId, cooldownType
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- passiveId: {}, cooldownType: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), passiveId,
+				                       cooldownType);
 			}
 		}
 
@@ -2347,19 +2227,18 @@ void serverSendOpenWheel(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- playerId: {}, canOpenWheel: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				playerId, canOpenWheel
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- playerId: {}, canOpenWheel: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), playerId,
+			                       canOpenWheel);
 		}
 
 		if (!canOpenWheel) {
 			return;
 		}
 
-		const uint8_t wheelOption = msg.getU8(); // 0: Cannot change points / 1: Can increase and decrease points. / 2: Can increase points but cannot decrease id.
+		const uint8_t wheelOption =
+		    msg.getU8();  // 0: Cannot change points / 1: Can increase and decrease points. / 2: Can increase points but cannot decrease id.
 		const uint8_t vocationId = msg.getU8();
 
 		const uint16_t wheelPoints = msg.getU16();
@@ -2367,20 +2246,15 @@ void serverSendOpenWheel(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"\n--- wheelOption: {}, vocationId: {}, wheelPoints: {}, wheelExtraPoints: {}",
-				wheelOption, vocationId, wheelPoints, wheelExtraPoints
-			);
+			log.out << std::format("\n--- wheelOption: {}, vocationId: {}, wheelPoints: {}, wheelExtraPoints: {}",
+			                       wheelOption, vocationId, wheelPoints, wheelExtraPoints);
 		}
 
 		const uint8_t wheelSlots = 36;
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"\n--- wheelSlots: {}",
-				wheelSlots
-			);
+			log.out << std::format("\n--- wheelSlots: {}", wheelSlots);
 		}
 
 		for (auto i = 0; i < wheelSlots; ++i) {
@@ -2388,10 +2262,7 @@ void serverSendOpenWheel(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"-- [{}] pointsPerSlot: {}",
-					i + 1, pointsPerSlot
-				);
+				log.out << std::format("-- [{}] pointsPerSlot: {}", i + 1, pointsPerSlot);
 			}
 		}
 
@@ -2399,14 +2270,11 @@ void serverSendOpenWheel(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"\n--- unlockedPromotionScrollsSize: {}",
-				unlockedPromotionScrollsSize
-			);
+			log.out << std::format("\n--- unlockedPromotionScrollsSize: {}", unlockedPromotionScrollsSize);
 		}
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
-	
+
 		for (auto i = 0; i < unlockedPromotionScrollsSize; ++i) {
 			const uint16_t itemId = msg.getU16();
 			const uint8_t extraPoints = msg.getU8();
@@ -2415,10 +2283,8 @@ void serverSendOpenWheel(NetworkMessage& msg, bool printLog = true) {
 				std::string itemNameDatabase = db.getItemName(itemId);
 
 				GreenLog log;
-				log.out << std::format(
-					"-- [{}] itemId: {} (itemNameDatabase: {}), extraPoints: {}",
-					i + 1, itemId, itemNameDatabase, extraPoints
-				);
+				log.out << std::format("-- [{}] itemId: {} (itemNameDatabase: {}), extraPoints: {}", i + 1, itemId,
+				                       itemNameDatabase, extraPoints);
 			}
 		}
 
@@ -2429,10 +2295,8 @@ void serverSendOpenWheel(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"\n--- monkQuestExtraPoints: {}, extraPointsFromHuntingTaskShop: {}, activeGemsSize: {}",
-				monkQuestExtraPoints, extraPointsFromHuntingTaskShop, activeGemsSize
-			);
+			log.out << std::format("\n--- monkQuestExtraPoints: {}, extraPointsFromHuntingTaskShop: {}, activeGemsSize: {}",
+			                       monkQuestExtraPoints, extraPointsFromHuntingTaskShop, activeGemsSize);
 		}
 
 		for (auto i = 0; i < activeGemsSize; ++i) {
@@ -2440,10 +2304,7 @@ void serverSendOpenWheel(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"-- [{}] gemIndex: {}",
-					i + 1, gemIndex
-				);
+				log.out << std::format("-- [{}] gemIndex: {}", i + 1, gemIndex);
 			}
 		}
 
@@ -2451,46 +2312,40 @@ void serverSendOpenWheel(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"\n--- revealedGemsSize: {}",
-				revealedGemsSize
-			);
+			log.out << std::format("\n--- revealedGemsSize: {}", revealedGemsSize);
 		}
 
 		for (auto i = 0; i < revealedGemsSize; ++i) {
 			const uint16_t gemIndex = msg.getU16();
 			const bool isLocked = msg.getBool();
-			const uint8_t affinity = msg.getU8(); // 0 = Green, 1 = Red, 2 = Blue, 3 = Purple
-			const uint8_t quality = msg.getU8(); // 0 = Lesser, 1 = Regular, 2 = Greater
+			const uint8_t affinity = msg.getU8();  // 0 = Green, 1 = Red, 2 = Blue, 3 = Purple
+			const uint8_t quality = msg.getU8();   // 0 = Lesser, 1 = Regular, 2 = Greater
 			const uint8_t basicModifier1 = msg.getU8();
 
 			uint8_t basicModifier2 = 0;
-			if (quality >= 1) { // Regular or Greater
+			if (quality >= 1) {  // Regular or Greater
 				basicModifier2 = msg.getU8();
 			}
 
 			uint8_t supremeModifier = 0;
-			if (quality >= 2) { // Greater
+			if (quality >= 2) {  // Greater
 				supremeModifier = msg.getU8();
 			}
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"-- [{}] gemIndex: {}, isLocked: {}, affinity: {}, quality: {}, basicModifier1: {}, basicModifier2: {}, supremeModifier: {}",
-					i + 1, gemIndex, isLocked, affinity, quality, basicModifier1, basicModifier2, supremeModifier
-				);
+				log.out << std::format("-- [{}] gemIndex: {}, isLocked: {}, affinity: {}, quality: {}, basicModifier1: {}, "
+				                       "basicModifier2: {}, supremeModifier: {}",
+				                       i + 1, gemIndex, isLocked, affinity, quality, basicModifier1, basicModifier2,
+				                       supremeModifier);
 			}
 		}
-	
+
 		const uint8_t basicModsSize = msg.getU8();
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"\n--- basicModsSize: {}",
-				basicModsSize
-			);
+			log.out << std::format("\n--- basicModsSize: {}", basicModsSize);
 		}
 
 		for (auto i = 0; i < basicModsSize; ++i) {
@@ -2499,10 +2354,7 @@ void serverSendOpenWheel(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"-- [{}] modPosition: {}, modGrade: {}",
-					i + 1, modPosition, modGrade
-				);
+				log.out << std::format("-- [{}] modPosition: {}, modGrade: {}", i + 1, modPosition, modGrade);
 			}
 		}
 
@@ -2510,10 +2362,7 @@ void serverSendOpenWheel(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"\n--- supremeModsSize: {}",
-				supremeModsSize
-			);
+			log.out << std::format("\n--- supremeModsSize: {}", supremeModsSize);
 		}
 
 		for (auto i = 0; i < supremeModsSize; ++i) {
@@ -2522,10 +2371,7 @@ void serverSendOpenWheel(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"-- [{}] modPosition: {}, modGrade: {}",
-					i + 1, modPosition, modGrade
-				);
+				log.out << std::format("-- [{}] modPosition: {}, modGrade: {}", i + 1, modPosition, modGrade);
 			}
 		}
 
@@ -2564,22 +2410,19 @@ void serverSendBosstiaryData(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- Bane kills: prowess = {}, expertise = {}, mastery = {}"
-				"\n--- Archfoe kills: prowess = {}, expertise = {}, mastery = {}"
-				"\n--- Nemesis kills: prowess = {}, expertise = {}, mastery = {}"
-				"\n--- Bane points: prowess = {}, expertise = {}, mastery = {}"
-				"\n--- Archfoe points: prowess = {}, expertise = {}, mastery = {}"
-				"\n--- Nemesis points: prowess = {}, expertise = {}, mastery = {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				baneProwessKills, baneExpertiseKills, baneMasteryKills,
-				archfoeProwessKills, archfoeExpertiseKills, archfoeMasteryKills,
-				nemesisProwessKills, nemesisExpertiseKills, nemesisMasteryKills,
-				baneProwessPoints, baneExpertisePoints, baneMasteryPoints,
-				archfoeProwessPoints, archfoeExpertisePoints, archfoeMasteryPoints,
-				nemesisProwessPoints, nemesisExpertisePoints, nemesisMasteryPoints
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- Bane kills: prowess = {}, expertise = {}, mastery = {}"
+			                       "\n--- Archfoe kills: prowess = {}, expertise = {}, mastery = {}"
+			                       "\n--- Nemesis kills: prowess = {}, expertise = {}, mastery = {}"
+			                       "\n--- Bane points: prowess = {}, expertise = {}, mastery = {}"
+			                       "\n--- Archfoe points: prowess = {}, expertise = {}, mastery = {}"
+			                       "\n--- Nemesis points: prowess = {}, expertise = {}, mastery = {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       baneProwessKills, baneExpertiseKills, baneMasteryKills, archfoeProwessKills,
+			                       archfoeExpertiseKills, archfoeMasteryKills, nemesisProwessKills, nemesisExpertiseKills,
+			                       nemesisMasteryKills, baneProwessPoints, baneExpertisePoints, baneMasteryPoints,
+			                       archfoeProwessPoints, archfoeExpertisePoints, archfoeMasteryPoints, nemesisProwessPoints,
+			                       nemesisExpertisePoints, nemesisMasteryPoints);
 		}
 
 	} catch (const std::exception& e) {
@@ -2596,12 +2439,10 @@ void serverSendBosstiarySlots(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- playerBossPoints: {}, pointsNextBonus: {}, currentBonus: {}, nextBonus: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				playerBossPoints, pointsNextBonus, currentBonus, nextBonus
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- playerBossPoints: {}, pointsNextBonus: {}, currentBonus: {}, nextBonus: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       playerBossPoints, pointsNextBonus, currentBonus, nextBonus);
 		}
 
 		// Slot 1 do bostiario
@@ -2618,10 +2459,10 @@ void serverSendBosstiarySlots(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- Slot 1: unlocked = {}, bossId = {}, race = {}, kills = {}, lootBonus = {}, killBonus = {}, raceRepeat = {}, removePrice = {}, inactive = {}",
-					slot1Unlocked, bossIdSlot1, bossRace, killCount, lootBonus, killBonus, bossRaceRepeat, removePrice, isInactive
-				);
+				log.out << std::format("- Slot 1: unlocked = {}, bossId = {}, race = {}, kills = {}, lootBonus = {}, killBonus "
+				                       "= {}, raceRepeat = {}, removePrice = {}, inactive = {}",
+				                       slot1Unlocked, bossIdSlot1, bossRace, killCount, lootBonus, killBonus, bossRaceRepeat,
+				                       removePrice, isInactive);
 			}
 		} else if (printLog) {
 			GreenLog log;
@@ -2642,10 +2483,10 @@ void serverSendBosstiarySlots(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- Slot 2: unlocked = {}, bossId = {}, race = {}, kills = {}, lootBonus = {}, killBonus = {}, raceRepeat = {}, removePrice = {}, inactive = {}",
-					slot2Unlocked, bossIdSlot2, bossRace, killCount, lootBonus, killBonus, bossRaceRepeat, removePrice, isInactive
-				);
+				log.out << std::format("- Slot 2: unlocked = {}, bossId = {}, race = {}, kills = {}, lootBonus = {}, killBonus "
+				                       "= {}, raceRepeat = {}, removePrice = {}, inactive = {}",
+				                       slot2Unlocked, bossIdSlot2, bossRace, killCount, lootBonus, killBonus, bossRaceRepeat,
+				                       removePrice, isInactive);
 			}
 		} else if (printLog) {
 			GreenLog log;
@@ -2666,10 +2507,10 @@ void serverSendBosstiarySlots(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- Boosted Slot: unlocked = {}, bossId = {}, race = {}, kills = {}, lootBonus = {}, killBonus = {}, raceRepeat = {}, removePrice = {}, inactive = {}",
-					todaySlotUnlocked, boostedBossId, bossRace, killCount, lootBonus, killBonus, bossRaceRepeat, removePrice, isInactive
-				);
+				log.out << std::format("- Boosted Slot: unlocked = {}, bossId = {}, race = {}, kills = {}, lootBonus = {}, "
+				                       "killBonus = {}, raceRepeat = {}, removePrice = {}, inactive = {}",
+				                       todaySlotUnlocked, boostedBossId, bossRace, killCount, lootBonus, killBonus,
+				                       bossRaceRepeat, removePrice, isInactive);
 			}
 		} else if (printLog) {
 			GreenLog log;
@@ -2709,15 +2550,11 @@ void serverSendClientCheck(NetworkMessage& msg, bool printLog = true) {
 			msg.getU8();
 		}
 
-
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- size: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				size
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- size: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), size);
 		}
 
 	} catch (const std::exception& e) {
@@ -2733,22 +2570,14 @@ void serverSendMapDescription(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- pos: ({}, {}, {})",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				g_centralPosition.x, g_centralPosition.y, g_centralPosition.z
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- pos: ({}, {}, {})",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       g_centralPosition.x, g_centralPosition.y, g_centralPosition.z);
 		}
 
-		getMapDescription(
-			g_centralPosition.x - MAP_RANGE_LEFT,
-			g_centralPosition.y - MAP_RANGE_TOP,
-			g_centralPosition.z,
-			MAP_WIDTH,
-			MAP_HEIGHT,
-			msg
-		);
+		getMapDescription(g_centralPosition.x - MAP_RANGE_LEFT, g_centralPosition.y - MAP_RANGE_TOP, g_centralPosition.z,
+		                  MAP_WIDTH, MAP_HEIGHT, msg);
 
 	} catch (const std::exception& e) {
 		logException(msg, e);
@@ -2762,22 +2591,14 @@ void serverSendMapMoveNorth(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- pos: ({}, {}, {}) [from central position]",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				g_centralPosition.x, g_centralPosition.y, g_centralPosition.z
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- pos: ({}, {}, {}) [from central position]",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       g_centralPosition.x, g_centralPosition.y, g_centralPosition.z);
 		}
 
-		getMapDescription(
-			g_centralPosition.x - MAP_RANGE_LEFT,
-			g_centralPosition.y - MAP_RANGE_TOP,
-			g_centralPosition.z,
-			MAP_WIDTH,
-			1,
-			msg
-		);
+		getMapDescription(g_centralPosition.x - MAP_RANGE_LEFT, g_centralPosition.y - MAP_RANGE_TOP, g_centralPosition.z,
+		                  MAP_WIDTH, 1, msg);
 
 	} catch (const std::exception& e) {
 		logException(msg, e);
@@ -2791,22 +2612,14 @@ void serverSendMapMoveEast(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- pos: ({}, {}, {}) [from central position]",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				g_centralPosition.x, g_centralPosition.y, g_centralPosition.z
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- pos: ({}, {}, {}) [from central position]",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       g_centralPosition.x, g_centralPosition.y, g_centralPosition.z);
 		}
 
-		getMapDescription(
-			g_centralPosition.x + MAP_RANGE_RIGHT,
-			g_centralPosition.y - MAP_RANGE_TOP,
-			g_centralPosition.z,
-			1,
-			MAP_HEIGHT,
-			msg
-		);
+		getMapDescription(g_centralPosition.x + MAP_RANGE_RIGHT, g_centralPosition.y - MAP_RANGE_TOP, g_centralPosition.z,
+		                  1, MAP_HEIGHT, msg);
 
 	} catch (const std::exception& e) {
 		logException(msg, e);
@@ -2820,22 +2633,14 @@ void serverSendMapMoveSouth(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- pos: ({}, {}, {}) [from central position]",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				g_centralPosition.x, g_centralPosition.y, g_centralPosition.z
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- pos: ({}, {}, {}) [from central position]",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       g_centralPosition.x, g_centralPosition.y, g_centralPosition.z);
 		}
 
-		getMapDescription(
-			g_centralPosition.x - MAP_RANGE_LEFT,
-			g_centralPosition.y + MAP_RANGE_BOTTOM,
-			g_centralPosition.z,
-			MAP_WIDTH,
-			1,
-			msg
-		);
+		getMapDescription(g_centralPosition.x - MAP_RANGE_LEFT, g_centralPosition.y + MAP_RANGE_BOTTOM, g_centralPosition.z,
+		                  MAP_WIDTH, 1, msg);
 
 	} catch (const std::exception& e) {
 		logException(msg, e);
@@ -2849,22 +2654,14 @@ void serverSendMapMoveWest(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- pos: ({}, {}, {}) [from central position]",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				g_centralPosition.x, g_centralPosition.y, g_centralPosition.z
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- pos: ({}, {}, {}) [from central position]",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       g_centralPosition.x, g_centralPosition.y, g_centralPosition.z);
 		}
 
-		getMapDescription(
-			g_centralPosition.x - MAP_RANGE_LEFT,
-			g_centralPosition.y - MAP_RANGE_TOP,
-			g_centralPosition.z,
-			1,
-			MAP_HEIGHT,
-			msg
-		);
+		getMapDescription(g_centralPosition.x - MAP_RANGE_LEFT, g_centralPosition.y - MAP_RANGE_TOP, g_centralPosition.z, 1,
+		                  MAP_HEIGHT, msg);
 
 	} catch (const std::exception& e) {
 		logException(msg, e);
@@ -2877,12 +2674,10 @@ void serverSendUpdateTile(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- position: ({}, {}, {})",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				position.x, position.y, position.z
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- position: ({}, {}, {})",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), position.x,
+			                       position.y, position.z);
 		}
 
 		getTileDescription(msg, position);
@@ -2905,12 +2700,10 @@ void serverSendileAddThing(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- pos: ({}, {}, {}), stackPos: {}, thingId: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				pos.x, pos.y, pos.z, stackPos, thingId
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- pos: ({}, {}, {}), stackPos: {}, thingId: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), pos.x, pos.y,
+			                       pos.z, stackPos, thingId);
 		}
 
 	} catch (const std::exception& e) {
@@ -2924,10 +2717,8 @@ void serverSendTileUpdateThing(NetworkMessage& msg, bool printLog = true) {
 	try {
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
+			                       static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 
 		uint16_t x = msg.getU16();
@@ -2942,10 +2733,7 @@ void serverSendTileUpdateThing(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- pos: ({}, {}, {}), stack: {}",
-					position.x, position.y, position.z, stackPos
-				);
+				log.out << std::format("--- pos: ({}, {}, {}), stack: {}", position.x, position.y, position.z, stackPos);
 			}
 
 		} else {
@@ -2975,10 +2763,8 @@ void serverSendTileRemoveThing(NetworkMessage& msg, bool printLog = true) {
 	try {
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
+			                       static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 
 		uint16_t x = msg.getU16();
@@ -2991,10 +2777,7 @@ void serverSendTileRemoveThing(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- pos: ({}, {}, {}), stack: {}",
-					position.x, position.y, position.z, stackPos
-				);
+				log.out << std::format("--- pos: ({}, {}, {}), stack: {}", position.x, position.y, position.z, stackPos);
 			}
 
 		} else {
@@ -3019,10 +2802,8 @@ void serverSendMoveCreature(NetworkMessage& msg, bool printLog = true) {
 	try {
 		if (printLog) {
 			GreenLog log1;
-			log1.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-			);
+			log1.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
+			                        static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 
 		uint16_t x = msg.getU16();
@@ -3035,10 +2816,7 @@ void serverSendMoveCreature(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log2;
-				log2.out << std::format(
-					"--- pos: ({}, {}, {}), stack: {}",
-					position.x, position.y, position.z, stackPos
-				);
+				log2.out << std::format("--- pos: ({}, {}, {}), stack: {}", position.x, position.y, position.z, stackPos);
 			}
 
 		} else {
@@ -3054,10 +2832,7 @@ void serverSendMoveCreature(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log4;
-			log4.out << std::format(
-				"--- newPos: ({}, {}, {})",
-				newPos.x, newPos.y, newPos.z
-			);
+			log4.out << std::format("--- newPos: ({}, {}, {})", newPos.x, newPos.y, newPos.z);
 		}
 
 	} catch (const std::exception& e) {
@@ -3130,27 +2905,15 @@ void serverSendOpenContainer(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- containerId: {}, name: '{}', capacity: {}, parent: {}, searchIcon: {}"
-				"\n--- unlocked: {}, pages: {}, size: {}, firstIndex: {}, items: {}"
-				"\n--- activeCategory: {}, filterCategories: {}, moveable: {}, holding: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				containerId,
-				name,
-				capacity,
-				hasParent,
-				showSearchIcon,
-				isUnlocked,
-				hasPages,
-				containerSize,
-				firstIndex,
-				itemCount,
-				activeCategory,
-				categoriesSize,
-				isMoveable.has_value() ? std::to_string(*isMoveable) : "n/a",
-				isHolding.has_value() ? std::to_string(*isHolding) : "n/a"
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- containerId: {}, name: '{}', capacity: {}, parent: {}, searchIcon: {}"
+			                       "\n--- unlocked: {}, pages: {}, size: {}, firstIndex: {}, items: {}"
+			                       "\n--- activeCategory: {}, filterCategories: {}, moveable: {}, holding: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), containerId,
+			                       name, capacity, hasParent, showSearchIcon, isUnlocked, hasPages, containerSize, firstIndex,
+			                       itemCount, activeCategory, categoriesSize,
+			                       isMoveable.has_value() ? std::to_string(*isMoveable) : "n/a",
+			                       isHolding.has_value() ? std::to_string(*isHolding) : "n/a");
 		}
 
 	} catch (const std::exception& e) {
@@ -3164,12 +2927,9 @@ void serverSendCloseContainer(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- containerId: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				containerId
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- containerId: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), containerId);
 		}
 
 	} catch (const std::exception& e) {
@@ -3189,12 +2949,10 @@ void serverSendCreateContainer(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- containerId: {}, slot: {}, itemId: {} (itemNameDatabase: '{}')",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				containerId, slot, itemId, itemNameDatabase
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- containerId: {}, slot: {}, itemId: {} (itemNameDatabase: '{}')",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), containerId,
+			                       slot, itemId, itemNameDatabase);
 		}
 
 	} catch (const std::exception& e) {
@@ -3214,12 +2972,10 @@ void serverSendChangeInContainer(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- containerId: {}, slot: {}, itemId: {} (itemNameDatabase: '{}')",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				containerId, slot, itemId, itemNameDatabase
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- containerId: {}, slot: {}, itemId: {} (itemNameDatabase: '{}')",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), containerId,
+			                       slot, itemId, itemNameDatabase);
 		}
 
 	} catch (const std::exception& e) {
@@ -3242,12 +2998,10 @@ void serverSendDeleteInContainer(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n---cid: {}, slot: {}, itemId: {} (itemNameDatabase: '{}')",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				containerId, slot, itemId, itemNameDatabase
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n---cid: {}, slot: {}, itemId: {} (itemNameDatabase: '{}')",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), containerId,
+			                       slot, itemId, itemNameDatabase);
 		}
 
 	} catch (const std::exception& e) {
@@ -3268,30 +3022,25 @@ void serverSendBosstiaryInfo(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- bossCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				bossCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- bossCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), bossCount);
 		}
 
 		for (int i = 0; i < bossCount; ++i) {
-			const uint32_t raceId = msg.getU32();    // boss race id
-			const uint8_t category = msg.getU8();    // BosstiaryRarity (Bane/Archfoe/Nemesis)
-			const uint32_t killCount = msg.getU32(); // player kill count
-			const uint8_t reserved = msg.getU8();    // reserved (always 0)
+			const uint32_t raceId = msg.getU32();     // boss race id
+			const uint8_t category = msg.getU8();     // BosstiaryRarity (Bane/Archfoe/Nemesis)
+			const uint32_t killCount = msg.getU32();  // player kill count
+			const uint8_t reserved = msg.getU8();     // reserved (always 0)
 			uint8_t isTracked = 0;
 			if (protocolVersion >= 1320) {
-				isTracked = msg.getU8();             // 1 = on boss tracker (GameBosstiaryTracker)
+				isTracked = msg.getU8();  // 1 = on boss tracker (GameBosstiaryTracker)
 			}
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"\n  [Boss {}] raceId: {}, category: {}, kills: {}, reserved: {}, tracked: {}",
-					i, raceId, category, killCount, reserved, isTracked
-				);
+				log.out << std::format("\n  [Boss {}] raceId: {}, category: {}, kills: {}, reserved: {}, tracked: {}", i,
+				                       raceId, category, killCount, reserved, isTracked);
 			}
 		}
 	} catch (const std::exception& e) {
@@ -3305,16 +3054,15 @@ void serverSendScreenshotAndBanner(NetworkMessage& msg, bool printLog = true) {
 		const uint8_t screenshotAndBannerType = msg.getU8();
 
 		const auto opt = magic_enum::enum_cast<ScreenshotAndBannerTypes>(screenshotAndBannerType);
-		const std::string_view screenShotAndBannerName = opt ? magic_enum::enum_name(*opt) : "SCREENSHOT_AND_BANNER_TYPE_UNKNOWN";
+		const std::string_view screenShotAndBannerName = opt ? magic_enum::enum_name(*opt)
+		                                                     : "SCREENSHOT_AND_BANNER_TYPE_UNKNOWN";
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- screenshotAndBannerType: {} ({})",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				screenshotAndBannerType, screenShotAndBannerName
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- screenshotAndBannerType: {} ({})",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       screenshotAndBannerType, screenShotAndBannerName);
 		}
 
 		if (screenshotAndBannerType == ScreenshotAndBannerTypes::SCREENSHOT_AND_BANNER_TYPE_BANNER_INFO) {
@@ -3405,7 +3153,7 @@ void serverSendScreenshotAndBanner(NetworkMessage& msg, bool printLog = true) {
 			}
 
 		} else if (screenshotAndBannerType == ScreenshotAndBannerTypes::SCREENSHOT_AND_BANNER_TYPE_BESTIARY_PROGRESS ||
-			 screenshotAndBannerType == ScreenshotAndBannerTypes::SCREENSHOT_AND_BANNER_TYPE_BOSSTIARY_PROGRESS) {
+		           screenshotAndBannerType == ScreenshotAndBannerTypes::SCREENSHOT_AND_BANNER_TYPE_BOSSTIARY_PROGRESS) {
 			const uint16_t raceId = msg.getU16();
 			const uint8_t progressLevel = msg.getU8();
 
@@ -3433,7 +3181,8 @@ void serverSendScreenshotAndBanner(NetworkMessage& msg, bool printLog = true) {
 				std::string itemNameDatabase = db.getItemName(itemId);
 
 				GreenLog log;
-				log.out << std::format("--- itemId: {} (itemNameDatabase: '{}'), proficiencyMessage: {}", itemId, itemNameDatabase, proficiencyMessage);
+				log.out << std::format("--- itemId: {} (itemNameDatabase: '{}'), proficiencyMessage: {}", itemId,
+				                       itemNameDatabase, proficiencyMessage);
 			}
 
 		} else if (screenshotAndBannerType == 11) {
@@ -3453,10 +3202,9 @@ void serverSendScreenshotAndBanner(NetworkMessage& msg, bool printLog = true) {
 			// quantos bytes este subtipo consome. Lancar excecao para que logException
 			// dump o byte analysis com historico e o caller pule a mensagem inteira
 			// (em vez de gerar pseudo-pacotes em cascata).
-			throw std::runtime_error(std::format(
-				"Unknown SERVER_SCREENSHOT_AND_BANNER screenshotAndBannerType: {} (0x{:02X}) - cannot determine packet length",
-				static_cast<unsigned>(screenshotAndBannerType), screenshotAndBannerType
-			));
+			throw std::runtime_error(std::format("Unknown SERVER_SCREENSHOT_AND_BANNER screenshotAndBannerType: {} "
+			                                     "(0x{:02X}) - cannot determine packet length",
+			                                     static_cast<unsigned>(screenshotAndBannerType), screenshotAndBannerType));
 		}
 
 	} catch (const std::exception& e) {
@@ -3466,31 +3214,31 @@ void serverSendScreenshotAndBanner(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendItemInspection(NetworkMessage& msg, bool printLog = true) {
 	try {
-		bool isPlayer = msg.getBool(); // true == player // false == item
-		uint8_t type = msg.getU8(); // 	1 == INSPECT_CYCLOPEDIA // 2 == INSPECT_PROFICIENCY // 0 == OTHERS
+		bool isPlayer = msg.getBool();  // true == player // false == item
+		uint8_t type = msg.getU8();     // 	1 == INSPECT_CYCLOPEDIA // 2 == INSPECT_PROFICIENCY // 0 == OTHERS
 		uint32_t creatureId = msg.getU32();
-		
-		uint8_t inventoryItems = msg.getU8(); // item == 1
+
+		uint8_t inventoryItems = msg.getU8();  // item == 1
 
 		std::string itemName = msg.getString();
 		uint16_t itemId = getItem(0, msg);
-	
+
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
 		std::string itemNameDatabase = db.getItemName(itemId);
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- isPlayer: {}, type: {}, creatureId: {}, inventoryItems: {}, itemName: '{}', itemId: {} (itemNameDatabase: '{}')",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				isPlayer ? "yes" : "no, isItem", type, creatureId, inventoryItems, itemName, itemId, itemNameDatabase
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- isPlayer: {}, type: {}, creatureId: {}, inventoryItems: {}, itemName: '{}', "
+			                       "itemId: {} (itemNameDatabase: '{}')",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       isPlayer ? "yes" : "no, isItem", type, creatureId, inventoryItems, itemName, itemId,
+			                       itemNameDatabase);
 		}
 
-		uint8_t imbuimentSlots = msg.getU8(); // nao tem no canary
+		uint8_t imbuimentSlots = msg.getU8();  // nao tem no canary
 
-		for (auto i = 0; i < imbuimentSlots; ++i) { // nao tem no canary
+		for (auto i = 0; i < imbuimentSlots; ++i) {  // nao tem no canary
 			uint16_t imbuimentId = msg.getU16();
 
 			if (printLog) {
@@ -3507,10 +3255,8 @@ void serverSendItemInspection(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] descriptionKey: '{}', descriptionValue: '{}'",
-					i + 1, descriptionKey, descriptionValue
-				);
+				log.out << std::format("- [{}] descriptionKey: '{}', descriptionValue: '{}'", i + 1, descriptionKey,
+				                       descriptionValue);
 			}
 		}
 
@@ -3532,12 +3278,10 @@ void serverSendInspectionState(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- targetId: {} inspectionFlag: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				targetId, inspectionFlag
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- targetId: {} inspectionFlag: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), targetId,
+			                       inspectionFlag);
 		}
 
 	} catch (const std::exception& e) {
@@ -3555,12 +3299,10 @@ void serverSendInventorySet(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- slot: {}, itemId: (itemNameDatabase: {})",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				slot, itemNameDatabase
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- slot: {}, itemId: (itemNameDatabase: {})",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), slot,
+			                       itemNameDatabase);
 		}
 
 	} catch (const std::exception& e) {
@@ -3574,12 +3316,9 @@ void serverSendInventoryDelete(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- slot: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				slot
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- slot: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), slot);
 		}
 
 	} catch (const std::exception& e) {
@@ -3598,7 +3337,7 @@ void serverSendOpenNpcTrade(NetworkMessage& msg, bool printLog = true) {
 		const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
 
 		std::string npcName;
-		if (protocolVersion >= 910) { // GameNameOnNpcTrade
+		if (protocolVersion >= 910) {  // GameNameOnNpcTrade
 			npcName = msg.getString();
 		}
 
@@ -3613,19 +3352,17 @@ void serverSendOpenNpcTrade(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- npc: '{}', currency: {} ({}), items: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				npcName, currency, currencyName, itemCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- npc: '{}', currency: {} ({}), items: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), npcName,
+			                       currency, currencyName, itemCount);
 		}
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
 
 		for (int i = 0; i < itemCount; ++i) {
 			uint16_t itemId = msg.getU16();
-			uint8_t count = msg.getU8(); // count (for stackable items) or tier (for classified items)
+			uint8_t count = msg.getU8();  // count (for stackable items) or tier (for classified items)
 			std::string itemName = msg.getString();
 			uint32_t weight = msg.getU32();
 			uint32_t buyPrice = msg.getU32();
@@ -3635,10 +3372,9 @@ void serverSendOpenNpcTrade(NetworkMessage& msg, bool printLog = true) {
 				std::string itemNameDatabase = db.getItemName(itemId);
 
 				GreenLog log;
-				log.out << std::format(
-					"- [{}]: itemId = {} (itemNameDatabase: '{}'), count = {}, itemName = '{}', weight = {}, buyPrice = {}, sellPrice = {}",
-					i + 1, itemId, itemNameDatabase, count, itemName, weight, buyPrice, sellPrice
-				);
+				log.out << std::format("- [{}]: itemId = {} (itemNameDatabase: '{}'), count = {}, itemName = '{}', weight = "
+				                       "{}, buyPrice = {}, sellPrice = {}",
+				                       i + 1, itemId, itemNameDatabase, count, itemName, weight, buyPrice, sellPrice);
 			}
 		}
 
@@ -3660,7 +3396,7 @@ void serverSendPlayerGoods(NetworkMessage& msg, bool printLog = true) {
 
 		uint64_t money = 0;
 		if (protocolVersion < 1281) {
-			if (protocolVersion >= 972) { // GameDoublePlayerGoodsMoney
+			if (protocolVersion >= 972) {  // GameDoublePlayerGoodsMoney
 				money = msg.getU64();
 			} else {
 				money = msg.getU32();
@@ -3672,12 +3408,10 @@ void serverSendPlayerGoods(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- money: {}, items: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				money, itemCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- money: {}, items: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), money,
+			                       itemCount);
 		}
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
@@ -3691,10 +3425,8 @@ void serverSendPlayerGoods(NetworkMessage& msg, bool printLog = true) {
 				std::string itemNameDatabase = db.getItemName(itemId);
 
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] itemId = {} (itemNameDatabase: '{}'), itemAmount = {}",
-					i + 1, itemId, itemNameDatabase, itemAmount
-				);
+				log.out << std::format("- [{}] itemId = {} (itemNameDatabase: '{}'), itemAmount = {}", i + 1, itemId,
+				                       itemNameDatabase, itemAmount);
 			}
 		}
 
@@ -3705,13 +3437,10 @@ void serverSendPlayerGoods(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendCloseNpcTrade(NetworkMessage& msg, bool printLog = true) {
 	try {
-
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
+			                       static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 
 	} catch (const std::exception& e) {
@@ -3726,27 +3455,22 @@ void serverSendOwnTrade(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- name: '{}', items: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				name, itemCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- name: '{}', items: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), name,
+			                       itemCount);
 		}
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
 
 		for (int i = 0; i < itemCount; ++i) {
 			const uint16_t itemId = getItem(0, msg);
-				
+
 			std::string itemNameDatabase = db.getItemName(itemId);
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] itemId: {} (itemNameDatabase: '{}')",
-					i + 1, itemId, itemNameDatabase
-				);
+				log.out << std::format("- [{}] itemId: {} (itemNameDatabase: '{}')", i + 1, itemId, itemNameDatabase);
 			}
 		}
 
@@ -3762,12 +3486,10 @@ void serverSendCounterTrade(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- name: '{}', items: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				name, itemCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- name: '{}', items: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), name,
+			                       itemCount);
 		}
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
@@ -3779,10 +3501,7 @@ void serverSendCounterTrade(NetworkMessage& msg, bool printLog = true) {
 				std::string itemNameDatabase = db.getItemName(itemId);
 
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] itemId: {} (itemNameDatabase: '{}')",
-					i + 1, itemId, itemNameDatabase
-				);
+				log.out << std::format("- [{}] itemId: {} (itemNameDatabase: '{}')", i + 1, itemId, itemNameDatabase);
 			}
 		}
 
@@ -3793,13 +3512,10 @@ void serverSendCounterTrade(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendCloseTrade(NetworkMessage& msg, bool printLog = true) {
 	try {
-
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
+			                       static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 
 	} catch (const std::exception& e) {
@@ -3814,12 +3530,10 @@ void serverSendWorldLight(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- level: {}, color: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				level, color
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- level: {}, color: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), level,
+			                       color);
 		}
 
 	} catch (const std::exception& e) {
@@ -3874,8 +3588,8 @@ void serverSendMagicEffect(NetworkMessage& msg, bool printLog = true) {
 				if (maxEffectId > 0 && effectId > maxEffectId) {
 					if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 						YellowLog log;
-						log.out << std::format("[SERVER][{}] Invalid effectId {} (max: {}), stopping parse",
-							msg.getOpcodeName(), effectId, maxEffectId);
+						log.out << std::format("[SERVER][{}] Invalid effectId {} (max: {}), stopping parse", msg.getOpcodeName(),
+						                       effectId, maxEffectId);
 					}
 					break;
 				}
@@ -3909,7 +3623,7 @@ void serverSendMagicEffect(NetworkMessage& msg, bool printLog = true) {
 					if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 						YellowLog log;
 						log.out << std::format("[SERVER][{}] Invalid missile effectId {} (max: {}), stopping parse",
-							msg.getOpcodeName(), effectId, maxMissileId);
+						                       msg.getOpcodeName(), effectId, maxMissileId);
 					}
 					break;
 				}
@@ -3923,9 +3637,8 @@ void serverSendMagicEffect(NetworkMessage& msg, bool printLog = true) {
 				toPos.y = pos.y + deltaY;
 				toPos.z = pos.z;
 
-				effectLog += "\n--- DistanceEffect(id=" + std::to_string(effectId) +
-							 ", to=(" + std::to_string(toPos.x) + "," +
-							 std::to_string(toPos.y) + "," + std::to_string(toPos.z) + ")";
+				effectLog += "\n--- DistanceEffect(id=" + std::to_string(effectId) + ", to=(" + std::to_string(toPos.x) + "," +
+				             std::to_string(toPos.y) + "," + std::to_string(toPos.z) + ")";
 
 				if (protocolVersion >= 1520) {
 					uint8_t actor = msg.getU8();
@@ -3953,7 +3666,7 @@ void serverSendMagicEffect(NetworkMessage& msg, bool printLog = true) {
 					if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 						YellowLog log;
 						log.out << std::format("[SERVER][{}] Invalid missile effectId {} (max: {}), stopping parse",
-							msg.getOpcodeName(), effectId, maxMissileId);
+						                       msg.getOpcodeName(), effectId, maxMissileId);
 					}
 					break;
 				}
@@ -3967,9 +3680,8 @@ void serverSendMagicEffect(NetworkMessage& msg, bool printLog = true) {
 				toPos.y = pos.y + deltaY;
 				toPos.z = pos.z;
 
-				effectLog += "\n--- DistanceEffectReversed(id=" + std::to_string(effectId) +
-							 ", to=(" + std::to_string(toPos.x) + "," +
-							 std::to_string(toPos.y) + "," + std::to_string(toPos.z) + ")";
+				effectLog += "\n--- DistanceEffectReversed(id=" + std::to_string(effectId) + ", to=(" +
+				             std::to_string(toPos.x) + "," + std::to_string(toPos.y) + "," + std::to_string(toPos.z) + ")";
 
 				if (protocolVersion >= 1520) {
 					uint8_t actor = msg.getU8();
@@ -4004,7 +3716,8 @@ void serverSendMagicEffect(NetworkMessage& msg, bool printLog = true) {
 				}
 
 				uint16_t soundId = msg.getU16();
-				effectLog += "\n--- SoundEffect(spectator = " + spectator + " (actor = " + std::to_string(soundSourceType) + "), id=" + std::to_string(soundId) + ")";
+				effectLog += "\n--- SoundEffect(spectator = " + spectator + " (actor = " + std::to_string(soundSourceType) +
+				             "), id=" + std::to_string(soundId) + ")";
 
 			} else if (effectType == MAGIC_EFFECTS_CREATE_SOUND_SECONDARY_EFFECT) {
 				uint8_t soundSecondaryEffectCount = msg.getU8();
@@ -4024,7 +3737,9 @@ void serverSendMagicEffect(NetworkMessage& msg, bool printLog = true) {
 					}
 
 					uint16_t soundId = msg.getU16();
-					effectLog += "\n--- SecondarySoundEffect(count=" + std::to_string(soundSecondaryEffectCount) + ", spectator = " + spectator + " (actor = " + std::to_string(soundSourceType) + "), id=" + std::to_string(soundId) + ")";
+					effectLog += "\n--- SecondarySoundEffect(count=" + std::to_string(soundSecondaryEffectCount) +
+					             ", spectator = " + spectator + " (actor = " + std::to_string(soundSourceType) +
+					             "), id=" + std::to_string(soundId) + ")";
 				}
 
 			} else {
@@ -4038,13 +3753,10 @@ void serverSendMagicEffect(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- pos: ({},{},{}), effects: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				pos.x, pos.y, pos.z,
-				effectLog.empty() ? "none" : effectLog
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- pos: ({},{},{}), effects: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), pos.x, pos.y,
+			                       pos.z, effectLog.empty() ? "none" : effectLog);
 		}
 
 	} catch (const std::exception& e) {
@@ -4060,12 +3772,10 @@ void serverSendAnimatedText(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- pos: ({},{},{}), color: {}, text: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				pos.x, pos.y, pos.z, color, text
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- pos: ({},{},{}), color: {}, text: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), pos.x, pos.y,
+			                       pos.z, color, text);
 		}
 
 	} catch (const std::exception& e) {
@@ -4078,15 +3788,13 @@ void serverSendStartAndStopMusic(NetworkMessage& msg, bool printLog = true) {
 	try {
 		uint8_t isAnthem = msg.getBool();
 		if (isAnthem) {
-			msg.getU16(); // zerado na musica inicial
+			msg.getU16();  // zerado na musica inicial
 			{
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- Start Music!",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-				);
+					log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+					                       "\n--- Start Music!",
+					                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 				}
 			}
 		} else {
@@ -4094,12 +3802,9 @@ void serverSendStartAndStopMusic(NetworkMessage& msg, bool printLog = true) {
 			{
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- Stop Music ID: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					musicId
-				);
+					log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+					                       "\n--- Stop Music ID: {}",
+					                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), musicId);
 				}
 			}
 		}
@@ -4116,12 +3821,10 @@ void serverSendForgingData(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- Classifications: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				classifications
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- Classifications: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       classifications);
 		}
 
 		for (int i = 0; i < classifications; ++i) {
@@ -4180,7 +3883,7 @@ void serverSendForgingData(NetworkMessage& msg, bool printLog = true) {
 		uint8_t sliversDustCost = msg.getU8();
 		uint8_t sliversPerConversion = msg.getU8();
 		uint8_t coreSliversCost = msg.getU8();
-		uint8_t dustLimitIncreaseCost = msg.getU8(); // 
+		uint8_t dustLimitIncreaseCost = msg.getU8();  //
 
 		uint16_t minStoredDustLimit = msg.getU16();
 		uint16_t maxStoredDustLimit = msg.getU16();
@@ -4197,15 +3900,14 @@ void serverSendForgingData(NetworkMessage& msg, bool printLog = true) {
 		if (printLog) {
 			GreenLog log;
 			log.out << std::format(
-				"--- sliversDustCost: {}, sliversPerConversion: {}, coreSliversCost: {}, dustLimitIncreaseCost: {}, "
-				"\n--- minStoredDustLimit: {}, maxStoredDustLimit: {}, "
-				"\n--- fusionDustCost: {}, convergenceFusionDustCost: {}, transferDustCost: {}, convergenceTransferDustCost: {},"
-				"\n--- totalSuccess: {}, fusionBonusSuccessRate: {}, fusionReducedTierLossChance: {}",
-				sliversDustCost, sliversPerConversion, coreSliversCost, dustLimitIncreaseCost,
-				minStoredDustLimit, maxStoredDustLimit,
-				fusionDustCost, convergenceFusionDustCost, transferDustCost, convergenceTransferDustCost,
-				totalSuccess, fusionBonusSuccessRate, fusionReducedTierLossChance
-			);
+			    "--- sliversDustCost: {}, sliversPerConversion: {}, coreSliversCost: {}, dustLimitIncreaseCost: {}, "
+			    "\n--- minStoredDustLimit: {}, maxStoredDustLimit: {}, "
+			    "\n--- fusionDustCost: {}, convergenceFusionDustCost: {}, transferDustCost: {}, convergenceTransferDustCost: "
+			    "{},"
+			    "\n--- totalSuccess: {}, fusionBonusSuccessRate: {}, fusionReducedTierLossChance: {}",
+			    sliversDustCost, sliversPerConversion, coreSliversCost, dustLimitIncreaseCost, minStoredDustLimit,
+			    maxStoredDustLimit, fusionDustCost, convergenceFusionDustCost, transferDustCost, convergenceTransferDustCost,
+			    totalSuccess, fusionBonusSuccessRate, fusionReducedTierLossChance);
 		}
 
 	} catch (const std::exception& e) {
@@ -4224,7 +3926,8 @@ void serverSendTrappers(NetworkMessage& msg, bool printLog = true) {
 			const uint16_t itemCount = msg.getU16();
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format("  [Fusion {}] friendItems: {}, itemId: {}, tier: {}, count: {}", i, friendItems, itemId, tier, itemCount);
+				log.out << std::format("  [Fusion {}] friendItems: {}, itemId: {}, tier: {}, count: {}", i, friendItems, itemId,
+				                       tier, itemCount);
 			}
 		}
 
@@ -4253,7 +3956,8 @@ void serverSendTrappers(NetworkMessage& msg, bool printLog = true) {
 				const uint16_t donorAmount = msg.getU16();
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("  [Transfer {}.Donor {}] itemId: {}, tier: {}, count: {}", i, j, donorItemId, donorTier, donorAmount);
+					log.out << std::format("  [Transfer {}.Donor {}] itemId: {}, tier: {}, count: {}", i, j, donorItemId,
+					                       donorTier, donorAmount);
 				}
 			}
 
@@ -4263,7 +3967,8 @@ void serverSendTrappers(NetworkMessage& msg, bool printLog = true) {
 				const uint16_t receiverAmount = msg.getU16();
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("  [Transfer {}.Receiver {}] itemId: {}, count: {}", i, j, receiverItemId, receiverAmount);
+					log.out << std::format("  [Transfer {}.Receiver {}] itemId: {}, count: {}", i, j, receiverItemId,
+					                       receiverAmount);
 				}
 			}
 		}
@@ -4278,7 +3983,8 @@ void serverSendTrappers(NetworkMessage& msg, bool printLog = true) {
 				const uint16_t donorAmount = msg.getU16();
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("  [ConvTransfer {}.Donor {}] itemId: {}, tier: {}, count: {}", i, j, donorItemId, donorTier, donorAmount);
+					log.out << std::format("  [ConvTransfer {}.Donor {}] itemId: {}, tier: {}, count: {}", i, j, donorItemId,
+					                       donorTier, donorAmount);
 				}
 			}
 
@@ -4288,28 +3994,23 @@ void serverSendTrappers(NetworkMessage& msg, bool printLog = true) {
 				const uint16_t receiverAmount = msg.getU16();
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("  [ConvTransfer {}.Receiver {}] itemId: {}, count: {}", i, j, receiverItemId, receiverAmount);
+					log.out << std::format("  [ConvTransfer {}.Receiver {}] itemId: {}, count: {}", i, j, receiverItemId,
+					                       receiverAmount);
 				}
 			}
 		}
 
 		// Secao 5: Nivel de po do jogador
-		const uint16_t dustLevel = msg.getU16(); // limite atual de armazenamento de po
+		const uint16_t dustLevel = msg.getU16();  // limite atual de armazenamento de po
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- fusionItems: {}, convergenceFusionGroups: {}"
-				"\n--- transferGroups: {}, convergenceTransferGroups: {}"
-				"\n--- dustLevel: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				fusionCount,
-				convergenceFusionCount,
-				transferTotalCount,
-				convergenceTransferCount,
-				dustLevel
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- fusionItems: {}, convergenceFusionGroups: {}"
+			                       "\n--- transferGroups: {}, convergenceTransferGroups: {}"
+			                       "\n--- dustLevel: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), fusionCount,
+			                       convergenceFusionCount, transferTotalCount, convergenceTransferCount, dustLevel);
 		}
 
 	} catch (const std::exception& e) {
@@ -4325,12 +4026,10 @@ void serverSendBrowseForgeHistory(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- currentPage: {}, lastPage: {}, entryCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				currentPage, lastPage, entryCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- currentPage: {}, lastPage: {}, entryCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), currentPage,
+			                       lastPage, entryCount);
 		}
 
 		for (int i = 0; i < entryCount; ++i) {
@@ -4341,10 +4040,8 @@ void serverSendBrowseForgeHistory(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- Entry [{}]: timestamp = {}, actionType = {}, desc = '{}', bonus = {}",
-					i + 1, timestamp, actionType, description, bonus
-				);
+				log.out << std::format("- Entry [{}]: timestamp = {}, actionType = {}, desc = '{}', bonus = {}", i + 1,
+				                       timestamp, actionType, description, bonus);
 			}
 		}
 	} catch (const std::exception& e) {
@@ -4354,13 +4051,10 @@ void serverSendBrowseForgeHistory(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendCloseForgeWindow(NetworkMessage& msg, bool printLog = true) {
 	try {
-
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
+			                       static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 
 	} catch (const std::exception& e) {
@@ -4370,7 +4064,7 @@ void serverSendCloseForgeWindow(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendForgeResult(NetworkMessage& msg, bool printLog = true) {
 	try {
-		uint8_t actionType = msg.getU8(); // 0 = fusion, 1 = transfer
+		uint8_t actionType = msg.getU8();  // 0 = fusion, 1 = transfer
 		uint8_t convergence = msg.getU8();
 		uint8_t success = msg.getU8();
 		uint16_t leftItemId = msg.getU16();
@@ -4380,19 +4074,17 @@ void serverSendForgeResult(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- actionType: {} ({}), convergence: {}, success: {}"
-				"\n--- leftItemId: {}, leftTier: {}, rightItemId: {}, rightTier: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				actionType, actionType == 0 ? "Fusion" : "Transfer", convergence, success,
-				leftItemId, leftTier, rightItemId, rightTier
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- actionType: {} ({}), convergence: {}, success: {}"
+			                       "\n--- leftItemId: {}, leftTier: {}, rightItemId: {}, rightTier: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), actionType,
+			                       actionType == 0 ? "Fusion" : "Transfer", convergence, success, leftItemId, leftTier,
+			                       rightItemId, rightTier);
 		}
 
-		if (actionType == 1) { // Transfer
-			msg.getU8(); // 0x00 (no bonus for transfer)
-		} else { // Fusion
+		if (actionType == 1) {  // Transfer
+			msg.getU8();          // 0x00 (no bonus for transfer)
+		} else {                // Fusion
 			uint8_t bonus = msg.getU8();
 			if (printLog) {
 				GreenLog log;
@@ -4424,15 +4116,13 @@ void serverSendCreatureData(NetworkMessage& msg, bool printLog = true) {
 	try {
 		const uint32_t creatureId = msg.getU32();
 		const uint8_t healthPercent = msg.getU8();
-		
+
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n creatureId: {}, healthPercent: {}%",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, healthPercent
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n creatureId: {}, healthPercent: {}%",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       healthPercent);
 		}
 
 	} catch (const std::exception& e) {
@@ -4448,17 +4138,15 @@ void serverSendCreatureUpdateInfo(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, infoType: {}\n",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, infoType
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, infoType: {}\n",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       infoType);
 		}
 
-		if (infoType == 0) { // update creature
+		if (infoType == 0) {  // update creature
 			getCreature(0, msg);
-		} else if (infoType == 11) { // mana percent
+		} else if (infoType == 11) {  // mana percent
 			uint8_t manaPercent = msg.getU8();
 
 			if (printLog) {
@@ -4466,7 +4154,7 @@ void serverSendCreatureUpdateInfo(NetworkMessage& msg, bool printLog = true) {
 				log.out << std::format("--- manaPercent: {}", manaPercent);
 			}
 
-		} else if (infoType == 12) { // show status
+		} else if (infoType == 12) {  // show status
 			bool showStatus = msg.getBool();
 
 			if (printLog) {
@@ -4474,7 +4162,7 @@ void serverSendCreatureUpdateInfo(NetworkMessage& msg, bool printLog = true) {
 				log.out << std::format("--- showStatus: {}", showStatus ? "true" : "false");
 			}
 
-		} else if (infoType == 13) { // vocation client id
+		} else if (infoType == 13) {  // vocation client id
 			uint8_t vocationClientId = msg.getU8();
 
 			if (printLog) {
@@ -4482,13 +4170,12 @@ void serverSendCreatureUpdateInfo(NetworkMessage& msg, bool printLog = true) {
 				log.out << std::format("--- vocationClientId: {}", vocationClientId);
 			}
 
-		} else if (infoType == 14) { // creature icon 
+		} else if (infoType == 14) {  // creature icon
 			getCreatureIcon(msg);
 		} else {
-			throw std::runtime_error(std::format(
-				"Unknown SERVER_CREATURE_UPDATE_INFO infoType: {} (0x{:02X}) for creature {} - cannot determine packet length",
-				static_cast<unsigned>(infoType), infoType, creatureId
-			));
+			throw std::runtime_error(std::format("Unknown SERVER_CREATURE_UPDATE_INFO infoType: {} (0x{:02X}) for creature "
+			                                     "{} - cannot determine packet length",
+			                                     static_cast<unsigned>(infoType), infoType, creatureId));
 		}
 
 	} catch (const std::exception& e) {
@@ -4504,12 +4191,10 @@ void serverSendCreatureLight(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, level: {}, color: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, level, color
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, level: {}, color: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       level, color);
 		}
 
 	} catch (const std::exception& e) {
@@ -4525,12 +4210,10 @@ void serverSendCreatureOutfit(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, outfitLooktype: {}, mountLooktype: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, outfitLooktype, mountLooktype
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, outfitLooktype: {}, mountLooktype: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       outfitLooktype, mountLooktype);
 		}
 
 	} catch (const std::exception& e) {
@@ -4554,12 +4237,10 @@ void serverSendCreatureSpeed(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, baseSpeed: {}, speed: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, baseSpeed, speed
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, baseSpeed: {}, speed: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       baseSpeed, speed);
 		}
 
 	} catch (const std::exception& e) {
@@ -4574,12 +4255,10 @@ void serverSendCreatureSkull(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, skull: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, skull
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, skull: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       skull);
 		}
 
 	} catch (const std::exception& e) {
@@ -4594,12 +4273,10 @@ void serverSendCreatureShield(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, shield: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, shield
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, shield: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       shield);
 		}
 
 	} catch (const std::exception& e) {
@@ -4611,16 +4288,14 @@ void serverSendCreatureWalkthrough(NetworkMessage& msg, bool printLog = true) {
 	try {
 		uint32_t creatureId = msg.getU32();
 		uint8_t walkthroughByte = msg.getU8();
-		bool walkthrough = (walkthroughByte == 0x00); // 0x00 = walkthrough, 0x01 = not walkthrough
+		bool walkthrough = (walkthroughByte == 0x00);  // 0x00 = walkthrough, 0x01 = not walkthrough
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, walkthrough: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, walkthrough
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, walkthrough: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       walkthrough);
 		}
 
 	} catch (const std::exception& e) {
@@ -4647,12 +4322,10 @@ void serverSendCreatureSquare(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, color: {}, permanentFlag: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, squareColor, permanent
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, color: {}, permanentFlag: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       squareColor, permanent);
 		}
 
 	} catch (const std::exception& e) {
@@ -4667,12 +4340,10 @@ void serverSendPlayerHelpers(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, helpers: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, helpers
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, helpers: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       helpers);
 		}
 
 	} catch (const std::exception& e) {
@@ -4687,18 +4358,16 @@ void serverSendCreatureType(NetworkMessage& msg, bool printLog = true) {
 		uint8_t creatureType = msg.getU8();
 
 		std::optional<uint32_t> masterId;
-		if (creatureType == CreatureTypeEnums::CREATURETYPE_SUMMON_PLAYER) { // Summon
+		if (creatureType == CreatureTypeEnums::CREATURETYPE_SUMMON_PLAYER) {  // Summon
 			masterId = msg.getU32();
 		}
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- creatureId: {}, type: {}{}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				creatureId, creatureType, masterId.has_value() ? std::format(", masterId: {}", *masterId) : ""
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- creatureId: {}, type: {}{}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), creatureId,
+			                       creatureType, masterId.has_value() ? std::format(", masterId: {}", *masterId) : "");
 		}
 
 	} catch (const std::exception& e) {
@@ -4739,7 +4408,7 @@ void serverSendEditText(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		std::string date;
-		if (protocolVersion >= 790) { // GameWritableDate
+		if (protocolVersion >= 790) {  // GameWritableDate
 			date = msg.getString();
 		}
 
@@ -4748,14 +4417,11 @@ void serverSendEditText(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- windowId: {}, itemId: {} (itemNameDatabase: '{}'), maxLen: {}"
-				"\n--- writer: '{}', suffix: {}, date: '{}', text: '{}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				windowId, itemId, itemNameDatabase, maxLength,
-				writer, suffix, date, text.substr(0, 50)
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- windowId: {}, itemId: {} (itemNameDatabase: '{}'), maxLen: {}"
+			                       "\n--- writer: '{}', suffix: {}, date: '{}', text: '{}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), windowId,
+			                       itemId, itemNameDatabase, maxLength, writer, suffix, date, text.substr(0, 50));
 		}
 
 	} catch (const std::exception& e) {
@@ -4771,12 +4437,10 @@ void serverSendEditList(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- doorId: {}, windowId: {}, text: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				doorId, windowId, text.substr(0, 100)
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- doorId: {}, windowId: {}, text: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), doorId,
+			                       windowId, text.substr(0, 100));
 		}
 
 	} catch (const std::exception& e) {
@@ -4791,12 +4455,10 @@ void serverSendGameNews(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- category: {}, page: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				categoryId, pageNumber
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- category: {}, page: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), categoryId,
+			                       pageNumber);
 		}
 
 	} catch (const std::exception& e) {
@@ -4825,13 +4487,10 @@ void serverSendDepotSearchDetail(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- itemId: {} (itemNameDatabase: '{}'){}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				itemId, itemNameDatabase,
-				hasTier ? std::format(", tier: {}", tier) : ""
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- itemId: {} (itemNameDatabase: '{}'){}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), itemId,
+			                       itemNameDatabase, hasTier ? std::format(", tier: {}", tier) : "");
 		}
 
 		// Itens no Depot
@@ -4870,10 +4529,8 @@ void serverSendDepotSearchDetail(NetworkMessage& msg, bool printLog = true) {
 			if (printLog) {
 				std::string stashItemName = db.getItemName(stashItemId);
 				GreenLog log;
-				log.out << std::format(
-					"--- Stash: itemId={} (itemNameDatabase: '{}'), count={}",
-					stashItemId, stashItemName, stashCount
-				);
+				log.out << std::format("--- Stash: itemId={} (itemNameDatabase: '{}'), count={}", stashItemId, stashItemName,
+				                       stashCount);
 			}
 		} else {
 			if (printLog) {
@@ -4892,10 +4549,8 @@ void serverSendCloseDepotSearch(NetworkMessage& msg, bool printLog = true) {
 	// Pacote vazio - sem dados adicionais
 	if (printLog) {
 		GreenLog log;
-		log.out << std::format(
-			"[SERVER] Opcode: 0x{:02X} ({}) - {}",
-			msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-		);
+		log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
+		                       static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 	}
 }
 
@@ -4908,7 +4563,8 @@ void serverSendBlessDialog(NetworkMessage& msg, bool printLog = true) {
 			const uint8_t storeBlessCount = msg.getU8();   // times obtained via Store
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format("  [Bless {}] bitwise: {}, playerCount: {}, storeCount: {}", i, blessBitwise, playerBlessCount, storeBlessCount);
+				log.out << std::format("  [Bless {}] bitwise: {}, playerCount: {}, storeCount: {}", i, blessBitwise,
+				                       playerBlessCount, storeBlessCount);
 			}
 		}
 
@@ -4924,29 +4580,26 @@ void serverSendBlessDialog(NetworkMessage& msg, bool printLog = true) {
 
 		const uint8_t logCount = msg.getU8();
 		for (auto i = 0; i < logCount; ++i) {
-			const uint32_t timestamp = msg.getU32();       // Unix timestamp of death
-			const uint8_t colorMessage = msg.getU8();      // text color identifier
-			const std::string historyMessage = msg.getString(); // death description
+			const uint32_t timestamp = msg.getU32();             // Unix timestamp of death
+			const uint8_t colorMessage = msg.getU8();            // text color identifier
+			const std::string historyMessage = msg.getString();  // death description
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format("  [DeathLog {}] timestamp: {}, color: {}, message: '{}'", i, timestamp, colorMessage, historyMessage);
+				log.out << std::format("  [DeathLog {}] timestamp: {}, color: {}, message: '{}'", i, timestamp, colorMessage,
+				                       historyMessage);
 			}
 		}
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- blessings: {}, premium: {}, promotion: {}"
-				"\n--- pvpMinXpLoss: {}, pvpMaxXpLoss: {}, pveExpLoss: {}"
-				"\n--- equipPvpLoss: {}, equipPveLoss: {}, skull: {}, aol: {}"
-				"\n--- deathLogs: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				totalBless, premium, promotion,
-				pvpMinXpLoss, pvpMaxXpLoss, pveExpLoss,
-				equipPvpLoss, equipPveLoss, skull, aol,
-				logCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- blessings: {}, premium: {}, promotion: {}"
+			                       "\n--- pvpMinXpLoss: {}, pvpMaxXpLoss: {}, pveExpLoss: {}"
+			                       "\n--- equipPvpLoss: {}, equipPveLoss: {}, skull: {}, aol: {}"
+			                       "\n--- deathLogs: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), totalBless,
+			                       premium, promotion, pvpMinXpLoss, pvpMaxXpLoss, pveExpLoss, equipPvpLoss, equipPveLoss,
+			                       skull, aol, logCount);
 		}
 
 	} catch (const std::exception& e) {
@@ -4970,19 +4623,15 @@ void serverSendBlessings(NetworkMessage& msg, bool printLog = true) {
 		if (printLog) {
 			GreenLog log;
 			if (OPENTIBIASERVER_TYPE == "CIPSOFT") {
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- blessings: 0x{:04X}, count: {}, unknown1: 0x{:02X}, unknown2: 0x{:04X}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					blessings, count, cipsoftUnknown1, cipsoftUnknown2
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- blessings: 0x{:04X}, count: {}, unknown1: 0x{:02X}, unknown2: 0x{:04X}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), blessings,
+				                       count, cipsoftUnknown1, cipsoftUnknown2);
 			} else {
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- blessings: 0x{:04X}, count: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					blessings, count
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- blessings: 0x{:04X}, count: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), blessings,
+				                       count);
 			}
 		}
 
@@ -4997,12 +4646,9 @@ void serverSendPreset(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- presetId: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				presetId
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- presetId: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), presetId);
 		}
 
 	} catch (const std::exception& e) {
@@ -5019,7 +4665,7 @@ void serverSendPremiumTrigger(NetworkMessage& msg, bool printLog = true) {
 
 		const uint8_t triggerCount = msg.getU8();
 		for (int i = 0; i < triggerCount; ++i) {
-			const uint8_t triggerType = msg.getU8(); // premium trigger type (e.g. train offline, xp boost, market, etc.)
+			const uint8_t triggerType = msg.getU8();  // premium trigger type (e.g. train offline, xp boost, market, etc.)
 			if (printLog) {
 				GreenLog log;
 				log.out << std::format("  [{}] triggerType: {}", i, triggerType);
@@ -5027,17 +4673,15 @@ void serverSendPremiumTrigger(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		if (protocolVersion <= 1096) {
-			(void)msg.getU8(); // byte extra legacy (== 1)
+			(void)msg.getU8();  // byte extra legacy (== 1)
 		}
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- triggerCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				triggerCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- triggerCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       triggerCount);
 		}
 
 	} catch (const std::exception& e) {
@@ -5073,14 +4717,12 @@ void serverSendPlayerDataBasic(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- premium: {}, expiration: {}, vocation: {}, prey: {}"
-				"\n--- spells: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				isPremium ? "yes" : "no", premiumExpiration, vocation, preyEnabled ? "yes" : "no",
-				spellCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- premium: {}, expiration: {}, vocation: {}, prey: {}"
+			                       "\n--- spells: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       isPremium ? "yes" : "no", premiumExpiration, vocation, preyEnabled ? "yes" : "no",
+			                       spellCount);
 		}
 
 		for (auto i = 0; i < spellCount; ++i) {
@@ -5178,11 +4820,11 @@ void serverSendPlayerStats(NetworkMessage& msg, bool printLog = true) {
 
 		// Magic level: apenas em protocolos antigos (<1281). Em >=1281 vem em SERVER_PLAYER_SKILLS.
 		if (protocolVersion < 1281) {
-			(void)msg.getU8(); // magicLevel
+			(void)msg.getU8();  // magicLevel
 			if (protocolVersion >= 910) {
-				(void)msg.getU8(); // baseMagicLevel (GameSkillsBase)
+				(void)msg.getU8();  // baseMagicLevel (GameSkillsBase)
 			}
-			(void)msg.getU8(); // magicLevelPercent
+			(void)msg.getU8();  // magicLevelPercent
 		}
 
 		uint8_t soul = (protocolVersion >= 750) ? msg.getU8() : 0;
@@ -5213,18 +4855,15 @@ void serverSendPlayerStats(NetworkMessage& msg, bool printLog = true) {
 		if (printLog) {
 			GreenLog log;
 			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- HP: {}/{}, FreeCap: {}, TotalCap: {}, Exp: {}, Level: {} ({}%), "
-				"\n--- BaseExpGain: {}, voucher: {}, displayGrindingXpBoost {}, displayXpBoostPercent {}, staminaXpBoost {}, "
-				"\n--- Mana: {}/{}, Soul: {}, Stamina: {}, BaseSpeed: {}, regeneration: {}, training: {}, "
-				"\n--- expBoostTime: {}, enableExpBoostInStore: {}, manaShield: {}/{}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				health, maxHealth, freeCapacity, totalCapacity, experience, level, levelPercent,
-				baseXpGain, voucherAddend, displayGrindingXpBoost, displayXpBoostPercent, staminaXpBoost,
-				mana, maxMana, soul, stamina, baseSpeed, regeneration, training,
-				expBoostTime, enableExpBoostInStore ? "true" : "false",
-				manaShield, maxManaShield
-			);
+			    "[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			    "\n--- HP: {}/{}, FreeCap: {}, TotalCap: {}, Exp: {}, Level: {} ({}%), "
+			    "\n--- BaseExpGain: {}, voucher: {}, displayGrindingXpBoost {}, displayXpBoostPercent {}, staminaXpBoost {}, "
+			    "\n--- Mana: {}/{}, Soul: {}, Stamina: {}, BaseSpeed: {}, regeneration: {}, training: {}, "
+			    "\n--- expBoostTime: {}, enableExpBoostInStore: {}, manaShield: {}/{}",
+			    msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), health, maxHealth, freeCapacity,
+			    totalCapacity, experience, level, levelPercent, baseXpGain, voucherAddend, displayGrindingXpBoost,
+			    displayXpBoostPercent, staminaXpBoost, mana, maxMana, soul, stamina, baseSpeed, regeneration, training,
+			    expBoostTime, enableExpBoostInStore ? "true" : "false", manaShield, maxManaShield);
 		}
 
 	} catch (const std::exception& e) {
@@ -5261,36 +4900,33 @@ void serverSendPlayerSkills(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- Skill Magic - Level: {} ({}%) (base: {}, loyalty: {})",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				magicLevel, magicLevelPercent / 100.00f, baseMagicLevel, loyaltyMagicLevel
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- Skill Magic - Level: {} ({}%) (base: {}, loyalty: {})",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), magicLevel,
+			                       magicLevelPercent / 100.00f, baseMagicLevel, loyaltyMagicLevel);
 		}
 
 		// Loop para habilidades basicas (Fist..Fishing = 7 skills)
 		for (int skill = 0; skill <= 6; ++skill) {
-			uint16_t level = (protocolVersion >= 1035) ? msg.getU16() : msg.getU8(); // GameDoubleSkills
+			uint16_t level = (protocolVersion >= 1035) ? msg.getU16() : msg.getU8();  // GameDoubleSkills
 			uint16_t baseLevel = level;
-			if (protocolVersion >= 910) { // GameSkillsBase
-				baseLevel = (protocolVersion >= 1035) ? msg.getU16() : msg.getU8(); // GameBaseSkillU16
+			if (protocolVersion >= 910) {                                          // GameSkillsBase
+				baseLevel = (protocolVersion >= 1035) ? msg.getU16() : msg.getU8();  // GameBaseSkillU16
 			}
 			uint16_t loyaltyLevel = 0;
 			uint16_t levelPercent = 0;
 			if (protocolVersion >= 1281) {
-				loyaltyLevel = msg.getU16();           // base + loyalty bonus
-				levelPercent = msg.getU16();           // percent * 100
+				loyaltyLevel = msg.getU16();  // base + loyalty bonus
+				levelPercent = msg.getU16();  // percent * 100
 			} else {
-				levelPercent = msg.getU8();            // percent direto
+				levelPercent = msg.getU8();  // percent direto
 			}
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- Skill Id: {} - Level: {} ({}%) (base: {}, loyalty: {})",
-					skill, level, (protocolVersion >= 1281 ? levelPercent / 100.00f : levelPercent), baseLevel, loyaltyLevel
-				);
+				log.out << std::format("- Skill Id: {} - Level: {} ({}%) (base: {}, loyalty: {})", skill, level,
+				                       (protocolVersion >= 1281 ? levelPercent / 100.00f : levelPercent), baseLevel,
+				                       loyaltyLevel);
 			}
 		}
 
@@ -5300,7 +4936,7 @@ void serverSendPlayerSkills(NetworkMessage& msg, bool printLog = true) {
 			GreenLog log;
 			log.out << std::format("--- magicLevelExtraElementsList: {}", magicLevelExtraElementsList);
 		}
-	
+
 		// Loop para elementos extras de nivel magico
 		for (int i = 0; i < magicLevelExtraElementsList; ++i) {
 			uint8_t elementalValue = msg.getU8();
@@ -5308,15 +4944,13 @@ void serverSendPlayerSkills(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] elementalValue: {}, extraMagicLevelByElement {}",
-					i + 1, elementalValue, extraMagicLevelByElement
-				);
+				log.out << std::format("- [{}] elementalValue: {}, extraMagicLevelByElement {}", i + 1, elementalValue,
+				                       extraMagicLevelByElement);
 			}
 		}
 
-		uint32_t capacity = msg.getU32(); // capacidade base + bonus
-		uint32_t baseCapacity = msg.getU32(); // capacidade base
+		uint32_t capacity = msg.getU32();      // capacidade base + bonus
+		uint32_t baseCapacity = msg.getU32();  // capacidade base
 
 		uint16_t DamageHealing = msg.getU16();
 
@@ -5344,18 +4978,18 @@ void serverSendPlayerSkills(NetworkMessage& msg, bool printLog = true) {
 		if (printLog) {
 			GreenLog log;
 			log.out << std::format(
-				"--- capacity: {}, baseCapacity: {}, DamageHealing: {}, attackValue: {}, combatType: {}"
-				"\n--- elementalAttack: {}, elementType: {}, lifeLeechAmount: {}, manaLeechAmount: {}, criticalHitChance: {}"
-				"\n--- criticalHitDamage: {}, onslaught: {}, defenseValue: {}, armorValue: {}, mantra: {}, mitigation: {}, dodgeRuse: {}, reflectFlat: {}",
-				capacity, baseCapacity, DamageHealing, attackValue, combatType,
-				elementalAttack, elementType, lifeLeechAmount, manaLeechAmount, criticalHitChance,
-				criticalHitDamage, onslaught, defenseValue, armorValue, mantra, mitigation, dodgeRuse, reflectFlat
-			);
+			    "--- capacity: {}, baseCapacity: {}, DamageHealing: {}, attackValue: {}, combatType: {}"
+			    "\n--- elementalAttack: {}, elementType: {}, lifeLeechAmount: {}, manaLeechAmount: {}, criticalHitChance: {}"
+			    "\n--- criticalHitDamage: {}, onslaught: {}, defenseValue: {}, armorValue: {}, mantra: {}, mitigation: {}, "
+			    "dodgeRuse: {}, reflectFlat: {}",
+			    capacity, baseCapacity, DamageHealing, attackValue, combatType, elementalAttack, elementType, lifeLeechAmount,
+			    manaLeechAmount, criticalHitChance, criticalHitDamage, onslaught, defenseValue, armorValue, mantra,
+			    mitigation, dodgeRuse, reflectFlat);
 		}
 
 		// Valores de absorcao de combate
 		uint8_t combatsCount = msg.getU8();
-	
+
 		if (printLog) {
 			GreenLog log;
 			log.out << std::format("--- combatsCount: {}", combatsCount);
@@ -5364,13 +4998,13 @@ void serverSendPlayerSkills(NetworkMessage& msg, bool printLog = true) {
 		for (int i = 0; i < combatsCount; i++) {
 			uint8_t absorbCombatType = msg.getU8();
 			double value = msg.getDouble();
-	
+
 			if (printLog) {
 				GreenLog log;
 				log.out << std::format("- Combat Absorb: type: {}, value: {}", absorbCombatType, value);
 			}
-		} 
-		
+		}
+
 		// Bonus de forja
 		double momentum = msg.getDouble();
 		double transcendence = msg.getDouble();
@@ -5378,7 +5012,8 @@ void serverSendPlayerSkills(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format("--- momentum: {}, transcendence: {}, amplification: {}", momentum, transcendence, amplification);
+			log.out << std::format("--- momentum: {}, transcendence: {}, amplification: {}", momentum, transcendence,
+			                       amplification);
 		}
 
 	} catch (const std::exception& e) {
@@ -5414,17 +5049,15 @@ void serverSendPlayerFlags(NetworkMessage& msg, bool printLog = true) {
 
 		uint8_t specialFlags = 0;
 		if (protocolVersion >= 1320) {
-			specialFlags = msg.getU8(); // GamePlayerStateCounter (iconsCounter)
+			specialFlags = msg.getU8();  // GamePlayerStateCounter (iconsCounter)
 		}
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- normalFlags: {}, specialFlags: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				normalFlags, specialFlags
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- normalFlags: {}, specialFlags: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), normalFlags,
+			                       specialFlags);
 		}
 
 	} catch (const std::exception& e) {
@@ -5438,12 +5071,9 @@ void serverSendCancelAttack(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- unknown: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				unknown
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- unknown: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), unknown);
 		}
 
 	} catch (const std::exception& e) {
@@ -5458,12 +5088,10 @@ void serverSendSpellDelay(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- spellId: {}, time: {}ms",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				spellId, time
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- spellId: {}, time: {}ms",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), spellId,
+			                       time);
 		}
 
 	} catch (const std::exception& e) {
@@ -5478,13 +5106,10 @@ void serverSendSpellGroupDelay(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- groupId: {}, delay: {}ms",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				groupId,
-				delay
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- groupId: {}, delay: {}ms",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), groupId,
+			                       delay);
 		}
 
 	} catch (const std::exception& e) {
@@ -5498,12 +5123,9 @@ void serverSendMultiUseDelay(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- delay: {}ms",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				delay
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- delay: {}ms",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), delay);
 		}
 
 	} catch (const std::exception& e) {
@@ -5520,12 +5142,10 @@ void serverSendFightModes(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- fightMode: {}, chaseMode: {}, safeMode: {}, pvpMode: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				fightMode, chaseMode, safeMode, pvpMode
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- fightMode: {}, chaseMode: {}, safeMode: {}, pvpMode: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), fightMode,
+			                       chaseMode, safeMode, pvpMode);
 		}
 
 	} catch (const std::exception& e) {
@@ -5540,12 +5160,10 @@ void serverSendSetStoreDeepLink(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- unknownU16: {}, storeServiceType: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				unknownU16, storeServiceType
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- unknownU16: {}, storeServiceType: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), unknownU16,
+			                       storeServiceType);
 		}
 
 	} catch (const std::exception& e) {
@@ -5555,18 +5173,16 @@ void serverSendSetStoreDeepLink(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendRestingAreaState(NetworkMessage& msg, bool printLog = true) {
 	try {
-		uint8_t zone = msg.getU8(); // protection (resting area flag)
-		uint8_t state = msg.getU8(); // daily streak state
-		std::string message = msg.getString(); // bonus description
+		uint8_t zone = msg.getU8();             // protection (resting area flag)
+		uint8_t state = msg.getU8();            // daily streak state
+		std::string message = msg.getString();  // bonus description
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- zone: {}, state: {}, message: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				zone, state, message
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- zone: {}, state: {}, message: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), zone, state,
+			                       message);
 		}
 
 	} catch (const std::exception& e) {
@@ -5594,7 +5210,7 @@ void serverSendTalk(NetworkMessage& msg, bool printLog = true) {
 
 		bool isTraded = false;
 		if (statement > 0 && protocolVersion >= 1281) {
-			isTraded = msg.getBool(); // suffix / isTraded flag
+			isTraded = msg.getBool();  // suffix / isTraded flag
 		}
 
 		uint16_t speakerLevel = 0;
@@ -5606,100 +5222,85 @@ void serverSendTalk(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- statement: {}, speakerName: {}, isTraded: {}"
-				"\n--- speakerLevel: {}, messageModeByte: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				statement, speakerName, isTraded ? "true" : "false",
-				speakerLevel, messageModeByte
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- statement: {}, speakerName: {}, isTraded: {}"
+			                       "\n--- speakerLevel: {}, messageModeByte: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), statement,
+			                       speakerName, isTraded ? "true" : "false", speakerLevel, messageModeByte);
 		}
 
 		using ttrace::protocol::enums::SpeakClasses;
 
 		switch (messageModeByte) {
+		// sendCreatureSay (canary): U8 type + Position pos + String text
+		case SpeakClasses::TALKTYPE_SAY:
+		case SpeakClasses::TALKTYPE_WHISPER:
+		case SpeakClasses::TALKTYPE_YELL:
+		case SpeakClasses::TALKTYPE_SPELL_USE:
+		case SpeakClasses::TALKTYPE_PRIVATE_NP:
+		case SpeakClasses::TALKTYPE_PRIVATE_PN:
+		case SpeakClasses::TALKTYPE_MONSTER_SAY:
+		case SpeakClasses::TALKTYPE_MONSTER_YELL:
+		case SpeakClasses::TALKTYPE_MONSTER_LAST_OLDPROTOCOL:
+		// Modos customizados de OTs (PaulistinhaOT etc) que seguem o mesmo
+		// layout Position + text. Adicionar aqui novos opcodes conforme
+		// aparecerem no log "Unknown SERVER_TALK messageModeByte: 0xXX".
+		case SpeakClasses::TALKTYPE_CUSTOM_52: {
+			Position pos = msg.getPosition();
+			std::string text = msg.getString();
 
-			// sendCreatureSay (canary): U8 type + Position pos + String text
-			case SpeakClasses::TALKTYPE_SAY:
-			case SpeakClasses::TALKTYPE_WHISPER:
-			case SpeakClasses::TALKTYPE_YELL:
-			case SpeakClasses::TALKTYPE_SPELL_USE:
-			case SpeakClasses::TALKTYPE_PRIVATE_NP:
-			case SpeakClasses::TALKTYPE_PRIVATE_PN:
-			case SpeakClasses::TALKTYPE_MONSTER_SAY:
-			case SpeakClasses::TALKTYPE_MONSTER_YELL:
-			case SpeakClasses::TALKTYPE_MONSTER_LAST_OLDPROTOCOL:
-			// Modos customizados de OTs (PaulistinhaOT etc) que seguem o mesmo
-			// layout Position + text. Adicionar aqui novos opcodes conforme
-			// aparecerem no log "Unknown SERVER_TALK messageModeByte: 0xXX".
-			case SpeakClasses::TALKTYPE_CUSTOM_52:
-			{
-				Position pos = msg.getPosition();
-				std::string text = msg.getString();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- pos = ({},{},{}), text = '{}'", pos.x, pos.y, pos.z, text.substr(0, 100));
-				}
-
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- pos = ({},{},{}), text = '{}'", pos.x, pos.y, pos.z, text.substr(0, 100));
 			}
 
-			// sendToChannel (canary): U8 type + U16 channelId + String text
-			case SpeakClasses::TALKTYPE_CHANNEL_MANAGER:
-			case SpeakClasses::TALKTYPE_CHANNEL_Y:
-			case SpeakClasses::TALKTYPE_CHANNEL_O:
-			case SpeakClasses::TALKTYPE_CHANNEL_R1:
-			case SpeakClasses::TALKTYPE_CHANNEL_R2:
-			{
-				uint16_t channelId = msg.getU16();
-				std::string text = msg.getString();
+			break;
+		}
 
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- channelId = {}, text = '{}'",
-						channelId, text.substr(0, 100)
-					);
-				}
+		// sendToChannel (canary): U8 type + U16 channelId + String text
+		case SpeakClasses::TALKTYPE_CHANNEL_MANAGER:
+		case SpeakClasses::TALKTYPE_CHANNEL_Y:
+		case SpeakClasses::TALKTYPE_CHANNEL_O:
+		case SpeakClasses::TALKTYPE_CHANNEL_R1:
+		case SpeakClasses::TALKTYPE_CHANNEL_R2: {
+			uint16_t channelId = msg.getU16();
+			std::string text = msg.getString();
 
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- channelId = {}, text = '{}'", channelId, text.substr(0, 100));
 			}
 
-			// sendPrivateMessage (canary): U8 type + String text
-			case SpeakClasses::TALKTYPE_PRIVATE_FROM:
-			case SpeakClasses::TALKTYPE_PRIVATE_TO:
-			case SpeakClasses::TALKTYPE_BROADCAST:
-			case SpeakClasses::TALKTYPE_PRIVATE_RED_FROM:
-			case SpeakClasses::TALKTYPE_PRIVATE_RED_TO:
-			{
-				std::string text = msg.getString();
+			break;
+		}
 
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- text = '{}'",
-						text.substr(0, 100)
-					);
-				}
+		// sendPrivateMessage (canary): U8 type + String text
+		case SpeakClasses::TALKTYPE_PRIVATE_FROM:
+		case SpeakClasses::TALKTYPE_PRIVATE_TO:
+		case SpeakClasses::TALKTYPE_BROADCAST:
+		case SpeakClasses::TALKTYPE_PRIVATE_RED_FROM:
+		case SpeakClasses::TALKTYPE_PRIVATE_RED_TO: {
+			std::string text = msg.getString();
 
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- text = '{}'", text.substr(0, 100));
 			}
 
-			default:
-			{
-				// Modo de mensagem desconhecido. Nao podemos continuar parseando porque
-				// nao sabemos o tamanho do payload, e qualquer "pulo" cego desalinharia
-				// o stream e faria o loop em parseServerEncryptionXteaPackets interpretar
-				// os bytes restantes como pacotes falsos (cascade de erros).
-				// Lancamos uma excecao para que logException emita o byte analysis com
-				// historico, e o caller (parseServerPacket) consuma o resto da mensagem.
-				throw std::runtime_error(std::format(
-					"Unknown SERVER_TALK messageModeByte: 0x{:02X} ({}) - cannot determine packet length",
-					messageModeByte, static_cast<unsigned>(messageModeByte)
-				));
-			}
+			break;
+		}
+
+		default: {
+			// Modo de mensagem desconhecido. Nao podemos continuar parseando porque
+			// nao sabemos o tamanho do payload, e qualquer "pulo" cego desalinharia
+			// o stream e faria o loop em parseServerEncryptionXteaPackets interpretar
+			// os bytes restantes como pacotes falsos (cascade de erros).
+			// Lancamos uma excecao para que logException emita o byte analysis com
+			// historico, e o caller (parseServerPacket) consuma o resto da mensagem.
+			throw std::runtime_error(
+			    std::format("Unknown SERVER_TALK messageModeByte: 0x{:02X} ({}) - cannot determine packet length",
+			                messageModeByte, static_cast<unsigned>(messageModeByte)));
+		}
 		}
 
 	} catch (const std::exception& e) {
@@ -5713,12 +5314,10 @@ void serverSendNpcDialogOptions(NetworkMessage& msg, bool printLog = true) {
 		if (protocolVersion < 1512) {
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- Skipped - protocol {} < 1512",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					protocolVersion
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- Skipped - protocol {} < 1512",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+				                       protocolVersion);
 			}
 			return;
 		}
@@ -5727,19 +5326,14 @@ void serverSendNpcDialogOptions(NetworkMessage& msg, bool printLog = true) {
 
 		const uint8_t conversationId = msg.getU8();
 		if (conversationId == 0) {
-
 			const uint8_t UNKNOWN2 = msg.getU8();
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- UNKNOWN: {}, conversationId: {}, UNKNOWN2: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					UNKNOWN,
-					conversationId,
-					UNKNOWN2
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- UNKNOWN: {}, conversationId: {}, UNKNOWN2: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), UNKNOWN,
+				                       conversationId, UNKNOWN2);
 			}
 
 			return;
@@ -5763,12 +5357,10 @@ void serverSendNpcDialogOptions(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- UNKNOWN: {}, conversationId: {}, npcId: {}, optionCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				UNKNOWN, conversationId, npcId, optionCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- UNKNOWN: {}, conversationId: {}, npcId: {}, optionCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), UNKNOWN,
+			                       conversationId, npcId, optionCount);
 		}
 
 		for (auto i = 0; i < optionCount; ++i) {
@@ -5777,12 +5369,7 @@ void serverSendNpcDialogOptions(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- Option {} -> id: {}, text: '{}'",
-					i + 1,
-					optionId,
-					optionText.substr(0, 100)
-				);
+				log.out << std::format("- Option {} -> id: {}, text: '{}'", i + 1, optionId, optionText.substr(0, 100));
 			}
 		}
 
@@ -5797,12 +5384,10 @@ void serverSendChannelsDialog(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- channelCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				channelCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- channelCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       channelCount);
 		}
 
 		for (auto i = 0; i < channelCount; ++i) {
@@ -5829,12 +5414,10 @@ void serverSendChannel(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- channelId: {}, name: '{}', userCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				channelId, channelName, userCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- channelId: {}, name: '{}', userCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), channelId,
+			                       channelName, userCount);
 		}
 
 		// Ler numero exato de usuarios conforme especificado
@@ -5869,12 +5452,9 @@ void serverSendOpenPrivateChannel(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- receiver: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				receiver
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- receiver: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), receiver);
 		}
 
 	} catch (const std::exception& e) {
@@ -5888,12 +5468,9 @@ void serverSendRuleViolationChannel(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- channelId: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				channelId
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- channelId: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), channelId);
 		}
 
 	} catch (const std::exception& e) {
@@ -5910,12 +5487,10 @@ void serverSendExperienceTracker(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- rawExp: {}, finalExp: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				rawExp, finalExp
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- rawExp: {}, finalExp: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), rawExp,
+			                       finalExp);
 		}
 
 	} catch (const std::exception& e) {
@@ -5943,16 +5518,14 @@ void serverSendGoldenOutfitMemorial(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- GOLDEN prices: basic={} addon={} full={}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				priceArmor, priceHelmet, priceFull
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- GOLDEN prices: basic={} addon={} full={}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), priceArmor,
+			                       priceHelmet, priceFull);
 		}
 
 		// Tres listas de spenders do Golden Outfit (basic / com addon / full)
-		static constexpr const char* GOLDEN_LABELS[3] = { "basic", "one-addon", "full" };
+		static constexpr const char* GOLDEN_LABELS[3] = {"basic", "one-addon", "full"};
 		for (int i = 0; i < 3; ++i) {
 			const uint16_t count = msg.getU16();
 			if (printLog) {
@@ -5979,7 +5552,7 @@ void serverSendGoldenOutfitMemorial(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		// Tres listas de spenders do Royal Outfit
-		static constexpr const char* ROYAL_LABELS[3] = { "basic", "one-addon", "full" };
+		static constexpr const char* ROYAL_LABELS[3] = {"basic", "one-addon", "full"};
 		for (int i = 0; i < 3; ++i) {
 			const uint16_t count = msg.getU16();
 			if (printLog) {
@@ -6006,12 +5579,9 @@ void serverSendHighscores(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- noData: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				noData
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- noData: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), noData);
 		}
 
 		if (noData != 0) {
@@ -6034,10 +5604,8 @@ void serverSendHighscores(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"--- selectedWorld: '{}', gameWorldCategory: {}, battlEyeWorldType: {}",
-				selectedWorld, gameWorldCategory, battlEyeWorldType
-			);
+			log.out << std::format("--- selectedWorld: '{}', gameWorldCategory: {}, battlEyeWorldType: {}", selectedWorld,
+			                       gameWorldCategory, battlEyeWorldType);
 		}
 
 		// Vocacoes
@@ -6070,10 +5638,8 @@ void serverSendHighscores(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"--- selectedVocation: {}, selectedCategory: {}, page: {}/{}",
-				selectedVocation, selectedCategory, currentPage, totalPages
-			);
+			log.out << std::format("--- selectedVocation: {}, selectedCategory: {}, page: {}/{}", selectedVocation,
+			                       selectedCategory, currentPage, totalPages);
 		}
 
 		// Personagens
@@ -6090,10 +5656,8 @@ void serverSendHighscores(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- Rank {}: '{}' (title: '{}', voc: {}, world: '{}', lvl: {}, self: {}, pts: {})",
-					rank, characterName, loyaltyTitle, vocationId, world, level, isCurrentPlayer, points
-				);
+				log.out << std::format("- Rank {}: '{}' (title: '{}', voc: {}, world: '{}', lvl: {}, self: {}, pts: {})", rank,
+				                       characterName, loyaltyTitle, vocationId, world, level, isCurrentPlayer, points);
 			}
 		}
 
@@ -6104,10 +5668,8 @@ void serverSendHighscores(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"--- unknown1: 0x{:02X}, unknown2: 0x{:02X}, unknown3: 0x{:02X}, lastUpdate: {}",
-				unknown1, unknown2, unknown3, lastUpdate
-			);
+			log.out << std::format("--- unknown1: 0x{:02X}, unknown2: 0x{:02X}, unknown3: 0x{:02X}, lastUpdate: {}", unknown1,
+			                       unknown2, unknown3, lastUpdate);
 		}
 
 	} catch (const std::exception& e) {
@@ -6130,12 +5692,10 @@ void serverSendCreatePrivateChannel(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- channelId: {}, name: '{}', owner: '{}', invited: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				channelId, channelName, ownerName, invitedCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- channelId: {}, name: '{}', owner: '{}', invited: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), channelId,
+			                       channelName, ownerName, invitedCount);
 		}
 
 	} catch (const std::exception& e) {
@@ -6149,12 +5709,9 @@ void serverSendClosePrivate(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- channelId: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				channelId
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- channelId: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), channelId);
 		}
 
 	} catch (const std::exception& e) {
@@ -6179,85 +5736,74 @@ void serverSendTextMessage(NetworkMessage& msg, bool printLog = true) {
 
 		// Parsing especifico por modo
 		switch (messageMode) {
-			case 23: // MESSAGE_DAMAGE_DEALT
-			case 24: // MESSAGE_DAMAGE_RECEIVED
-			case 27: // MESSAGE_DAMAGE_OTHERS
-				pos = msg.getPosition();
-				physicalDamage = msg.getU32();
-				physicalColor = msg.getU8();
-				magicDamage = msg.getU32();
-				magicColor = msg.getU8();
-				text = msg.getString();
+		case 23:  // MESSAGE_DAMAGE_DEALT
+		case 24:  // MESSAGE_DAMAGE_RECEIVED
+		case 27:  // MESSAGE_DAMAGE_OTHERS
+			pos = msg.getPosition();
+			physicalDamage = msg.getU32();
+			physicalColor = msg.getU8();
+			magicDamage = msg.getU32();
+			magicColor = msg.getU8();
+			text = msg.getString();
 
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- mode: {} (DAMAGE), pos: ({},{},{}), physical: {}(color:{}), magic: {}(color:{}), text: '{}'",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						messageMode,
-						pos.x, pos.y, pos.z,
-						physicalDamage, physicalColor,
-						magicDamage, magicColor,
-						text.substr(0, 50)
-					);
-				}
-				return;
-
-			case 25: // MESSAGE_HEALED
-			//case 43: // MESSAGE_MANA
-			case 28: // MESSAGE_HEALED_OTHERS
-				pos = msg.getPosition();
-				value = msg.getU32();
-				color = msg.getU8();
-				text = msg.getString();
-				break;
-
-			case 26: // MESSAGE_EXPERIENCE
-			case 29: // MESSAGE_EXPERIENCE_OTHERS
-				// Referencia: otclient/src/client/protocolgameparse.cpp:2909 (parseTextMessage MessageExp)
-				// value: U64 em version >= 1332 (GameForgeConvergence era), U32 legacy
-				pos = msg.getPosition();
-				if (static_cast<uint16_t>(msg.getProtocolVersion()) >= 1332) {
-					value = msg.getU64();
-				} else {
-					value = msg.getU32();
-				}
-				color = msg.getU8();
-				text = msg.getString();
-				break;
-
-			case 33: // MESSAGE_GUILD
-			case 34: // MESSAGE_PARTY_MANAGEMENT
-			case 35: // MESSAGE_PARTY
-			{
-				const uint16_t channelId = msg.getU16(); // channel id
-				text = msg.getString();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- channelId: {}, text: '{}'", channelId, text.substr(0, 100));
-				}
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format(
+				    "[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				    "\n--- mode: {} (DAMAGE), pos: ({},{},{}), physical: {}(color:{}), magic: {}(color:{}), text: '{}'",
+				    msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), messageMode, pos.x, pos.y,
+				    pos.z, physicalDamage, physicalColor, magicDamage, magicColor, text.substr(0, 50));
 			}
+			return;
 
-			default:
-				// Caso padrao - apenas ler texto
-				text = msg.getString();
-				break;
+		case 25:  // MESSAGE_HEALED
+		//case 43: // MESSAGE_MANA
+		case 28:  // MESSAGE_HEALED_OTHERS
+			pos = msg.getPosition();
+			value = msg.getU32();
+			color = msg.getU8();
+			text = msg.getString();
+			break;
+
+		case 26:  // MESSAGE_EXPERIENCE
+		case 29:  // MESSAGE_EXPERIENCE_OTHERS
+			// Referencia: otclient/src/client/protocolgameparse.cpp:2909 (parseTextMessage MessageExp)
+			// value: U64 em version >= 1332 (GameForgeConvergence era), U32 legacy
+			pos = msg.getPosition();
+			if (static_cast<uint16_t>(msg.getProtocolVersion()) >= 1332) {
+				value = msg.getU64();
+			} else {
+				value = msg.getU32();
+			}
+			color = msg.getU8();
+			text = msg.getString();
+			break;
+
+		case 33:  // MESSAGE_GUILD
+		case 34:  // MESSAGE_PARTY_MANAGEMENT
+		case 35:  // MESSAGE_PARTY
+		{
+			const uint16_t channelId = msg.getU16();  // channel id
+			text = msg.getString();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- channelId: {}, text: '{}'", channelId, text.substr(0, 100));
+			}
+			break;
+		}
+
+		default:
+			// Caso padrao - apenas ler texto
+			text = msg.getString();
+			break;
 		}
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- mode: {}, pos: ({},{},{}), value: {}, color: {}, text: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				messageMode,
-				pos.x, pos.y, pos.z,
-				value,
-				color,
-				text.substr(0, 100)
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- mode: {}, pos: ({},{},{}), value: {}, color: {}, text: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), messageMode,
+			                       pos.x, pos.y, pos.z, value, color, text.substr(0, 100));
 		}
 
 	} catch (const std::exception& e) {
@@ -6271,12 +5817,9 @@ void serverSendCancelWalk(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- direction: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				direction
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- direction: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), direction);
 		}
 
 	} catch (const std::exception& e) {
@@ -6290,12 +5833,9 @@ void serverSendWalkWait(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- wait: {}ms",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				millis
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- wait: {}ms",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), millis);
 		}
 
 	} catch (const std::exception& e) {
@@ -6315,15 +5855,11 @@ void serverSendUnjustifiedStats(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- day: {}/{}, week: {}/{}, month: {}/{}, skullTime: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				killsDay, killsDayRemaining,
-				killsWeek, killsWeekRemaining,
-				killsMonth, killsMonthRemaining,
-				skullTime
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- day: {}/{}, week: {}/{}, month: {}/{}, skullTime: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), killsDay,
+			                       killsDayRemaining, killsWeek, killsWeekRemaining, killsMonth, killsMonthRemaining,
+			                       skullTime);
 		}
 
 	} catch (const std::exception& e) {
@@ -6337,12 +5873,10 @@ void serverSendPvpSituations(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- openSituations: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				openPvpSituations
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- openSituations: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       openPvpSituations);
 		}
 
 	} catch (const std::exception& e) {
@@ -6357,18 +5891,15 @@ void serverSendBestiaryRefreshTracker(NetworkMessage& msg, bool printLog = true)
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- isBoss: {}, trackerSize: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				isBoss ? "true" : "false", trackerSize
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- isBoss: {}, trackerSize: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       isBoss ? "true" : "false", trackerSize);
 		}
 
 		for (auto i = 0; i < trackerSize; ++i) {
 			const uint16_t raceId = msg.getU16();
 			const uint32_t killCount = msg.getU32();
-
 
 			const uint16_t firstUnlock = msg.getU16();
 			const uint16_t secondUnlock = msg.getU16();
@@ -6379,14 +5910,14 @@ void serverSendBestiaryRefreshTracker(NetworkMessage& msg, bool printLog = true)
 			std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
 
 			// Tracker capture
-			ttrace::web::captureBestiaryEvent({raceId, creatureName, killCount, firstUnlock, secondUnlock, lastUnlock, status, isBoss});
+			ttrace::web::captureBestiaryEvent(
+			    {raceId, creatureName, killCount, firstUnlock, secondUnlock, lastUnlock, status, isBoss});
 
 			if (printLog) {
 				GreenLog log;
 				log.out << std::format(
-					"- raceId: {} ({}), killCount: {}, firstUnlock: {}, secondUnlock: {}, lastUnlock: {}, status: {}",
-					raceId, creatureName, killCount, firstUnlock, secondUnlock, lastUnlock, status
-				);
+				    "- raceId: {} ({}), killCount: {}, firstUnlock: {}, secondUnlock: {}, lastUnlock: {}, status: {}", raceId,
+				    creatureName, killCount, firstUnlock, secondUnlock, lastUnlock, status);
 			}
 		}
 
@@ -6401,12 +5932,10 @@ void serverSendSoulSealsWindow(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- masteredCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				masteredCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- masteredCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       masteredCount);
 		}
 
 		for (uint16_t i = 0; i < masteredCount; ++i) {
@@ -6441,75 +5970,72 @@ void serverSendTaskHuntingData(NetworkMessage& msg, bool printLog = true) {
 		};
 
 		switch (state) {
-			case 0: { // Locked
-				const uint8_t slotUnlocked = msg.getU8(); // 0 = not purchased, 1 = available
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("    slotUnlocked: {}", slotUnlocked);
-				}
-				break;
+		case 0: {                                    // Locked
+			const uint8_t slotUnlocked = msg.getU8();  // 0 = not purchased, 1 = available
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("    slotUnlocked: {}", slotUnlocked);
 			}
-			case 1: // Inactive
-				break;
-			case 2: { // Selection (random list)
-				const uint16_t raceCount = msg.getU16();
-				readCreatureList(raceCount);
-				break;
+			break;
+		}
+		case 1:  // Inactive
+			break;
+		case 2: {  // Selection (random list)
+			const uint16_t raceCount = msg.getU16();
+			readCreatureList(raceCount);
+			break;
+		}
+		case 3: {  // List selection (full list)
+			const uint16_t raceCount = msg.getU16();
+			readCreatureList(raceCount);
+			break;
+		}
+		case 4: {  // Active
+			const uint16_t raceId = msg.getU16();
+			const uint8_t isUpgraded = msg.getU8();
+			const uint16_t requiredKills = msg.getU16();
+			const uint16_t currentKills = msg.getU16();
+			const uint8_t stars = msg.getU8();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("    raceId: {}, upgraded: {}, kills: {}/{}, stars: {}", raceId, isUpgraded,
+				                       currentKills, requiredKills, stars);
 			}
-			case 3: { // List selection (full list)
-				const uint16_t raceCount = msg.getU16();
-				readCreatureList(raceCount);
-				break;
+			break;
+		}
+		case 5: {  // Completed
+			// Referencia: otclient/src/client/protocolgameparse.cpp:4388 (parseTaskHuntingData PREY_TASK_STATE_COMPLETED)
+			// Em version >= 1285 ha um byte extra 'rarity' apos currentKills
+			const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
+			const uint16_t raceId = msg.getU16();
+			const uint8_t isUpgraded = msg.getU8();
+			const uint16_t requiredKills = msg.getU16();
+			const uint16_t currentKills = msg.getU16();
+			uint8_t rarity = 0;
+			if (protocolVersion >= 1285) {
+				rarity = msg.getU8();
 			}
-			case 4: { // Active
-				const uint16_t raceId = msg.getU16();
-				const uint8_t isUpgraded = msg.getU8();
-				const uint16_t requiredKills = msg.getU16();
-				const uint16_t currentKills = msg.getU16();
-				const uint8_t stars = msg.getU8();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("    raceId: {}, upgraded: {}, kills: {}/{}, stars: {}", raceId, isUpgraded, currentKills, requiredKills, stars);
-				}
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("    raceId: {}, upgraded: {}, kills: {}/{}, rarity: {}", raceId, isUpgraded,
+				                       currentKills, requiredKills, rarity);
 			}
-			case 5: { // Completed
-				// Referencia: otclient/src/client/protocolgameparse.cpp:4388 (parseTaskHuntingData PREY_TASK_STATE_COMPLETED)
-				// Em version >= 1285 ha um byte extra 'rarity' apos currentKills
-				const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
-				const uint16_t raceId = msg.getU16();
-				const uint8_t isUpgraded = msg.getU8();
-				const uint16_t requiredKills = msg.getU16();
-				const uint16_t currentKills = msg.getU16();
-				uint8_t rarity = 0;
-				if (protocolVersion >= 1285) {
-					rarity = msg.getU8();
-				}
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("    raceId: {}, upgraded: {}, kills: {}/{}, rarity: {}", raceId, isUpgraded, currentKills, requiredKills, rarity);
-				}
-				break;
-			}
-			default:
-				throw std::runtime_error(std::format(
-					"Unknown prey/hunting slot state: {} (0x{:02X}) for slot {} - cannot determine packet length",
-					static_cast<unsigned>(state), state, slotId
-				));
+			break;
+		}
+		default:
+			throw std::runtime_error(
+			    std::format("Unknown prey/hunting slot state: {} (0x{:02X}) for slot {} - cannot determine packet length",
+			                static_cast<unsigned>(state), state, slotId));
 		}
 
 		const uint32_t nextFreeRoll = msg.getU32();
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- slot: {}, state: {}, nextFreeRoll: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				slotId,
-				state,
-				nextFreeRoll
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- slot: {}, state: {}, nextFreeRoll: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), slotId,
+			                       state, nextFreeRoll);
 		}
 
 	} catch (const std::exception& e) {
@@ -6524,12 +6050,9 @@ void serverSendBosstiraryCooldownTimer(NetworkMessage& msg, bool printLog = true
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- bossesCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				bossesCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- bossesCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), bossesCount);
 		}
 
 		for (auto i = 0; i < bossesCount; ++i) {
@@ -6538,10 +6061,7 @@ void serverSendBosstiraryCooldownTimer(NetworkMessage& msg, bool printLog = true
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] bossRaceId: {}, sendTimer: [{}] ",
-					i + 1, bossRaceId, sendTimer
-				);
+				log.out << std::format("- [{}] bossRaceId: {}, sendTimer: [{}] ", i + 1, bossRaceId, sendTimer);
 			}
 		}
 
@@ -6560,28 +6080,12 @@ void serverSendFloorChangeUp(NetworkMessage& msg, bool printLog = true) {
 		int skip = 0;
 		if (pos.z == MAP_INIT_SURFACE_LAYER) {
 			for (auto i = MAP_INIT_SURFACE_LAYER - MAP_LAYER_VIEW_LIMIT; i >= 0; --i) {
-				skip = getFloorDescription(
-					msg,
-					pos.x - MAP_RANGE_LEFT,
-					pos.y - MAP_RANGE_TOP,
-					i,
-					MAP_WIDTH,
-					MAP_HEIGHT,
-					8 - i,
-					skip
-				);
+				skip = getFloorDescription(msg, pos.x - MAP_RANGE_LEFT, pos.y - MAP_RANGE_TOP, i, MAP_WIDTH, MAP_HEIGHT, 8 - i,
+				                           skip);
 			}
 		} else if (pos.z > MAP_INIT_SURFACE_LAYER) {
-			getFloorDescription(
-				msg,
-				pos.x - MAP_RANGE_LEFT,
-				pos.y - MAP_RANGE_TOP,
-				pos.z - MAP_LAYER_VIEW_LIMIT,
-				MAP_WIDTH,
-				MAP_HEIGHT,
-				3,
-				skip
-			);
+			getFloorDescription(msg, pos.x - MAP_RANGE_LEFT, pos.y - MAP_RANGE_TOP, pos.z - MAP_LAYER_VIEW_LIMIT, MAP_WIDTH,
+			                    MAP_HEIGHT, 3, skip);
 		}
 
 		Position newPos = pos;
@@ -6592,14 +6096,10 @@ void serverSendFloorChangeUp(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n---New Position = ({}, {}, {})",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				newPos.x,
-				newPos.y,
-				newPos.z
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n---New Position = ({}, {}, {})",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), newPos.x,
+			                       newPos.y, newPos.z);
 		}
 
 	} catch (const std::exception& e) {
@@ -6619,28 +6119,12 @@ void serverSendFloorChangeDown(NetworkMessage& msg, bool printLog = true) {
 			int j;
 			int i;
 			for (i = pos.z, j = -1; i <= pos.z + MAP_LAYER_VIEW_LIMIT; ++i, --j) {
-				skip = getFloorDescription(
-					msg,
-					pos.x - MAP_RANGE_LEFT,
-					pos.y - MAP_RANGE_TOP,
-					i,
-					MAP_WIDTH,
-					MAP_HEIGHT,
-					j,
-					skip
-				);
+				skip = getFloorDescription(msg, pos.x - MAP_RANGE_LEFT, pos.y - MAP_RANGE_TOP, i, MAP_WIDTH, MAP_HEIGHT, j,
+				                           skip);
 			}
 		} else if (pos.z > MAP_LAYER_VIEW_LIMIT && pos.z < MAP_MAX_LAYERS) {
-			getFloorDescription(
-				msg,
-				pos.x - MAP_RANGE_LEFT,
-				pos.y - MAP_RANGE_TOP,
-				pos.z + MAP_LAYER_VIEW_LIMIT,
-				MAP_WIDTH,
-				MAP_HEIGHT,
-				-3,
-				skip
-			);
+			getFloorDescription(msg, pos.x - MAP_RANGE_LEFT, pos.y - MAP_RANGE_TOP, pos.z + MAP_LAYER_VIEW_LIMIT, MAP_WIDTH,
+			                    MAP_HEIGHT, -3, skip);
 		}
 
 		Position newPos = pos;
@@ -6651,14 +6135,10 @@ void serverSendFloorChangeDown(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n---New Position = ({}, {}, {})",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				newPos.x,
-				newPos.y,
-				newPos.z
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n---New Position = ({}, {}, {})",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), newPos.x,
+			                       newPos.y, newPos.z);
 		}
 
 	} catch (const std::exception& e) {
@@ -6684,13 +6164,10 @@ void serverSendLootContainers(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- quickLootFallbackToMainContainer: {}, quickLootSize: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				quickLootFallbackToMainContainer ? "true" : "false",
-				quickLootSize
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- quickLootFallbackToMainContainer: {}, quickLootSize: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       quickLootFallbackToMainContainer ? "true" : "false", quickLootSize);
 		}
 
 		for (auto i = 0; i < quickLootSize; ++i) {
@@ -6703,10 +6180,8 @@ void serverSendLootContainers(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] objectCategory: {}, containerId: {}, obtainId: {}",
-					i + 1, objectCategory, containerId, obtainId
-				);
+				log.out << std::format("- [{}] objectCategory: {}, containerId: {}, obtainId: {}", i + 1, objectCategory,
+				                       containerId, obtainId);
 			}
 		}
 
@@ -6719,48 +6194,40 @@ void serverSendMonkStatus(NetworkMessage& msg, bool printLog = true) {
 	try {
 		uint8_t action = msg.getU8();
 		uint8_t value = msg.getU8();
-		if (action == 0) { // Harmony
+		if (action == 0) {  // Harmony
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- HARMONY ACTION, value: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					action, value
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- HARMONY ACTION, value: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), action,
+				                       value);
 			}
 
-		} else if (action == 1) { // Serene
+		} else if (action == 1) {  // Serene
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- SERENE ACTION, value: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					action, value
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- SERENE ACTION, value: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), action,
+				                       value);
 			}
 
-		} else if (action == 2) { // Virtue
+		} else if (action == 2) {  // Virtue
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- VIRTUE ACTION, value: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					action, value
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- VIRTUE ACTION, value: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), action,
+				                       value);
 			}
 
 		} else {
 			if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 				YellowLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- UNKNOWN ACTION, value: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					action, value
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- UNKNOWN ACTION, value: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), action,
+				                       value);
 			}
 		}
 	} catch (const std::exception& e) {
@@ -6776,12 +6243,10 @@ void serverSendMonsterPodiumWindow(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- bossLookType: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				bossLookType
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- bossLookType: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       bossLookType);
 		}
 
 		if (bossLookType > 0) {
@@ -6793,26 +6258,24 @@ void serverSendMonsterPodiumWindow(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- bossOutfit: head={}, body={}, legs={}, feet={}, addons={}",
-					lookHead, lookBody, lookLegs, lookFeet, lookAddons
-				);
+				log.out << std::format("--- bossOutfit: head={}, body={}, legs={}, feet={}, addons={}", lookHead, lookBody,
+				                       lookLegs, lookFeet, lookAddons);
 			}
 		} else {
-			const uint16_t secondLookType = msg.getU16(); // sempre 0
+			const uint16_t secondLookType = msg.getU16();  // sempre 0
 			if (printLog) {
 				GreenLog log;
 				log.out << std::format("--- no boss selected (secondLookType: {})", secondLookType);
 			}
 		}
 
-		const uint16_t unknownListSize = msg.getU16(); // sempre 0
+		const uint16_t unknownListSize = msg.getU16();  // sempre 0
 		if (printLog && unknownListSize > 0) {
 			GreenLog log;
 			log.out << std::format("--- unknownListSize: {}", unknownListSize);
 		}
 
-		const uint8_t isBossPodium = msg.getU8(); // 1 = Podium of Vigour (bosstiary), 0 = Podium of Tenacity (bestiary)
+		const uint8_t isBossPodium = msg.getU8();  // 1 = Podium of Vigour (bosstiary), 0 = Podium of Tenacity (bestiary)
 
 		if (printLog) {
 			GreenLog log;
@@ -6844,20 +6307,16 @@ void serverSendMonsterPodiumWindow(NetworkMessage& msg, bool printLog = true) {
 
 					if (printLog) {
 						GreenLog log;
-						log.out << std::format(
-							"--- [{}] raceId: {}, name: '{}', lookType: {}, colors: ({},{},{},{}), addons: {}",
-							i + 1, raceId, bossName, lookType, head, body, legs, feet, addons
-						);
+						log.out << std::format("--- [{}] raceId: {}, name: '{}', lookType: {}, colors: ({},{},{},{}), addons: {}",
+						                       i + 1, raceId, bossName, lookType, head, body, legs, feet, addons);
 					}
 				} else {
 					const uint16_t lookTypeEx = msg.getU16();
 
 					if (printLog) {
 						GreenLog log;
-						log.out << std::format(
-							"--- [{}] raceId: {}, name: '{}', lookTypeEx: {}",
-							i + 1, raceId, bossName, lookTypeEx
-						);
+						log.out << std::format("--- [{}] raceId: {}, name: '{}', lookTypeEx: {}", i + 1, raceId, bossName,
+						                       lookTypeEx);
 					}
 				}
 			} else {
@@ -6884,19 +6343,25 @@ void serverSendMonsterPodiumWindow(NetworkMessage& msg, bool printLog = true) {
 
 			const char* dirName = "UNKNOWN";
 			switch (lookDirection) {
-				case 0: dirName = "NORTH"; break;
-				case 1: dirName = "EAST"; break;
-				case 2: dirName = "SOUTH"; break;
-				case 3: dirName = "WEST"; break;
+			case 0:
+				dirName = "NORTH";
+				break;
+			case 1:
+				dirName = "EAST";
+				break;
+			case 2:
+				dirName = "SOUTH";
+				break;
+			case 3:
+				dirName = "WEST";
+				break;
 			}
 
 			GreenLog log;
-			log.out << std::format(
-				"--- pos: ({},{},{}) itemId: {} (itemNameDatabase: '{}') stackPos: {}"
-				"\n--- podiumVisible: {}, bossSelected: {}, direction: {} ({})",
-				pos.x, pos.y, pos.z, itemId, itemNameDatabase, stackPos,
-				podiumVisible, bossSelected, lookDirection, dirName
-			);
+			log.out << std::format("--- pos: ({},{},{}) itemId: {} (itemNameDatabase: '{}') stackPos: {}"
+			                       "\n--- podiumVisible: {}, bossSelected: {}, direction: {} ({})",
+			                       pos.x, pos.y, pos.z, itemId, itemNameDatabase, stackPos, podiumVisible, bossSelected,
+			                       lookDirection, dirName);
 		}
 
 	} catch (const std::exception& e) {
@@ -6907,21 +6372,19 @@ void serverSendMonsterPodiumWindow(NetworkMessage& msg, bool printLog = true) {
 void serverSendCyclopediaHouseAuction(NetworkMessage& msg, bool printLog = true) {
 	try {
 		const uint32_t houseId = msg.getU32();
-		const uint8_t auctionType = msg.getU8(); // HouseAuctionType enum
+		const uint8_t auctionType = msg.getU8();  // HouseAuctionType enum
 		uint8_t bidResult = 0;
-		if (auctionType == 1) { // bid success
-			bidResult = msg.getU8(); // bid result code (0 = ok)
+		if (auctionType == 1) {     // bid success
+			bidResult = msg.getU8();  // bid result code (0 = ok)
 		}
-		const uint8_t index = msg.getU8(); // action index
+		const uint8_t index = msg.getU8();  // action index
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- houseId: {}, auctionType: {}, bidResult: {}, index: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				houseId, auctionType, bidResult, index
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- houseId: {}, auctionType: {}, bidResult: {}, index: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), houseId,
+			                       auctionType, bidResult, index);
 		}
 
 	} catch (const std::exception& e) {
@@ -6941,11 +6404,10 @@ void serverSendWeaponProficiencyInfo(NetworkMessage& msg, bool printLog = true) 
 
 			GreenLog log;
 			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- itemId: {} (itemNameDatabase: '{}'), proficiencyExperience: {}, activePerksSize: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				itemId, itemNameDatabase, proficiencyExperience, activePerksSize
-			);
+			    "[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			    "\n--- itemId: {} (itemNameDatabase: '{}'), proficiencyExperience: {}, activePerksSize: {}",
+			    msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), itemId, itemNameDatabase,
+			    proficiencyExperience, activePerksSize);
 		}
 
 		for (auto i = 0; i < activePerksSize; ++i) {
@@ -6954,10 +6416,7 @@ void serverSendWeaponProficiencyInfo(NetworkMessage& msg, bool printLog = true) 
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- [{}] perkLevel: {}, perkPosition: {}",
-					i + 1, perkLevel, perkPosition
-				);
+				log.out << std::format("--- [{}] perkLevel: {}, perkPosition: {}", i + 1, perkLevel, perkPosition);
 			}
 		}
 
@@ -6970,13 +6429,13 @@ void serverSendWeaponProficiencyInfo(NetworkMessage& msg, bool printLog = true) 
 void serverSendCyclopediaHousesInfo(NetworkMessage& msg, bool printLog = true) {
 	try {
 		uint32_t houseClientId = msg.getU32();
-		uint8_t worldHousesOwned = msg.getU8(); // 0
-		uint8_t regularHousesOwned = msg.getU8(); // accountHouseCount
+		uint8_t worldHousesOwned = msg.getU8();    // 0
+		uint8_t regularHousesOwned = msg.getU8();  // accountHouseCount
 		uint8_t guildHousesOwned = msg.getU8();
-		uint8_t maxRegularHousesPerAccount = msg.getU8(); // 3
-		uint8_t maxRegularHousesPerAccount2 = msg.getU8(); // 3
-		uint8_t maxGuildHallPerAccount = msg.getU8(); // 1
-		uint8_t hasOwnedHouseData = msg.getU8(); // bool flag
+		uint8_t maxRegularHousesPerAccount = msg.getU8();   // 3
+		uint8_t maxRegularHousesPerAccount2 = msg.getU8();  // 3
+		uint8_t maxGuildHallPerAccount = msg.getU8();       // 1
+		uint8_t hasOwnedHouseData = msg.getU8();            // bool flag
 
 		uint32_t houseClientId2 = 0;
 		// Tanto Canary quanto CipSoft mandam um u32 extra com o id da casa
@@ -6984,7 +6443,7 @@ void serverSendCyclopediaHousesInfo(NetworkMessage& msg, bool printLog = true) {
 		// incondicionalmente causa drift de 4 bytes em chars sem casa.
 		const bool serverHasHouseExtra = (OPENTIBIASERVER_TYPE == "CANARY" || OPENTIBIASERVER_TYPE == "CIPSOFT");
 		if (serverHasHouseExtra && hasOwnedHouseData != 0) {
-			houseClientId2 = msg.getU32(); // id da casa que o jogador possui
+			houseClientId2 = msg.getU32();  // id da casa que o jogador possui
 		}
 
 		const uint16_t housesList = msg.getU16();
@@ -6992,15 +6451,13 @@ void serverSendCyclopediaHousesInfo(NetworkMessage& msg, bool printLog = true) {
 		if (printLog) {
 			GreenLog log;
 			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- houseClientId: {}, worldHousesOwned: {}, regularHousesOwned: {}, guildHousesOwned: {}, "
-				"\n--- maxRegularHousesPerAccount: {}, maxRegularHousesPerAccount2: {}, maxGuildHallPerAccount: {}, "
-				"\n--- hasOwnedHouseData: {}, houseClientId2: {}, houses: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				houseClientId, worldHousesOwned, regularHousesOwned, guildHousesOwned,
-				maxRegularHousesPerAccount, maxRegularHousesPerAccount2, maxGuildHallPerAccount,
-				hasOwnedHouseData, houseClientId2, housesList
-			);
+			    "[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			    "\n--- houseClientId: {}, worldHousesOwned: {}, regularHousesOwned: {}, guildHousesOwned: {}, "
+			    "\n--- maxRegularHousesPerAccount: {}, maxRegularHousesPerAccount2: {}, maxGuildHallPerAccount: {}, "
+			    "\n--- hasOwnedHouseData: {}, houseClientId2: {}, houses: {}",
+			    msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), houseClientId, worldHousesOwned,
+			    regularHousesOwned, guildHousesOwned, maxRegularHousesPerAccount, maxRegularHousesPerAccount2,
+			    maxGuildHallPerAccount, hasOwnedHouseData, houseClientId2, housesList);
 		}
 
 		for (auto i = 0; i < housesList; ++i) {
@@ -7008,10 +6465,7 @@ void serverSendCyclopediaHousesInfo(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- [{}] houseClientIdList: {}",
-					i + 1, houseClientIdList
-				);
+				log.out << std::format("--- [{}] houseClientIdList: {}", i + 1, houseClientIdList);
 			}
 		}
 
@@ -7026,12 +6480,9 @@ void serverSendCyclopediaHouseList(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- housesCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				housesCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- housesCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), housesCount);
 		}
 
 		for (auto i = 0; i < housesCount; ++i) {
@@ -7041,123 +6492,127 @@ void serverSendCyclopediaHouseList(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format("  [House {}] clientId: {}, renovation: {}, state: {}", i, clientId, renovationType, state);
+				log.out << std::format("  [House {}] clientId: {}, renovation: {}, state: {}", i, clientId, renovationType,
+				                       state);
 			}
 
 			switch (state) {
-				case 0: { // Available
-					const std::string bidderName = msg.getString();
-					const bool isBidder = msg.getBool();
-					const uint8_t disableIndex = msg.getU8();
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("    bidder: '{}', isBidder: {}, disableIndex: {}", bidderName, isBidder, disableIndex);
-					}
-					if (!bidderName.empty()) {
-						const uint32_t bidEndDate = msg.getU32();
-						const uint64_t highestBid = msg.getU64();
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format("    bidEndDate: {}, highestBid: {}", bidEndDate, highestBid);
-						}
-						if (isBidder) {
-							const uint64_t bidHolderLimit = msg.getU64();
-							if (printLog) {
-								GreenLog log;
-								log.out << std::format("    bidHolderLimit: {}", bidHolderLimit);
-							}
-						}
-					}
-					break;
+			case 0: {  // Available
+				const std::string bidderName = msg.getString();
+				const bool isBidder = msg.getBool();
+				const uint8_t disableIndex = msg.getU8();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("    bidder: '{}', isBidder: {}, disableIndex: {}", bidderName, isBidder,
+					                       disableIndex);
 				}
-				case 1: { // Rented
-					const std::string ownerName = msg.getString();
-					const uint32_t paidUntil = msg.getU32();
-					const bool isRented = msg.getBool();
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("    owner: '{}', paidUntil: {}, isOwner: {}", ownerName, paidUntil, isRented);
-					}
-					if (isRented) {
-						const uint8_t unknown1 = msg.getU8();
-						const uint8_t unknown2 = msg.getU8();
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format("    unknown1: {}, unknown2: {}", unknown1, unknown2);
-						}
-					}
-					break;
-				}
-				case 2: { // Transfer
-					const std::string ownerName = msg.getString();
-					const uint32_t paidUntil = msg.getU32();
-					const bool isOwner = msg.getBool();
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("    owner: '{}', paidUntil: {}, isOwner: {}", ownerName, paidUntil, isOwner);
-					}
-					if (isOwner) {
-						const uint8_t unknown1 = msg.getU8();
-						const uint8_t unknown2 = msg.getU8();
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format("    unknown1: {}, unknown2: {}", unknown1, unknown2);
-						}
-					}
+				if (!bidderName.empty()) {
 					const uint32_t bidEndDate = msg.getU32();
-					const std::string transferTarget = msg.getString();
+					const uint64_t highestBid = msg.getU64();
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("    bidEndDate: {}, highestBid: {}", bidEndDate, highestBid);
+					}
+					if (isBidder) {
+						const uint64_t bidHolderLimit = msg.getU64();
+						if (printLog) {
+							GreenLog log;
+							log.out << std::format("    bidHolderLimit: {}", bidHolderLimit);
+						}
+					}
+				}
+				break;
+			}
+			case 1: {  // Rented
+				const std::string ownerName = msg.getString();
+				const uint32_t paidUntil = msg.getU32();
+				const bool isRented = msg.getBool();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("    owner: '{}', paidUntil: {}, isOwner: {}", ownerName, paidUntil, isRented);
+				}
+				if (isRented) {
+					const uint8_t unknown1 = msg.getU8();
+					const uint8_t unknown2 = msg.getU8();
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("    unknown1: {}, unknown2: {}", unknown1, unknown2);
+					}
+				}
+				break;
+			}
+			case 2: {  // Transfer
+				const std::string ownerName = msg.getString();
+				const uint32_t paidUntil = msg.getU32();
+				const bool isOwner = msg.getBool();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("    owner: '{}', paidUntil: {}, isOwner: {}", ownerName, paidUntil, isOwner);
+				}
+				if (isOwner) {
+					const uint8_t unknown1 = msg.getU8();
+					const uint8_t unknown2 = msg.getU8();
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("    unknown1: {}, unknown2: {}", unknown1, unknown2);
+					}
+				}
+				const uint32_t bidEndDate = msg.getU32();
+				const std::string transferTarget = msg.getString();
+				const uint8_t unknown3 = msg.getU8();
+				const uint64_t internalBid = msg.getU64();
+				const bool isNewOwner = msg.getBool();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("    bidEndDate: {}, target: '{}', unknown3: {}, bid: {}, isNewOwner: {}", bidEndDate,
+					                       transferTarget, unknown3, internalBid, isNewOwner);
+				}
+				if (isNewOwner) {
+					const uint8_t acceptTransferError = msg.getU8();
+					const uint8_t rejectTransferError = msg.getU8();
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("    acceptError: {}, rejectError: {}", acceptTransferError, rejectTransferError);
+					}
+				}
+				if (isOwner) {
+					const uint8_t cancelTransferError = msg.getU8();
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("    cancelError: {}", cancelTransferError);
+					}
+				}
+				break;
+			}
+			case 3: {  // MoveOut
+				const std::string ownerName = msg.getString();
+				const uint32_t paidUntil = msg.getU32();
+				const bool isOwner = msg.getBool();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("    owner: '{}', paidUntil: {}, isOwner: {}", ownerName, paidUntil, isOwner);
+				}
+				if (isOwner) {
+					const uint8_t unknown1 = msg.getU8();
+					const uint8_t unknown2 = msg.getU8();
+					const uint32_t moveOutDate = msg.getU32();
 					const uint8_t unknown3 = msg.getU8();
-					const uint64_t internalBid = msg.getU64();
-					const bool isNewOwner = msg.getBool();
 					if (printLog) {
 						GreenLog log;
-						log.out << std::format("    bidEndDate: {}, target: '{}', unknown3: {}, bid: {}, isNewOwner: {}", bidEndDate, transferTarget, unknown3, internalBid, isNewOwner);
+						log.out << std::format("    unknown1: {}, unknown2: {}, moveOutDate: {}, unknown3: {}", unknown1, unknown2,
+						                       moveOutDate, unknown3);
 					}
-					if (isNewOwner) {
-						const uint8_t acceptTransferError = msg.getU8();
-						const uint8_t rejectTransferError = msg.getU8();
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format("    acceptError: {}, rejectError: {}", acceptTransferError, rejectTransferError);
-						}
-					}
-					if (isOwner) {
-						const uint8_t cancelTransferError = msg.getU8();
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format("    cancelError: {}", cancelTransferError);
-						}
-					}
-					break;
-				}
-				case 3: { // MoveOut
-					const std::string ownerName = msg.getString();
-					const uint32_t paidUntil = msg.getU32();
-					const bool isOwner = msg.getBool();
+				} else {
+					const uint32_t moveOutDate = msg.getU32();
 					if (printLog) {
 						GreenLog log;
-						log.out << std::format("    owner: '{}', paidUntil: {}, isOwner: {}", ownerName, paidUntil, isOwner);
+						log.out << std::format("    moveOutDate: {}", moveOutDate);
 					}
-					if (isOwner) {
-						const uint8_t unknown1 = msg.getU8();
-						const uint8_t unknown2 = msg.getU8();
-						const uint32_t moveOutDate = msg.getU32();
-						const uint8_t unknown3 = msg.getU8();
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format("    unknown1: {}, unknown2: {}, moveOutDate: {}, unknown3: {}", unknown1, unknown2, moveOutDate, unknown3);
-						}
-					} else {
-						const uint32_t moveOutDate = msg.getU32();
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format("    moveOutDate: {}", moveOutDate);
-						}
-					}
-					break;
 				}
-				default:
-					break;
+				break;
+			}
+			default:
+				break;
 			}
 		}
 
@@ -7178,21 +6633,19 @@ void serverSendChooseOutfit(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- outfitLookType: {}, mountLookType: {}, familiarLookType: {}, outfitCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				outfitLookType, mountLookType, familiarLookType, outfitCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- outfitLookType: {}, mountLookType: {}, familiarLookType: {}, outfitCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       outfitLookType, mountLookType, familiarLookType, outfitCount);
 		}
 
 		for (auto i = 0; i < outfitCount; ++i) {
 			uint16_t playerOutfitLookType = msg.getU16();
 			std::string outfitName = msg.getString();
 			uint8_t outfitAddons = msg.getU8();
-			uint8_t outfitMode = msg.getU8(); // 0 = normal, 1 = store, 2 = golden, 3 = royal
+			uint8_t outfitMode = msg.getU8();  // 0 = normal, 1 = store, 2 = golden, 3 = royal
 			if (outfitMode == 1) {
-				const uint32_t storeOfferId = msg.getU32(); // store offer id
+				const uint32_t storeOfferId = msg.getU32();  // store offer id
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format("      storeOfferId: {}", storeOfferId);
@@ -7201,10 +6654,8 @@ void serverSendChooseOutfit(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- playerOutfitLookType: {}, outfitName: {}, outfitAddons: {}, outfitMode: {}",
-					playerOutfitLookType, outfitName, outfitAddons, outfitMode
-				);
+				log.out << std::format("--- playerOutfitLookType: {}, outfitName: {}, outfitAddons: {}, outfitMode: {}",
+				                       playerOutfitLookType, outfitName, outfitAddons, outfitMode);
 			}
 		}
 
@@ -7213,9 +6664,9 @@ void serverSendChooseOutfit(NetworkMessage& msg, bool printLog = true) {
 		for (auto i = 0; i < mountCount; ++i) {
 			uint16_t playerMountLookType = msg.getU16();
 			std::string mountName = msg.getString();
-			uint8_t mountMode = msg.getU8(); // 0 = normal, 1 = store
+			uint8_t mountMode = msg.getU8();  // 0 = normal, 1 = store
 			if (mountMode == 1) {
-				const uint32_t storeOfferId = msg.getU32(); // store offer id
+				const uint32_t storeOfferId = msg.getU32();  // store offer id
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format("      storeOfferId: {}", storeOfferId);
@@ -7224,10 +6675,8 @@ void serverSendChooseOutfit(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- playerMountLookType: {}, mountName: {}, mountMode: {}",
-					playerMountLookType, mountName, mountMode
-				);
+				log.out << std::format("--- playerMountLookType: {}, mountName: {}, mountMode: {}", playerMountLookType,
+				                       mountName, mountMode);
 			}
 		}
 
@@ -7236,9 +6685,9 @@ void serverSendChooseOutfit(NetworkMessage& msg, bool printLog = true) {
 		for (auto i = 0; i < familiarCount; ++i) {
 			uint16_t playerFamiliarLookType = msg.getU16();
 			std::string familiarName = msg.getString();
-			uint8_t familiarMode = msg.getU8(); // 0 = normal, 1 = store
+			uint8_t familiarMode = msg.getU8();  // 0 = normal, 1 = store
 			if (familiarMode == 1) {
-				const uint32_t storeOfferId = msg.getU32(); // store offer id
+				const uint32_t storeOfferId = msg.getU32();  // store offer id
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format("      storeOfferId: {}", storeOfferId);
@@ -7247,28 +6696,24 @@ void serverSendChooseOutfit(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- playerFamiliarLookType: {}, familiarName: {}, familiarMode: {}",
-					playerFamiliarLookType, familiarName, familiarMode
-				);
+				log.out << std::format("--- playerFamiliarLookType: {}, familiarName: {}, familiarMode: {}",
+				                       playerFamiliarLookType, familiarName, familiarMode);
 			}
 		}
 
 		uint8_t outfitWindowType = msg.getU8();
-		if (outfitWindowType == 0) { // SelectOutfit
+		if (outfitWindowType == 0) {  // SelectOutfit
 
 			uint8_t isMounted = msg.getBool();
 			uint8_t isRandomMounted = msg.getBool();
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- outfitWindowType: {}, isMounted: {}, isRandomMounted: {}",
-					outfitWindowType, isMounted ? "true" : "false", isRandomMounted ? "true" : "false"
-				);
+				log.out << std::format("--- outfitWindowType: {}, isMounted: {}, isRandomMounted: {}", outfitWindowType,
+				                       isMounted ? "true" : "false", isRandomMounted ? "true" : "false");
 			}
 
-		} else if (outfitWindowType == 3) { // TryHirelingDress
+		} else if (outfitWindowType == 3) {  // TryHirelingDress
 
 			uint16_t size = msg.getU16();
 			for (auto i = 0; i < size; ++i) {
@@ -7277,17 +6722,15 @@ void serverSendChooseOutfit(NetworkMessage& msg, bool printLog = true) {
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- [{}] outfitWindowType: {}, femaleLooktype: {}, maleLooktype: {}",
-						i + 1, outfitWindowType, femaleLooktype, maleLooktype
-					);
+					log.out << std::format("--- [{}] outfitWindowType: {}, femaleLooktype: {}, maleLooktype: {}", i + 1,
+					                       outfitWindowType, femaleLooktype, maleLooktype);
 				}
 			}
 
-		} else if (outfitWindowType == 5) { // TryPodium
+		} else if (outfitWindowType == 5) {  // TryPodium
 
 			uint8_t isMounted = msg.getBool();
-			uint16_t podiumReserved = msg.getU16(); // always 0 (reserved)
+			uint16_t podiumReserved = msg.getU16();  // always 0 (reserved)
 			Position position = msg.getPosition();
 			uint16_t itemId = msg.getU16();
 			uint8_t stackPos = msg.getU8();
@@ -7301,18 +6744,15 @@ void serverSendChooseOutfit(NetworkMessage& msg, bool printLog = true) {
 
 				GreenLog log;
 				log.out << std::format(
-					"--- outfitWindowType: {}, isMounted: {}, podiumReserved: {}, position: ({}, {}, {}),"
-					"\n--- itemId: {} (itemNameDatabase: '{}'), stackPos: {}, isVisible: {}, isOutfit: {}, direction: {}",
-					outfitWindowType, isMounted, podiumReserved, position.x, position.y, position.z,
-					itemId, itemNameDatabase, stackPos, isVisible, isOutfit, direction
-				);
+				    "--- outfitWindowType: {}, isMounted: {}, podiumReserved: {}, position: ({}, {}, {}),"
+				    "\n--- itemId: {} (itemNameDatabase: '{}'), stackPos: {}, isVisible: {}, isOutfit: {}, direction: {}",
+				    outfitWindowType, isMounted, podiumReserved, position.x, position.y, position.z, itemId, itemNameDatabase,
+				    stackPos, isVisible, isOutfit, direction);
 			}
 
 		} else {
-			throw std::runtime_error(std::format(
-				"Unknown outfitWindowType: {} (0x{:02X}) - cannot determine packet length",
-				static_cast<unsigned>(outfitWindowType), outfitWindowType
-			));
+			throw std::runtime_error(std::format("Unknown outfitWindowType: {} (0x{:02X}) - cannot determine packet length",
+			                                     static_cast<unsigned>(outfitWindowType), outfitWindowType));
 		}
 
 	} catch (const std::exception& e) {
@@ -7357,16 +6797,16 @@ void serverSendUpdateExivaSettings(NetworkMessage& msg, bool printLog = true) {
 		if (printLog) {
 			GreenLog log;
 			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- allowAllCharactersToExiva: {}, allowMyGuildMembersToExiva: {}, "
-				"\n--- allowMyPartyMembersToExiva: {}, allowMyVipsToExiva: {}, allowCharacterWhitelistToExiva: {}, allowGuildWhitelistToExiva: '{}' "
-				"\n--- unknownUShort1: {}, unknownUShort2: {}, characterWhitelist: '{}', guildWhitelist: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				allowAllCharactersToExiva ? "true" : "false", allowMyGuildMembersToExiva ? "true" : "false",
-				allowMyPartyMembersToExiva ? "true" : "false", allowMyVipsToExiva ? "true" : "false",
-				allowCharacterWhitelistToExiva ? "true" : "false", allowGuildWhitelistToExiva ? "true" : "false",
-				unknownUShort1, unknownUShort2, charListStr, guildListStr
-			);
+			    "[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			    "\n--- allowAllCharactersToExiva: {}, allowMyGuildMembersToExiva: {}, "
+			    "\n--- allowMyPartyMembersToExiva: {}, allowMyVipsToExiva: {}, allowCharacterWhitelistToExiva: {}, "
+			    "allowGuildWhitelistToExiva: '{}' "
+			    "\n--- unknownUShort1: {}, unknownUShort2: {}, characterWhitelist: '{}', guildWhitelist: '{}'",
+			    msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			    allowAllCharactersToExiva ? "true" : "false", allowMyGuildMembersToExiva ? "true" : "false",
+			    allowMyPartyMembersToExiva ? "true" : "false", allowMyVipsToExiva ? "true" : "false",
+			    allowCharacterWhitelistToExiva ? "true" : "false", allowGuildWhitelistToExiva ? "true" : "false",
+			    unknownUShort1, unknownUShort2, charListStr, guildListStr);
 		}
 
 	} catch (const std::exception& e) {
@@ -7378,7 +6818,8 @@ void serverSendUpdateImpactTracker(NetworkMessage& msg, bool printLog = true) {
 	try {
 		const uint8_t analyzerType = msg.getU8();
 		const auto analyzerOpt = magic_enum::enum_cast<ImpactAnalyzerType>(analyzerType);
-		const std::string analyzerName = analyzerOpt ? std::string(magic_enum::enum_name(*analyzerOpt)) : std::format("UNKNOWN({})", analyzerType);
+		const std::string analyzerName = analyzerOpt ? std::string(magic_enum::enum_name(*analyzerOpt))
+		                                             : std::format("UNKNOWN({})", analyzerType);
 
 		const uint32_t amount = msg.getU32();
 
@@ -7389,11 +6830,13 @@ void serverSendUpdateImpactTracker(NetworkMessage& msg, bool printLog = true) {
 		if (analyzerType == ImpactAnalyzerType::ANALYZER_DAMAGE_DEALT) {
 			clientElement = msg.getU8();
 			const auto elemOpt = magic_enum::enum_cast<CombatEnums>(clientElement);
-			clientElementName = elemOpt ? std::string(magic_enum::enum_name(*elemOpt)) : std::format("UNKNOWN({})", clientElement);
+			clientElementName = elemOpt ? std::string(magic_enum::enum_name(*elemOpt))
+			                            : std::format("UNKNOWN({})", clientElement);
 		} else if (analyzerType == ImpactAnalyzerType::ANALYZER_DAMAGE_RECEIVED) {
 			clientElement = msg.getU8();
 			const auto elemOpt = magic_enum::enum_cast<CombatEnums>(clientElement);
-			clientElementName = elemOpt ? std::string(magic_enum::enum_name(*elemOpt)) : std::format("UNKNOWN({})", clientElement);
+			clientElementName = elemOpt ? std::string(magic_enum::enum_name(*elemOpt))
+			                            : std::format("UNKNOWN({})", clientElement);
 			target = msg.getString();
 		}
 
@@ -7401,12 +6844,10 @@ void serverSendUpdateImpactTracker(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- analyzer: {} ({}), amount: {}, element: {} ({}), target: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				analyzerName, analyzerType, amount, clientElementName, clientElement, target
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- analyzer: {} ({}), amount: {}, element: {} ({}), target: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), analyzerName,
+			                       analyzerType, amount, clientElementName, clientElement, target);
 		}
 
 	} catch (const std::exception& e) {
@@ -7433,12 +6874,9 @@ void serverSendItemsPrice(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {} (tem bastante informacao dos valores dos items)"
-				"\n--- itemCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				itemCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {} (tem bastante informacao dos valores dos items)"
+			                       "\n--- itemCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), itemCount);
 		}
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
@@ -7464,10 +6902,8 @@ void serverSendItemsPrice(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog && printItemsValue) {
 				GreenLog log;
-				log.out << std::format(
-					"- itemId: {} (itemNameDatabase: '{}'), tier: {}, price: {}",
-					itemId, itemNameDatabase, tier, price
-				);
+				log.out << std::format("- itemId: {} (itemNameDatabase: '{}'), tier: {}, price: {}", itemId, itemNameDatabase,
+				                       tier, price);
 			}
 		}
 
@@ -7487,12 +6923,10 @@ void serverSendUpdateSupplyTracker(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- itemId: {} (itemNameDatabase: '{}')",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				itemId, itemNameDatabase
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- itemId: {} (itemNameDatabase: '{}')",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), itemId,
+			                       itemNameDatabase);
 		}
 
 	} catch (const std::exception& e) {
@@ -7512,12 +6946,10 @@ void serverSendUpdateLootTracker(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- itemId: {} (itemNameDatabase: '{}'), itemName: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				itemId, itemNameDatabase, itemName
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- itemId: {} (itemNameDatabase: '{}'), itemName: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), itemId,
+			                       itemNameDatabase, itemName);
 		}
 
 	} catch (const std::exception& e) {
@@ -7533,12 +6965,10 @@ void serverSendQuestTracker(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- unknown {}, remainingQuests {}, quests: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				unknown, remainingQuests, questCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- unknown {}, remainingQuests {}, quests: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), unknown,
+			                       remainingQuests, questCount);
 		}
 
 		for (int i = 0; i < questCount; ++i) {
@@ -7550,10 +6980,8 @@ void serverSendQuestTracker(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- [{}] missionId: {}, questId: {}, questName: {}, missionName: {}, missionDesc: {}", 
-					i + 1, missionId, questId, questName, missionName, missionDesc
-				);
+				log.out << std::format("--- [{}] missionId: {}, questId: {}, questName: {}, missionName: {}, missionDesc: {}",
+				                       i + 1, missionId, questId, questName, missionName, missionDesc);
 			}
 		}
 
@@ -7570,12 +6998,10 @@ void serverSendKillTracker(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- monsterName: '{}', outfitLooktype: {}, corpseSize: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				monsterName, outfitLooktype, corpseSize
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- monsterName: '{}', outfitLooktype: {}, corpseSize: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), monsterName,
+			                       outfitLooktype, corpseSize);
 		}
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
@@ -7589,10 +7015,7 @@ void serverSendKillTracker(NetworkMessage& msg, bool printLog = true) {
 				std::string itemNameDatabase = db.getItemName(itemId);
 
 				GreenLog log;
-				log.out << std::format(
-					"- itemId: {} (itemNameDatabase: '{}')",
-					itemId, itemNameDatabase
-				);
+				log.out << std::format("- itemId: {} (itemNameDatabase: '{}')", itemId, itemNameDatabase);
 			}
 		}
 
@@ -7610,16 +7033,14 @@ void serverSendVipAdd(NetworkMessage& msg, bool printLog = true) {
 		std::string description = msg.getString();
 		uint32_t icon = msg.getU32();
 		bool notifyLogin = msg.getBool();
-		uint8_t status = msg.getU8(); // 0=offline, 1=online, 2=pending
+		uint8_t status = msg.getU8();  // 0=offline, 1=online, 2=pending
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- playerId: {}, name: '{}', description: '{}', icon: {}, notifyLogin: {}, status: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				playerId, name, description, icon, notifyLogin ? "true" : "false", status
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- playerId: {}, name: '{}', description: '{}', icon: {}, notifyLogin: {}, status: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), playerId,
+			                       name, description, icon, notifyLogin ? "true" : "false", status);
 		}
 
 		uint8_t groupCount = msg.getU8();
@@ -7640,16 +7061,14 @@ void serverSendVipAdd(NetworkMessage& msg, bool printLog = true) {
 void serverSendVipState(NetworkMessage& msg, bool printLog = true) {
 	try {
 		uint32_t playerId = msg.getU32();
-		uint8_t status = msg.getU8(); // 0=offline, 1=online, 2=pending
+		uint8_t status = msg.getU8();  // 0=offline, 1=online, 2=pending
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- playerId: {}, status: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				playerId, status
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- playerId: {}, status: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), playerId,
+			                       status);
 		}
 
 	} catch (const std::exception& e) {
@@ -7663,12 +7082,10 @@ void serverSendVipLogout(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- vipGroupSize: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				vipGroupSize
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- vipGroupSize: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       vipGroupSize);
 		}
 
 		for (auto i = 0; i < vipGroupSize; ++i) {
@@ -7678,10 +7095,8 @@ void serverSendVipLogout(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- [{}] groupId: {}, groupName: '{}', canEdit: {}",
-					i + 1, groupId, groupName, canEditGroup
-				);
+				log.out << std::format("--- [{}] groupId: {}, groupName: '{}', canEdit: {}", i + 1, groupId, groupName,
+				                       canEditGroup);
 			}
 		}
 
@@ -7703,12 +7118,10 @@ void serverSendBestiaryRaces(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- bestiaryClassesList: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				bestiaryClassesList
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- bestiaryClassesList: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       bestiaryClassesList);
 		}
 
 		for (int i = 0; i < bestiaryClassesList; ++i) {
@@ -7718,10 +7131,8 @@ void serverSendBestiaryRaces(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"-- [{}] bestiaryClassName: '{}', bestiaryClassRaces: {}, isBestiaryClassRacesKnown: {}",
-					i + 1, bestiaryClassName, bestiaryClassRaces, isBestiaryClassRacesKnown
-				);
+				log.out << std::format("-- [{}] bestiaryClassName: '{}', bestiaryClassRaces: {}, isBestiaryClassRacesKnown: {}",
+				                       i + 1, bestiaryClassName, bestiaryClassRaces, isBestiaryClassRacesKnown);
 			}
 		}
 
@@ -7737,12 +7148,10 @@ void serverSendBestiaryOverview(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- text: '{}', raceSize: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				text, raceSize
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- text: '{}', raceSize: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), text,
+			                       raceSize);
 		}
 
 		for (auto i = 0; i < raceSize; ++i) {
@@ -7759,10 +7168,8 @@ void serverSendBestiaryOverview(NetworkMessage& msg, bool printLog = true) {
 			if (printLog) {
 				std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] raceId: {} ({}), progress: {}, occurrence: {}, animusMasteryBonus: {}",
-					i + 1, raceId, creatureName, progress, occurrence, animusMasteryBonus
-				);
+				log.out << std::format("- [{}] raceId: {} ({}), progress: {}, occurrence: {}, animusMasteryBonus: {}", i + 1,
+				                       raceId, creatureName, progress, occurrence, animusMasteryBonus);
 			}
 		}
 
@@ -7799,52 +7206,43 @@ void serverSendBestiaryMonsterData(NetworkMessage& msg, bool printLog = true) {
 		if (printLog) {
 			std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- raceId: {} ({}), className: '{}', currentProgress: {}"
-				"\n--- animusMasteryBonus: {}, animusMasteryPoints: {}, killCounter: {}"
-				"\n--- bestiaryFirstUnlock: {}, bestiarySecondUnlock: {}, bestiaryToUnlock: {}"
-				"\n--- bestiaryStars: {}, bestiaryOccurrence: {}, lootList: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				raceId, creatureName, className, currentProgress,
-				animusMasteryBonus, animusMasteryPoints, killCounter,
-				bestiaryFirstUnlock, bestiarySecondUnlock, bestiaryToUnlock,
-				bestiaryStars, bestiaryOccurrence, lootList
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- raceId: {} ({}), className: '{}', currentProgress: {}"
+			                       "\n--- animusMasteryBonus: {}, animusMasteryPoints: {}, killCounter: {}"
+			                       "\n--- bestiaryFirstUnlock: {}, bestiarySecondUnlock: {}, bestiaryToUnlock: {}"
+			                       "\n--- bestiaryStars: {}, bestiaryOccurrence: {}, lootList: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), raceId,
+			                       creatureName, className, currentProgress, animusMasteryBonus, animusMasteryPoints,
+			                       killCounter, bestiaryFirstUnlock, bestiarySecondUnlock, bestiaryToUnlock, bestiaryStars,
+			                       bestiaryOccurrence, lootList);
 		}
 
 		for (int i = 0; i < lootList; ++i) {
 			const uint16_t itemId = msg.getU16();
 			const uint8_t lootDifficulty = msg.getU8();
-			const uint8_t lootType = msg.getU8(); // 1 if special event - 0 if regular loot (?)
-			
-			
+			const uint8_t lootType = msg.getU8();  // 1 if special event - 0 if regular loot (?)
+
 			if (itemId > 0) {
 				const std::string lootName = msg.getString();
 				const bool lootCount = msg.getBool();
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- itemId: {}, lootDifficulty: {}, lootType: {}, lootName: '{}', lootCount: {}",
-						itemId, lootDifficulty, lootType, lootName, lootCount
-					);
+					log.out << std::format("--- itemId: {}, lootDifficulty: {}, lootType: {}, lootName: '{}', lootCount: {}",
+					                       itemId, lootDifficulty, lootType, lootName, lootCount);
 				}
 
 			} else {
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- itemId: {}, lootDifficulty: {}, lootType: {}",
-						itemId, lootDifficulty, lootType
-					);
+					log.out << std::format("--- itemId: {}, lootDifficulty: {}, lootType: {}", itemId, lootDifficulty, lootType);
 				}
 			}
 		}
 
 		if (currentProgress > 1) {
 			const uint16_t bestiaryCharmsPoints = msg.getU16();
-			const uint8_t attackMode = msg.getU8();// 1 = targetDistance / 2 = isHostile()
+			const uint8_t attackMode = msg.getU8();  // 1 = targetDistance / 2 = isHostile()
 			const bool canUseSpells = msg.getBool();
 			const uint32_t healthMax = msg.getU32();
 			const uint32_t experience = msg.getU32();
@@ -7854,14 +7252,11 @@ void serverSendBestiaryMonsterData(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- bestiaryCharmsPoints: {}, attackMode: {}, canUseSpells: {}"
-					"\n--- healthMax: {}, experience: {}, baseSpeed: {}"
-					"\n--- armor: {}, mitigation: {}",
-					bestiaryCharmsPoints, attackMode, canUseSpells ? "true" : "false",
-					healthMax, experience, baseSpeed,
-					armor, mitigation
-				);
+				log.out << std::format("--- bestiaryCharmsPoints: {}, attackMode: {}, canUseSpells: {}"
+				                       "\n--- healthMax: {}, experience: {}, baseSpeed: {}"
+				                       "\n--- armor: {}, mitigation: {}",
+				                       bestiaryCharmsPoints, attackMode, canUseSpells ? "true" : "false", healthMax, experience,
+				                       baseSpeed, armor, mitigation);
 			}
 		}
 
@@ -7879,10 +7274,7 @@ void serverSendBestiaryMonsterData(NetworkMessage& msg, bool printLog = true) {
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- combatTypeIndex: {}, combatValue: {}",
-						combatTypeIndex, combatValue
-					);
+					log.out << std::format("--- combatTypeIndex: {}, combatValue: {}", combatTypeIndex, combatValue);
 				}
 			}
 
@@ -7898,10 +7290,7 @@ void serverSendBestiaryMonsterData(NetworkMessage& msg, bool printLog = true) {
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- bestiaryLocations: '{}'",
-						bestiaryLocations
-					);
+					log.out << std::format("--- bestiaryLocations: '{}'", bestiaryLocations);
 				}
 			}
 		}
@@ -7937,12 +7326,10 @@ void serverSendBestiaryCharmsData(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- resetAllCharmsCost: {}, bestiaryCharmsList: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				resetAllCharmsCost, bestiaryCharmsList
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- resetAllCharmsCost: {}, bestiaryCharmsList: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       resetAllCharmsCost, bestiaryCharmsList);
 		}
 
 		for (uint32_t i = 0; i < bestiaryCharmsList; ++i) {
@@ -7951,7 +7338,7 @@ void serverSendBestiaryCharmsData(NetworkMessage& msg, bool printLog = true) {
 				charmId = msg.getU8();
 			}
 
-			uint8_t charmTier = msg.getU8(); // 0 (locked), 1 (unlocked), 2 (first upgrade), 3 (second upgrade)
+			uint8_t charmTier = msg.getU8();  // 0 (locked), 1 (unlocked), 2 (first upgrade), 3 (second upgrade)
 			uint8_t raceIdGreaterThanZero = msg.getU8();
 			uint16_t raceId = 0;
 			uint32_t removeCharmCost = 0;
@@ -7971,9 +7358,8 @@ void serverSendBestiaryCharmsData(NetworkMessage& msg, bool printLog = true) {
 				std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
 				GreenLog log;
 				log.out << std::format(
-					"- [{}] charmId: {}, charmTier: {}, raceIdGreaterThanZero: {}, raceId: {} ({}), removeCharmCost: {}",
-					i + 1, charmId, charmTier, raceIdGreaterThanZero, raceId, creatureName, removeCharmCost
-				);
+				    "- [{}] charmId: {}, charmTier: {}, raceIdGreaterThanZero: {}, raceId: {} ({}), removeCharmCost: {}", i + 1,
+				    charmId, charmTier, raceIdGreaterThanZero, raceId, creatureName, removeCharmCost);
 			}
 		}
 
@@ -7990,7 +7376,8 @@ void serverSendBestiaryCharmsData(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format("--- availableCharmSlots: {}, selectableCreaturesList: {}",availableCharmSlots, selectableCreaturesList);
+			log.out << std::format("--- availableCharmSlots: {}, selectableCreaturesList: {}", availableCharmSlots,
+			                       selectableCreaturesList);
 		}
 
 		for (int i = 0; i < selectableCreaturesList; ++i) {
@@ -7998,7 +7385,8 @@ void serverSendBestiaryCharmsData(NetworkMessage& msg, bool printLog = true) {
 				uint32_t tmpRaceId = msg.getU32();
 
 				if (printLog) {
-					std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(tmpRaceId);
+					std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(
+					    tmpRaceId);
 					GreenLog log;
 					log.out << std::format("- [{}] tmpRaceId: {} ({})", i + 1, tmpRaceId, creatureName);
 				}
@@ -8016,9 +7404,8 @@ void serverSendBestiaryCharmsData(NetworkMessage& msg, bool printLog = true) {
 					std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
 					GreenLog log;
 					log.out << std::format(
-						"- [{}] raceId: {} ({}), showInMajorListState: {}, showInMinorListState: {}, monsterMinorState: {}",
-						i + 1, raceId, creatureName, showInMajorListState, showInMinorListState, monsterMinorState
-					);
+					    "- [{}] raceId: {} ({}), showInMajorListState: {}, showInMinorListState: {}, monsterMinorState: {}",
+					    i + 1, raceId, creatureName, showInMajorListState, showInMinorListState, monsterMinorState);
 				}
 			}
 		}
@@ -8033,14 +7420,12 @@ void serverSendBestiaryEntryChanged(NetworkMessage& msg, bool printLog = true) {
 		uint16_t raceId = msg.getU16();
 
 		if (printLog) {
-				std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
-				GreenLog log;
-				log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- raceId: {} ({})",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				raceId, creatureName
-			);
+			std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
+			GreenLog log;
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- raceId: {} ({})",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), raceId,
+			                       creatureName);
 		}
 
 	} catch (const std::exception& e) {
@@ -8052,7 +7437,8 @@ namespace {
 
 void skipCyclopediaAdditionalSkills(NetworkMessage& msg, uint16_t /*protocolVersion*/, bool printLog = true) {
 	// 6 entradas: critChance, critDamage, lifeLeechChance, lifeLeechAmount, manaLeechChance, manaLeechAmount
-	static const char* names[] = {"critChance", "critDamage", "lifeLeechChance", "lifeLeechAmount", "manaLeechChance", "manaLeechAmount"};
+	static const char* names[] = {"critChance",      "critDamage",      "lifeLeechChance",
+	                              "lifeLeechAmount", "manaLeechChance", "manaLeechAmount"};
 	for (int i = 0; i < 6; ++i) {
 		const uint16_t value = msg.getU16();
 		const uint16_t baseValue = msg.getU16();
@@ -8103,9 +7489,8 @@ void cyclopediaItemSummaryList(NetworkMessage& msg, uint16_t count, bool printLo
 		if (printLog) {
 			GreenLog log;
 			log.out << std::format(
-				"[cyclopediaItemSummaryList][{}] itemId: {} (itemNameDatabase: '{}'), tier: {}, amount: {}",
-				msg.getOpcodeName(), itemId, itemNameDatabase, tier, amount
-			);
+			    "[cyclopediaItemSummaryList][{}] itemId: {} (itemNameDatabase: '{}'), tier: {}, amount: {}",
+			    msg.getOpcodeName(), itemId, itemNameDatabase, tier, amount);
 		}
 	}
 }
@@ -8114,7 +7499,8 @@ void addCyclopediaSkills(NetworkMessage& msg, int8_t skillId, uint16_t protocolV
 	const double skillTotal = msg.getDouble();
 	double flatBonus = 0;
 
-	if ((skillId == SkillsEnums::SKILL_CRITICAL_HIT_DAMAGE || skillId == SkillsEnums::SKILL_CRITICAL_HIT_CHANCE) && protocolVersion >= 1510) {
+	if ((skillId == SkillsEnums::SKILL_CRITICAL_HIT_DAMAGE || skillId == SkillsEnums::SKILL_CRITICAL_HIT_CHANCE) &&
+	    protocolVersion >= 1510) {
 		flatBonus = msg.getDouble();
 	}
 
@@ -8137,18 +7523,19 @@ void addCyclopediaSkills(NetworkMessage& msg, int8_t skillId, uint16_t protocolV
 	if (printLog) {
 		GreenLog log;
 		log.out << std::format(
-			"[addCyclopediaSkills][{}] skillName: '{}', skillId: {}, skillTotal: {}, flatBonus: {}, skillEquipment: {}, skillImbuement: {}, skillWheel: {}, eventBonus: {}, concoctionBonus: {}",
-			msg.getOpcodeName(), skillsName, skillId, skillTotal, flatBonus, skillEquipment, skillImbuement, skillWheel, eventBonus, concoctionBonus
-		);
+		    "[addCyclopediaSkills][{}] skillName: '{}', skillId: {}, skillTotal: {}, flatBonus: {}, skillEquipment: {}, "
+		    "skillImbuement: {}, skillWheel: {}, eventBonus: {}, concoctionBonus: {}",
+		    msg.getOpcodeName(), skillsName, skillId, skillTotal, flatBonus, skillEquipment, skillImbuement, skillWheel,
+		    eventBonus, concoctionBonus);
 	}
 }
 
-} // namespace
+}  // namespace
 
 // SERVER_CYCLOPEDIA_CHARACTER_INFO_DATA // 0xDA // 218
 #ifdef _MSC_VER
 #pragma warning(push)
-#pragma warning(disable : 6262) // Large parser/logging function; keep analysis enabled elsewhere.
+#pragma warning(disable : 6262)  // Large parser/logging function; keep analysis enabled elsewhere.
 #endif
 void serverSendCyclopediaCharacterInfo(NetworkMessage& msg, bool printLog = true) {
 	try {
@@ -8163,12 +7550,10 @@ void serverSendCyclopediaCharacterInfo(NetworkMessage& msg, bool printLog = true
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- infoTypeName: {} ({}), errorCode: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				infoTypeName, infoType, errorCode
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- infoTypeName: {} ({}), errorCode: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), infoTypeName,
+			                       infoType, errorCode);
 		}
 
 		if (errorCode != 0) {
@@ -8185,1237 +7570,1101 @@ void serverSendCyclopediaCharacterInfo(NetworkMessage& msg, bool printLog = true
 		}
 
 		switch (infoType) {
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_BASE_INFORMATION: {
-				const std::string characterName = msg.getString();
-				const std::string vocation = msg.getString();
-				const uint16_t level = msg.getU16();
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_BASE_INFORMATION: {
+			const std::string characterName = msg.getString();
+			const std::string vocation = msg.getString();
+			const uint16_t level = msg.getU16();
 
-				const uint16_t outfitLooktype = getOutfit(msg);
+			const uint16_t outfitLooktype = getOutfit(msg);
 
-				// [recebe 1 do canary] Resumo da loja e titulos de personagem
-				const uint8_t unknownAppearance = msg.getU8();
+			// [recebe 1 do canary] Resumo da loja e titulos de personagem
+			const uint8_t unknownAppearance = msg.getU8();
 
-				const std::string currentTitle = msg.getString();
+			const std::string currentTitle = msg.getString();
 
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- Base info - characterName: '{}', vocation: '{}', level: {}, outfitLooktype: {}, appearanceFlag: {}, title: '{}'",
-						characterName, vocation, level, outfitLooktype, unknownAppearance, currentTitle
-					);
-				}
-
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- Base info - characterName: '{}', vocation: '{}', level: {}, outfitLooktype: {}, "
+				                       "appearanceFlag: {}, title: '{}'",
+				                       characterName, vocation, level, outfitLooktype, unknownAppearance, currentTitle);
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_GENERAL_STATS: {
-				const uint64_t experience = msg.getU64();
-				const uint16_t level = msg.getU16();
 
-				double levelPercent = 0.0;
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_GENERAL_STATS: {
+			const uint64_t experience = msg.getU64();
+			const uint16_t level = msg.getU16();
 
-				if (protocolVersion >= 1512) {
-					uint16_t levelPercentU16 = msg.getU16();
-					levelPercent = levelPercentU16 / 100.0;
-				} else {
-					uint8_t levelPercentU8 = msg.getU8();
-					levelPercent = levelPercentU8;
-				}
+			double levelPercent = 0.0;
 
-				const uint16_t baseXpGain = msg.getU16();
-				const uint16_t lowLevelBonus = msg.getU16();
-				const uint16_t xpBoostPercent = msg.getU16();
-
-				const uint16_t staminaExpBonus = msg.getU16();
-				const uint16_t xpBoostTime = msg.getU16();
-				const bool canBuyXpBoost = msg.getBool();
-
-				const uint32_t health = msg.getU32();
-				const uint32_t maxHealth = msg.getU32();
-				const uint32_t mana = msg.getU32();
-				const uint32_t maxMana = msg.getU32();
-				const uint8_t soul = msg.getU8();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- General stats - exp: {}, level: {} ({}%)"
-						"\n--- baseXpGain: {}, lowLevelBonus: {}, xpBoostPercent: {}"
-						"\n--- staminaExpBonus: {}, xpBoostTime: {}, canBuyXpBoost: {}"
-						"\n--- HP: {}/{}, MANA: {}/{}, SOUL: {}", 
-						experience, level, levelPercent,
-						baseXpGain, lowLevelBonus, xpBoostPercent,
-						staminaExpBonus, xpBoostTime, canBuyXpBoost,
-						health, maxHealth, mana, maxMana, soul
-					);
-				}
-
-				const uint16_t staminaMinutes = msg.getU16();
-				const uint16_t regenerationSeconds = msg.getU16();
-				const uint16_t offlineTraining = msg.getU16();
-
-				const uint16_t speed = msg.getU16();
-				const uint16_t baseSpeed = msg.getU16();
-				const uint32_t capacity = msg.getU32();
-				const uint32_t baseCapacity = msg.getU32();
-				const uint32_t freeCapacity = msg.getU32();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- General stats extras - staminaMinutes: {}, regeneration: {} seconds, offline training: {}"
-						"\n--- speed: {} baseSpeed: {}, capacity: {} baseCapacity: {}, freeCapacity: {}",
-						staminaMinutes, regenerationSeconds, offlineTraining,
-						speed, baseSpeed, capacity, baseCapacity, freeCapacity
-					);
-				}
-
-				// Contagem de habilidades
-				const uint8_t skillsCount = msg.getU8();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- skillsCount: {}", skillsCount);
-				}
-
-				for (auto i = 0; i < skillsCount; ++i) {
-					const uint8_t cyclopediaSkillId = msg.getU8();
-
-					const uint16_t skillLevel = msg.getU16();
-					const uint16_t BaseSkill = msg.getU16();
-					const uint16_t loyaltySkill = msg.getU16();
-					const uint16_t skillPercent = msg.getU16();
-
-					const auto opt2 = magic_enum::enum_cast<CyclopediaSkillsEnums>(cyclopediaSkillId);
-					const std::string_view skillsName = opt2 ? magic_enum::enum_name(*opt2) : "UNKNOWN";
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"- {} - cyclopediaSkillId: {}, skillLevel: {}, BaseSkill: {}, loyaltySkill: {}, skillPercent: {}",
-							skillsName, cyclopediaSkillId, skillLevel, BaseSkill, loyaltySkill, skillPercent
-						);
-					}
-				}
-
-				const uint8_t combatCount = msg.getU8();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- combatCount: {}", combatCount);
-				}
-
-				for (uint8_t i = 0; i < combatCount; ++i) {
-					const uint8_t specializedMagicLevelElement = msg.getU8();
-					const uint16_t specializedMagicLevelValue = msg.getU16();
-
-					const auto opt3 = magic_enum::enum_cast<CombatEnums>(i);
-					const std::string_view combatName = opt3 ? magic_enum::enum_name(*opt3) : "UNKNOWN";
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"- {} - specializedMagicLevelElement: {}, specializedMagicLevelValue: {}",
-							combatName, specializedMagicLevelElement, specializedMagicLevelValue
-						);
-					}
-				}
-
-				break;
+			if (protocolVersion >= 1512) {
+				uint16_t levelPercentU16 = msg.getU16();
+				levelPercent = levelPercentU16 / 100.0;
+			} else {
+				uint8_t levelPercentU8 = msg.getU8();
+				levelPercent = levelPercentU8;
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_COMBAT_STATS: {
-				skipCyclopediaAdditionalSkills(msg, protocolVersion, printLog);
-				skipCyclopediaForgeSkills(msg, protocolVersion, printLog);
 
-				const uint16_t cleavePercent = msg.getU16();
-				const uint16_t magicShieldFlat = msg.getU16();
-				const uint16_t magicShieldPercent = msg.getU16();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("    cleave: {}, magicShieldFlat: {}, magicShieldPercent: {}", cleavePercent, magicShieldFlat, magicShieldPercent);
-				}
+			const uint16_t baseXpGain = msg.getU16();
+			const uint16_t lowLevelBonus = msg.getU16();
+			const uint16_t xpBoostPercent = msg.getU16();
 
-				for (int i = 0; i < 5; ++i) {
-					const uint16_t perfectShotDamage = msg.getU16();
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("    perfectShot[range {}]: {}", i + 1, perfectShotDamage);
-					}
-				}
+			const uint16_t staminaExpBonus = msg.getU16();
+			const uint16_t xpBoostTime = msg.getU16();
+			const bool canBuyXpBoost = msg.getBool();
 
-				const uint16_t damageReflection = msg.getU16();
-				const uint8_t haveBlessings = msg.getU8();
-				const uint8_t totalBlessings = msg.getU8();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("    damageReflection: {}, blessings: {}/{}", damageReflection, haveBlessings, totalBlessings);
-				}
+			const uint32_t health = msg.getU32();
+			const uint32_t maxHealth = msg.getU32();
+			const uint32_t mana = msg.getU32();
+			const uint32_t maxMana = msg.getU32();
+			const uint8_t soul = msg.getU8();
 
-				const uint16_t weaponMaxHitChance = msg.getU16();
-				const uint8_t weaponElement = msg.getU8();
-				const uint8_t weaponElementDamage = msg.getU8();
-				const uint8_t weaponElementType = msg.getU8();
-				const uint16_t armor = msg.getU16();
-				const uint16_t defense = msg.getU16();
-				const double mitigation = msg.getDouble();
-
-				const uint8_t combatCount = msg.getU8();
-				for (auto i = 0; i < combatCount; ++i) {
-					const uint8_t element = msg.getU8();
-					const uint16_t modifier = msg.getU16();
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("    [Combat {}] element: {}, modifier: {}", i, element, modifier);
-					}
-				}
-
-				const uint8_t concoctionsCount = msg.getU8();
-				for (auto i = 0; i < concoctionsCount; ++i) {
-					const uint16_t concoctionId = msg.getU16();
-					const uint16_t concoctionValue = msg.getU16();
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("    [Concoction {}] id: {}, value: {}", i, concoctionId, concoctionValue);
-					}
-				}
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- Combat stats - weapon max hit: {}, element: {} (damage {}, type {}), "
-						"armor: {}, defense: {}, mitigation: {:.3f}, blessings: {}, concoctions: {}",
-						weaponMaxHitChance, weaponElement, weaponElementDamage, weaponElementType,
-						armor, defense, mitigation, haveBlessings, concoctionsCount
-					);
-				}
-
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- General stats - exp: {}, level: {} ({}%)"
+				                       "\n--- baseXpGain: {}, lowLevelBonus: {}, xpBoostPercent: {}"
+				                       "\n--- staminaExpBonus: {}, xpBoostTime: {}, canBuyXpBoost: {}"
+				                       "\n--- HP: {}/{}, MANA: {}/{}, SOUL: {}",
+				                       experience, level, levelPercent, baseXpGain, lowLevelBonus, xpBoostPercent,
+				                       staminaExpBonus, xpBoostTime, canBuyXpBoost, health, maxHealth, mana, maxMana, soul);
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_RECENT_DEATHS: {
-				const uint16_t page = msg.getU16();
-				const uint16_t pages = msg.getU16();
-				const uint16_t entries = msg.getU16();
+
+			const uint16_t staminaMinutes = msg.getU16();
+			const uint16_t regenerationSeconds = msg.getU16();
+			const uint16_t offlineTraining = msg.getU16();
+
+			const uint16_t speed = msg.getU16();
+			const uint16_t baseSpeed = msg.getU16();
+			const uint32_t capacity = msg.getU32();
+			const uint32_t baseCapacity = msg.getU32();
+			const uint32_t freeCapacity = msg.getU32();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format(
+				    "--- General stats extras - staminaMinutes: {}, regeneration: {} seconds, offline training: {}"
+				    "\n--- speed: {} baseSpeed: {}, capacity: {} baseCapacity: {}, freeCapacity: {}",
+				    staminaMinutes, regenerationSeconds, offlineTraining, speed, baseSpeed, capacity, baseCapacity,
+				    freeCapacity);
+			}
+
+			// Contagem de habilidades
+			const uint8_t skillsCount = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- skillsCount: {}", skillsCount);
+			}
+
+			for (auto i = 0; i < skillsCount; ++i) {
+				const uint8_t cyclopediaSkillId = msg.getU8();
+
+				const uint16_t skillLevel = msg.getU16();
+				const uint16_t BaseSkill = msg.getU16();
+				const uint16_t loyaltySkill = msg.getU16();
+				const uint16_t skillPercent = msg.getU16();
+
+				const auto opt2 = magic_enum::enum_cast<CyclopediaSkillsEnums>(cyclopediaSkillId);
+				const std::string_view skillsName = opt2 ? magic_enum::enum_name(*opt2) : "UNKNOWN";
 
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format(
-						"--- Recent Deaths - page: {}, pages: {}, entries: {}",
-						page, pages, entries
-					);
+					    "- {} - cyclopediaSkillId: {}, skillLevel: {}, BaseSkill: {}, loyaltySkill: {}, skillPercent: {}",
+					    skillsName, cyclopediaSkillId, skillLevel, BaseSkill, loyaltySkill, skillPercent);
+				}
+			}
+
+			const uint8_t combatCount = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- combatCount: {}", combatCount);
+			}
+
+			for (uint8_t i = 0; i < combatCount; ++i) {
+				const uint8_t specializedMagicLevelElement = msg.getU8();
+				const uint16_t specializedMagicLevelValue = msg.getU16();
+
+				const auto opt3 = magic_enum::enum_cast<CombatEnums>(i);
+				const std::string_view combatName = opt3 ? magic_enum::enum_name(*opt3) : "UNKNOWN";
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("- {} - specializedMagicLevelElement: {}, specializedMagicLevelValue: {}", combatName,
+					                       specializedMagicLevelElement, specializedMagicLevelValue);
+				}
+			}
+
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_COMBAT_STATS: {
+			skipCyclopediaAdditionalSkills(msg, protocolVersion, printLog);
+			skipCyclopediaForgeSkills(msg, protocolVersion, printLog);
+
+			const uint16_t cleavePercent = msg.getU16();
+			const uint16_t magicShieldFlat = msg.getU16();
+			const uint16_t magicShieldPercent = msg.getU16();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("    cleave: {}, magicShieldFlat: {}, magicShieldPercent: {}", cleavePercent,
+				                       magicShieldFlat, magicShieldPercent);
+			}
+
+			for (int i = 0; i < 5; ++i) {
+				const uint16_t perfectShotDamage = msg.getU16();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("    perfectShot[range {}]: {}", i + 1, perfectShotDamage);
+				}
+			}
+
+			const uint16_t damageReflection = msg.getU16();
+			const uint8_t haveBlessings = msg.getU8();
+			const uint8_t totalBlessings = msg.getU8();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("    damageReflection: {}, blessings: {}/{}", damageReflection, haveBlessings,
+				                       totalBlessings);
+			}
+
+			const uint16_t weaponMaxHitChance = msg.getU16();
+			const uint8_t weaponElement = msg.getU8();
+			const uint8_t weaponElementDamage = msg.getU8();
+			const uint8_t weaponElementType = msg.getU8();
+			const uint16_t armor = msg.getU16();
+			const uint16_t defense = msg.getU16();
+			const double mitigation = msg.getDouble();
+
+			const uint8_t combatCount = msg.getU8();
+			for (auto i = 0; i < combatCount; ++i) {
+				const uint8_t element = msg.getU8();
+				const uint16_t modifier = msg.getU16();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("    [Combat {}] element: {}, modifier: {}", i, element, modifier);
+				}
+			}
+
+			const uint8_t concoctionsCount = msg.getU8();
+			for (auto i = 0; i < concoctionsCount; ++i) {
+				const uint16_t concoctionId = msg.getU16();
+				const uint16_t concoctionValue = msg.getU16();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("    [Concoction {}] id: {}, value: {}", i, concoctionId, concoctionValue);
+				}
+			}
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- Combat stats - weapon max hit: {}, element: {} (damage {}, type {}), "
+				                       "armor: {}, defense: {}, mitigation: {:.3f}, blessings: {}, concoctions: {}",
+				                       weaponMaxHitChance, weaponElement, weaponElementDamage, weaponElementType, armor,
+				                       defense, mitigation, haveBlessings, concoctionsCount);
+			}
+
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_RECENT_DEATHS: {
+			const uint16_t page = msg.getU16();
+			const uint16_t pages = msg.getU16();
+			const uint16_t entries = msg.getU16();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- Recent Deaths - page: {}, pages: {}, entries: {}", page, pages, entries);
+			}
+
+			for (auto i = 0; i < entries; ++i) {
+				const uint32_t timestamp = msg.getU32();
+				const std::string cause = msg.getString();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("- [{}] timestamp: {}, cause: {}", i + 1, timestamp, cause);
+				}
+			}
+
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_RECENT_PVP_KILLS: {
+			const uint16_t page = msg.getU16();
+			const uint16_t pages = msg.getU16();
+			const uint16_t entriesSize = msg.getU16();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- Recent PVP Kills - page: {}, pages: {}, entriesSize: {}", page, pages, entriesSize);
+			}
+
+			for (auto i = 0; i < entriesSize; ++i) {
+				const uint32_t timestamp = msg.getU32();
+				const std::string description = msg.getString();
+				const uint8_t status = msg.getU8();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("- [{}] timestamp: {}, description: {}, status: {}", i + 1, timestamp, description,
+					                       status);
+				}
+			}
+
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_ACHIEVEMENTS: {
+			const uint16_t achievementsPoints = msg.getU16();
+			const uint16_t achievementsSecretsUnlocked = msg.getU16();
+			const uint16_t achievementsUnlockedList = msg.getU16();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- Info Achievements - achievementsPoints: {}, achievementsSecretsUnlocked: {}, "
+				                       "achievementsUnlockedList: {}",
+				                       achievementsPoints, achievementsSecretsUnlocked, achievementsUnlockedList);
+			}
+
+			for (auto i = 0; i < achievementsUnlockedList; ++i) {
+				const uint16_t achievementId = msg.getU16();
+				const uint32_t timestamp = msg.getU32();
+				const bool isAchievementSecret = msg.getBool();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("- [{}] achievementId: {}, timestamp: {}, isAchievementSecret: {}", i + 1,
+					                       achievementId, timestamp, isAchievementSecret ? "true" : "false");
 				}
 
-				for (auto i = 0; i < entries; ++i) {
-					const uint32_t timestamp = msg.getU32();
-					const std::string cause = msg.getString();
+				if (isAchievementSecret) {
+					const std::string achievementName = msg.getString();
+					const std::string achievementDescription = msg.getString();
+					const uint8_t grade = msg.getU8();
 
 					if (printLog) {
 						GreenLog log;
-						log.out << std::format(
-							"- [{}] timestamp: {}, cause: {}",
-							i + 1, timestamp, cause
-						);
+						log.out << std::format("- [{}] achievementName: {}, achievementDescription: {}, grade: {}", i + 1,
+						                       achievementName, achievementDescription, grade);
 					}
 				}
-
-				break;
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_RECENT_PVP_KILLS: {
 
-				const uint16_t page = msg.getU16();
-				const uint16_t pages = msg.getU16();
-				const uint16_t entriesSize = msg.getU16();
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_ITEM_SUMMARY: {
+			const uint16_t inventoryCount = msg.getU16();
+			cyclopediaItemSummaryList(msg, inventoryCount);
+
+			const uint16_t storeCount = msg.getU16();
+			cyclopediaItemSummaryList(msg, storeCount);
+
+			const uint16_t stashCount = msg.getU16();
+			cyclopediaItemSummaryList(msg, stashCount);
+
+			const uint16_t depotCount = msg.getU16();
+			cyclopediaItemSummaryList(msg, depotCount);
+
+			const uint16_t inboxCount = msg.getU16();
+			cyclopediaItemSummaryList(msg, inboxCount);
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format(
+				    "--- Item summary - inventoryCount {}, storeCount {}, stashCount {}, depotCount {}, inboxCount {}",
+				    inventoryCount, storeCount, stashCount, depotCount, inboxCount);
+			}
+
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_OUTFITS_MOUNTS: {
+			const uint16_t outfitsSize = msg.getU16();
+			for (auto i = 0; i < outfitsSize; ++i) {
+				const uint16_t outfitLooktype = msg.getU16();
+				const std::string outfitName = msg.getString();
+				const uint8_t outfitAddons = msg.getU8();
+				const uint8_t outfitType = msg.getU8();
+				const uint32_t outfitCurrent = msg.getU32();
 
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format(
-						"--- Recent PVP Kills - page: {}, pages: {}, entriesSize: {}",
-						page, pages, entriesSize
-					);
+					    "- [{}] outfitLooktype: {}, outfitName: {}, outfitAddons: {}, outfitType: {}, outfitCurrent: {}", i + 1,
+					    outfitLooktype, outfitName, outfitAddons, outfitType, outfitCurrent);
+				}
+			}
+
+			if (outfitsSize > 0) {
+				const uint8_t outfitLookHead = msg.getU8();
+				const uint8_t outfitLookBody = msg.getU8();
+				const uint8_t outfitLookLegs = msg.getU8();
+				const uint8_t outfitLookFeet = msg.getU8();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("--- outfitLookHead: {}, outfitLookBody: {}, outfitLookLegs: {}, outfitLookFeet: {}",
+					                       outfitLookHead, outfitLookBody, outfitLookLegs, outfitLookFeet);
+				}
+			}
+
+			const uint16_t mountsSize = msg.getU16();
+			for (auto i = 0; i < mountsSize; ++i) {
+				const uint16_t mountLooktype = msg.getU16();
+				const std::string mountName = msg.getString();
+				const uint8_t mountType = msg.getU8();
+				const uint32_t mountCurrent = msg.getU32();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("- [{}] mountLooktype: {}, mountName: {}, mountType: {}, mountCurrent: {}", i + 1,
+					                       mountLooktype, mountName, mountType, mountCurrent);
+				}
+			}
+
+			if (mountsSize > 0) {
+				const uint8_t mountLookHead = msg.getU8();
+				const uint8_t mountLookBody = msg.getU8();
+				const uint8_t mountLookLegs = msg.getU8();
+				const uint8_t mountLookFeet = msg.getU8();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("--- mountLookHead: {}, mountLookBody: {}, mountLookLegs: {}, mountLookFeet: {}",
+					                       mountLookHead, mountLookBody, mountLookLegs, mountLookFeet);
+				}
+			}
+
+			const uint16_t familiarsSize = msg.getU16();
+			for (auto i = 0; i < familiarsSize; ++i) {
+				const uint16_t familiartype = msg.getU16();
+				const std::string familiarName = msg.getString();
+				const uint8_t familiarType = msg.getU8();
+				const uint32_t familiarCurrent = msg.getU32();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("- [{}] familiartype: {}, familiarName: {}, familiarType: {}, familiarCurrent: {}",
+					                       i + 1, familiartype, familiarName, familiarType, familiarCurrent);
+				}
+			}
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- Outfits/Mounts Info - outfits {}, mounts {}, familiars {}", outfitsSize, mountsSize,
+				                       familiarsSize);
+			}
+
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_STORE_SUMMARY: {
+			// Boosts de XP
+			const uint32_t xpBoostTime = msg.getU32();
+			const uint32_t dailyRewardBoost = msg.getU32();
+
+			// Bencaos de XP
+			const uint8_t blessingCount = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- Store Sumary Info - xpBoostTime: {}, dailyRewardBoost: {}, blessingCount: {}",
+				                       xpBoostTime, dailyRewardBoost, blessingCount);
+			}
+
+			for (auto i = 0; i < blessingCount; ++i) {
+				const std::string blessName = msg.getString();
+				bool isBlessed = msg.getBool();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("- [{}] blessName '{}', isBlessed: {}", i + 1, blessName,
+					                       isBlessed ? "true" : "false");
+				}
+			}
+
+			// Presa
+			const uint8_t permanentPreySlots = msg.getU8();
+			const uint8_t preyWildcards = msg.getU8();
+
+			// Quadro de Tarefas
+			const bool permanentWeeklyTaskExpansion = msg.getBool();
+
+			// Recompensa Diaria
+			const uint8_t instantRewardAcess = msg.getU8();
+
+			// Amuletos
+			const bool hasCharmExpansion = msg.getBool();
+
+			// Empregados
+			const uint8_t purchasedHirelings = msg.getU8();
+
+			const uint8_t hirelingJobsSize = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format(
+				    "--- permanentPreySlots: {}, preyWildcards: {}, permanentWeeklyTaskExpansion: {}, instantRewardAcess: {}"
+				    "\n--- hasCharmExpansion: {}, purchasedHirelings: {}, hirelingJobsSize: {}",
+				    permanentPreySlots, preyWildcards, permanentWeeklyTaskExpansion ? "true" : "false", instantRewardAcess,
+				    hasCharmExpansion ? "true" : "false", purchasedHirelings, hirelingJobsSize);
+			}
+
+			for (auto i = 0; i < hirelingJobsSize; ++i) {
+				const uint8_t skill = msg.getU8();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("- [{}] skill: {}", i + 1, skill);
+				}
+			}
+
+			const uint8_t hirelingOutfitsSize = msg.getU8();
+
+			const uint16_t houseItemsCount = msg.getU16();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- hirelingOutfitsSize: {}, houseItemsCount: {}", hirelingOutfitsSize,
+				                       houseItemsCount);
+			}
+
+			auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
+
+			for (auto i = 0; i < houseItemsCount; ++i) {
+				const uint16_t itemId = msg.getU16();
+				std::string itemName = msg.getString();
+				uint8_t itemAmount = msg.getU8();
+
+				if (printLog) {
+					std::string itemNameDatabase = db.getItemName(itemId);
+
+					GreenLog log;
+					log.out << std::format(
+					    "- [{}] houseItemId: {} (itemNameDatabase: '{}'), houseItemName: '{}', houseItemAmount: {}",
+					    msg.getOpcodeName(), itemId, itemNameDatabase, itemName, itemAmount);
+				}
+			}
+
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_INSPECTION: {
+			const uint8_t inventoryItemsSize = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- Inspection Info - inventoryItemsSize: {}", inventoryItemsSize);
+			}
+
+			for (auto i = 0; i < inventoryItemsSize; ++i) {
+				const uint8_t slot = msg.getU8();
+				const std::string itemName = msg.getString();
+
+				const uint16_t itemId = getItem(0, msg);
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("-- [{}] slot: {}, itemName: '{}', itemId: {}", i + 1, slot, itemName, itemId);
 				}
 
-				for (auto i = 0; i < entriesSize; ++i) {
-					const uint32_t timestamp = msg.getU32();
+				const uint8_t itemImbuements = msg.getU8();
+				for (auto x = 0; x < itemImbuements; ++x) {
+					const uint16_t imbuementId = msg.getU16();
+
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("-- [{}] imbuementId: {}", x + 1, imbuementId);
+					}
+				}
+
+				const uint8_t descriptions = msg.getU8();
+				for (auto z = 0; z < descriptions; ++z) {
+					const std::string descriptionName = msg.getString();
 					const std::string description = msg.getString();
-					const uint8_t status = msg.getU8();
 
 					if (printLog) {
 						GreenLog log;
-						log.out << std::format(
-							"- [{}] timestamp: {}, description: {}, status: {}",
-							i + 1, timestamp, description, status
-						);
+						log.out << std::format("-- descriptionName: {}, description: {}", descriptionName, description);
 					}
 				}
+			}
 
+			const std::string playerName = msg.getString();
+			const uint16_t outfitLooktype = getOutfit(msg);
+
+			const uint8_t playerDescriptionSize = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- playerName: '{}', outfitLooktype: {}, playerDescriptionSize: {}", playerName,
+				                       outfitLooktype, playerDescriptionSize);
+			}
+
+			for (auto i = 0; i < playerDescriptionSize; ++i) {
+				const std::string descriptionKey = msg.getString();
+				const std::string descriptionValue = msg.getString();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("-- [{}] descriptionKey: {}, descriptionValue: {}", i + 1, descriptionKey,
+					                       descriptionValue);
+				}
+			}
+
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_BADGES: {
+			const bool showAccountInformation = msg.getBool();
+			if (!showAccountInformation) {
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("--- Badges - showAccountInformation: {}", showAccountInformation ? "true" : "false");
+				}
 				break;
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_ACHIEVEMENTS: {
 
-				const uint16_t achievementsPoints = msg.getU16();
-				const uint16_t achievementsSecretsUnlocked = msg.getU16();
-				const uint16_t achievementsUnlockedList = msg.getU16();
+			const bool playerOnline = msg.getBool();
+			const bool playerPremium = msg.getBool();
+			const std::string loyaltyTitle = msg.getString();
+			const uint8_t badgeCount = msg.getU8();
 
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- Info Achievements - achievementsPoints: {}, achievementsSecretsUnlocked: {}, achievementsUnlockedList: {}",
-						achievementsPoints, achievementsSecretsUnlocked, achievementsUnlockedList
-					);
-				}
-
-				for (auto i = 0; i < achievementsUnlockedList; ++i) {
-					const uint16_t achievementId = msg.getU16();
-					const uint32_t timestamp = msg.getU32();
-					const bool isAchievementSecret = msg.getBool();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"- [{}] achievementId: {}, timestamp: {}, isAchievementSecret: {}",
-							i + 1, achievementId, timestamp, isAchievementSecret ? "true" : "false"
-						);
-					}
-
-					if (isAchievementSecret) {
-						const std::string achievementName = msg.getString();
-						const std::string achievementDescription = msg.getString();
-						const uint8_t grade = msg.getU8();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"- [{}] achievementName: {}, achievementDescription: {}, grade: {}",
-								i + 1, achievementName, achievementDescription, grade
-							);
-						}
-					}
-				}
-
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- Badges - playerOnline: {}, playerPremium: {}, loyaltyTitle: '{}', badgeCount: {}",
+				                       playerOnline ? "true" : "false", playerPremium ? "true" : "false", loyaltyTitle,
+				                       badgeCount);
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_ITEM_SUMMARY: {
-				const uint16_t inventoryCount = msg.getU16();
-				cyclopediaItemSummaryList(msg, inventoryCount);
 
-				const uint16_t storeCount = msg.getU16();
-				cyclopediaItemSummaryList(msg, storeCount);
-
-				const uint16_t stashCount = msg.getU16();
-				cyclopediaItemSummaryList(msg, stashCount);
-
-				const uint16_t depotCount = msg.getU16();
-				cyclopediaItemSummaryList(msg, depotCount);
-
-				const uint16_t inboxCount = msg.getU16();
-				cyclopediaItemSummaryList(msg, inboxCount);
+			for (auto i = 0; i < badgeCount; ++i) {
+				const uint32_t badgeId = msg.getU32();
+				const std::string badgeName = msg.getString();
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- Item summary - inventoryCount {}, storeCount {}, stashCount {}, depotCount {}, inboxCount {}",
-						inventoryCount, storeCount, stashCount, depotCount, inboxCount
-					);
+					log.out << std::format("-- badgeId: {}, badgeName: {}", badgeId, badgeName);
 				}
-
-				break;
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_OUTFITS_MOUNTS: {
 
-				const uint16_t outfitsSize = msg.getU16();
-				for (auto i = 0; i < outfitsSize; ++i) {
-					const uint16_t outfitLooktype = msg.getU16();
-					const std::string outfitName = msg.getString();
-					const uint8_t outfitAddons = msg.getU8();
-					const uint8_t outfitType = msg.getU8();
-					const uint32_t outfitCurrent= msg.getU32();
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_TITLES: {
+			const uint8_t currentTitle = msg.getU8();
+			const uint8_t titleCount = msg.getU8();
 
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"- [{}] outfitLooktype: {}, outfitName: {}, outfitAddons: {}, outfitType: {}, outfitCurrent: {}",
-							i + 1, outfitLooktype, outfitName, outfitAddons, outfitType, outfitCurrent
-						);
-					}
-				}
-
-				if (outfitsSize > 0) {
-					const uint8_t outfitLookHead = msg.getU8();
-					const uint8_t outfitLookBody = msg.getU8();
-					const uint8_t outfitLookLegs = msg.getU8();
-					const uint8_t outfitLookFeet = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"--- outfitLookHead: {}, outfitLookBody: {}, outfitLookLegs: {}, outfitLookFeet: {}",
-							outfitLookHead, outfitLookBody, outfitLookLegs, outfitLookFeet
-						);
-					}
-				}
-
-				const uint16_t mountsSize = msg.getU16();
-				for (auto i = 0; i < mountsSize; ++i) {
-					const uint16_t mountLooktype = msg.getU16();
-					const std::string mountName = msg.getString();
-					const uint8_t mountType = msg.getU8();
-					const uint32_t mountCurrent = msg.getU32();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"- [{}] mountLooktype: {}, mountName: {}, mountType: {}, mountCurrent: {}",
-							i + 1, mountLooktype, mountName, mountType, mountCurrent
-						);
-					}
-				}
-
-				if (mountsSize > 0) {
-					const uint8_t mountLookHead = msg.getU8();
-					const uint8_t mountLookBody = msg.getU8();
-					const uint8_t mountLookLegs = msg.getU8();
-					const uint8_t mountLookFeet = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"--- mountLookHead: {}, mountLookBody: {}, mountLookLegs: {}, mountLookFeet: {}",
-							mountLookHead, mountLookBody, mountLookLegs, mountLookFeet
-						);
-					}
-				}
-
-				const uint16_t familiarsSize = msg.getU16();
-				for (auto i = 0; i < familiarsSize; ++i) {
-					const uint16_t familiartype = msg.getU16();
-					const std::string familiarName = msg.getString();
-					const uint8_t familiarType = msg.getU8();
-					const uint32_t familiarCurrent = msg.getU32();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"- [{}] familiartype: {}, familiarName: {}, familiarType: {}, familiarCurrent: {}",
-							i + 1, familiartype, familiarName, familiarType, familiarCurrent
-						);
-					}
-				}
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- Outfits/Mounts Info - outfits {}, mounts {}, familiars {}",
-						outfitsSize, mountsSize, familiarsSize
-					);
-				}
-
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- Tittles - currentTitle: {}, titleCount: {}", currentTitle, titleCount);
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_STORE_SUMMARY: {
-				
-				// Boosts de XP
-				const uint32_t xpBoostTime = msg.getU32();
-				const uint32_t dailyRewardBoost = msg.getU32();
-				
-				// Bencaos de XP
-				const uint8_t blessingCount = msg.getU8();
+
+			for (auto i = 0; i < titleCount; ++i) {
+				const uint8_t titleId = msg.getU8();
+				const std::string titleName = msg.getString();
+				const std::string titleDescription = msg.getString();
+				const bool isTitlePermanent = msg.getBool();
+				const bool isTitleUnlocked = msg.getBool();
 
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format(
-						"--- Store Sumary Info - xpBoostTime: {}, dailyRewardBoost: {}, blessingCount: {}",
-						xpBoostTime, dailyRewardBoost, blessingCount
-					);
+					    "-- titleId: {}, titleName: '{}', titleDescription: '{}', isTitlePermanent: {}, isTitleUnlocked: {}",
+					    titleId, titleName, titleDescription, isTitlePermanent ? "true" : "false",
+					    isTitleUnlocked ? "true" : "false");
 				}
-
-
-				for (auto i = 0; i < blessingCount; ++i) {
-					const std::string blessName = msg.getString();
-					bool isBlessed = msg.getBool();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"- [{}] blessName '{}', isBlessed: {}",
-							i + 1, blessName, isBlessed ? "true" : "false"
-						);
-					}
-				}
-
-				// Presa
-				const uint8_t permanentPreySlots = msg.getU8();
-				const uint8_t preyWildcards = msg.getU8();
-
-				// Quadro de Tarefas
-				const bool permanentWeeklyTaskExpansion = msg.getBool();
-
-				// Recompensa Diaria
-				const uint8_t instantRewardAcess = msg.getU8();
-
-				// Amuletos
-				const bool hasCharmExpansion = msg.getBool();
-
-				// Empregados
-				const uint8_t purchasedHirelings = msg.getU8();
-
-				const uint8_t hirelingJobsSize = msg.getU8();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- permanentPreySlots: {}, preyWildcards: {}, permanentWeeklyTaskExpansion: {}, instantRewardAcess: {}"
-						"\n--- hasCharmExpansion: {}, purchasedHirelings: {}, hirelingJobsSize: {}",
-						permanentPreySlots, preyWildcards, permanentWeeklyTaskExpansion ? "true" : "false", instantRewardAcess,
-						hasCharmExpansion ? "true" : "false", purchasedHirelings, hirelingJobsSize
-					);
-				}
-
-				for (auto i = 0; i < hirelingJobsSize; ++i) {
-					const uint8_t skill = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("- [{}] skill: {}", i + 1, skill);
-					}
-				}
-
-				const uint8_t hirelingOutfitsSize = msg.getU8();
-
-				const uint16_t houseItemsCount = msg.getU16();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- hirelingOutfitsSize: {}, houseItemsCount: {}",
-						hirelingOutfitsSize, houseItemsCount
-					);
-				}
-
-				auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
-
-				for (auto i = 0; i < houseItemsCount; ++i) {
-					const uint16_t itemId = msg.getU16();
-					std::string itemName = msg.getString();
-					uint8_t itemAmount = msg.getU8();
-
-					if (printLog) {
-						std::string itemNameDatabase = db.getItemName(itemId);
-
-						GreenLog log;
-						log.out << std::format(
-							"- [{}] houseItemId: {} (itemNameDatabase: '{}'), houseItemName: '{}', houseItemAmount: {}",
-							msg.getOpcodeName(), itemId, itemNameDatabase, itemName, itemAmount
-						);
-					}
-				}
-
-				break;
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_INSPECTION: {
 
-				const uint8_t inventoryItemsSize = msg.getU8();
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_OFFENCE_STATS: {
+			addCyclopediaSkills(msg, SkillsEnums::SKILL_CRITICAL_HIT_CHANCE, protocolVersion);
+			addCyclopediaSkills(msg, SkillsEnums::SKILL_CRITICAL_HIT_DAMAGE, protocolVersion);
+			addCyclopediaSkills(msg, SkillsEnums::SKILL_LIFE_LEECH_AMOUNT, protocolVersion);
+			addCyclopediaSkills(msg, SkillsEnums::SKILL_MANA_LEECH_AMOUNT, protocolVersion);
 
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- Inspection Info - inventoryItemsSize: {}", inventoryItemsSize);
-				}
+			// investida
+			const double onslaughtTotal = msg.getDouble();
+			const double onslaughtAmplification = msg.getDouble();
+			const double onslaught = msg.getDouble();
+			const double onslaughtEventBonus = msg.getDouble();
 
-				for (auto i = 0; i < inventoryItemsSize; ++i) {
-					const uint8_t slot = msg.getU8();
-					const std::string itemName = msg.getString();
+			const double cleavePercent = msg.getDouble();
 
-					const uint16_t itemId = getItem(0, msg);
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"-- [{}] slot: {}, itemName: '{}', itemId: {}",
-							i + 1, slot, itemName, itemId
-						);
-					}
-
-					const uint8_t itemImbuements = msg.getU8();
-					for (auto x = 0; x < itemImbuements; ++x) {
-						const uint16_t imbuementId = msg.getU16();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format("-- [{}] imbuementId: {}", x + 1, imbuementId);
-						}
-					}
-
-					const uint8_t descriptions = msg.getU8();
-					for (auto z = 0; z < descriptions; ++z) {
-						const std::string descriptionName = msg.getString();
-						const std::string description = msg.getString();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"-- descriptionName: {}, description: {}",
-								descriptionName, description
-							);
-						}
-					}
-				}
-
-				const std::string playerName = msg.getString();
-				const uint16_t outfitLooktype = getOutfit(msg);
-
-				const uint8_t playerDescriptionSize = msg.getU8();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- playerName: '{}', outfitLooktype: {}, playerDescriptionSize: {}",
-						playerName, outfitLooktype, playerDescriptionSize
-					);
-				}
-
-				for (auto i = 0; i < playerDescriptionSize; ++i) {
-					const std::string descriptionKey = msg.getString();
-					const std::string descriptionValue = msg.getString();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"-- [{}] descriptionKey: {}, descriptionValue: {}",
-							i + 1, descriptionKey, descriptionValue
-						);
-					}
-				}
-
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("\n--- Offence Stats - onslaughtTotal: {}, onslaughtAmplification: {}, onslaught: {}, "
+				                       "onslaughtEventBonus: {}, cleavePercent: {}\n",
+				                       onslaughtTotal, onslaughtAmplification, onslaught, onslaughtEventBonus, cleavePercent);
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_BADGES: {
-				const bool showAccountInformation = msg.getBool();
-				if (!showAccountInformation) {
 
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"--- Badges - showAccountInformation: {}",
-							showAccountInformation ? "true" : "false"
-						);
-					}
-					break;
-				}
-
-				const bool playerOnline = msg.getBool();
-				const bool playerPremium = msg.getBool();
-				const std::string loyaltyTitle = msg.getString();
-				const uint8_t badgeCount = msg.getU8();
+			// tiro perfeito
+			const uint8_t limitRange = (protocolVersion >= 1510) ? 7 : 5;
+			for (auto i = 0; i < limitRange; ++i) {
+				const uint16_t perfectShotDamage = msg.getU16();
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- Badges - playerOnline: {}, playerPremium: {}, loyaltyTitle: '{}', badgeCount: {}",
-						playerOnline ? "true" : "false",
-						playerPremium ? "true" : "false",
-						loyaltyTitle, badgeCount
-					);
+					log.out << std::format("-- [{}] perfectShotDamage: {}", i + 1, perfectShotDamage);
 				}
-
-				for (auto i = 0; i < badgeCount; ++i) {
-					const uint32_t badgeId = msg.getU32();
-					const std::string badgeName = msg.getString();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("-- badgeId: {}, badgeName: {}", badgeId, badgeName);
-					}
-				}
-
-				break;
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_TITLES: {
-				const uint8_t currentTitle = msg.getU8();
-				const uint8_t titleCount = msg.getU8();
 
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- Tittles - currentTitle: {}, titleCount: {}",
-						currentTitle, titleCount
-					);
-				}
+			// dano e cura fixos
+			const uint16_t flatDamageTotal = msg.getU16();
+			const uint16_t flatDamageLevel = msg.getU16();
+			const uint16_t flatDamageWheel = msg.getU16();
 
-				for (auto i = 0; i < titleCount; ++i) {
-					const uint8_t titleId = msg.getU8();
-					const std::string titleName = msg.getString();
-					const std::string titleDescription = msg.getString();
-					const bool isTitlePermanent = msg.getBool();
-					const bool isTitleUnlocked = msg.getBool();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"-- titleId: {}, titleName: '{}', titleDescription: '{}', isTitlePermanent: {}, isTitleUnlocked: {}",
-							titleId, titleName, titleDescription, isTitlePermanent ? "true" : "false", isTitleUnlocked ? "true" : "false"
-						);
-					}
-				}
-
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("\n--- flatDamageTotal: {}, flatDamageLevel: {}, flatDamageWheel: {}", flatDamageTotal,
+				                       flatDamageLevel, flatDamageWheel);
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_OFFENCE_STATS: {
 
-				addCyclopediaSkills(msg, SkillsEnums::SKILL_CRITICAL_HIT_CHANCE, protocolVersion);
-				addCyclopediaSkills(msg, SkillsEnums::SKILL_CRITICAL_HIT_DAMAGE, protocolVersion);
-				addCyclopediaSkills(msg, SkillsEnums::SKILL_LIFE_LEECH_AMOUNT, protocolVersion);
-				addCyclopediaSkills(msg, SkillsEnums::SKILL_MANA_LEECH_AMOUNT, protocolVersion);
+			// bonus de ataque por habilidade
+			const uint16_t weaponAttack = msg.getU16();
+			const uint16_t weaponFlatModifier = msg.getU16();
+			const uint16_t weaponDamage = msg.getU16();
 
-				// investida
-				const double onslaughtTotal = msg.getDouble();
-				const double onslaughtAmplification = msg.getDouble();
-				const double onslaught = msg.getDouble();
-				const double onslaughtEventBonus = msg.getDouble();
+			const uint8_t weaponSkillType = msg.getU8();
+			const uint16_t weaponSkillLevel = msg.getU16();
 
-				const double cleavePercent = msg.getDouble();
+			const uint16_t weaponSkillModifier = msg.getU16();
+			const uint8_t weaponElement = msg.getU8();
 
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"\n--- Offence Stats - onslaughtTotal: {}, onslaughtAmplification: {}, onslaught: {}, onslaughtEventBonus: {}, cleavePercent: {}\n",
-						onslaughtTotal, onslaughtAmplification, onslaught, onslaughtEventBonus, cleavePercent
-					);
-				}
+			const double weaponElementDamage = msg.getDouble();
+			const uint8_t weaponElementType = msg.getU8();
 
-				// tiro perfeito
-				const uint8_t limitRange = (protocolVersion >= 1510) ? 7 : 5;
-				for (auto i = 0; i < limitRange; ++i) {
-					const uint16_t perfectShotDamage = msg.getU16();
+			// precisao de combate a distancia
+			const uint8_t distanceAccuracyCount = msg.getU8();
 
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("-- [{}] perfectShotDamage: {}", i + 1, perfectShotDamage);
-					}
-				}
-
-				// dano e cura fixos
-				const uint16_t flatDamageTotal = msg.getU16();
-				const uint16_t flatDamageLevel = msg.getU16();
-				const uint16_t flatDamageWheel = msg.getU16();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"\n--- flatDamageTotal: {}, flatDamageLevel: {}, flatDamageWheel: {}",
-						flatDamageTotal, flatDamageLevel, flatDamageWheel
-					);
-				}
-
-				// bonus de ataque por habilidade
-				const uint16_t weaponAttack = msg.getU16();
-				const uint16_t weaponFlatModifier = msg.getU16();
-				const uint16_t weaponDamage = msg.getU16();
-
-				const uint8_t weaponSkillType = msg.getU8();
-				const uint16_t weaponSkillLevel = msg.getU16();
-			
-				const uint16_t weaponSkillModifier = msg.getU16();
-				const uint8_t weaponElement = msg.getU8();
-
-				const double weaponElementDamage = msg.getDouble();
-				const uint8_t weaponElementType = msg.getU8();
-	
-				// precisao de combate a distancia
-				const uint8_t distanceAccuracyCount = msg.getU8();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- weaponAttack: {}, weaponFlatModifier: {}, weaponDamage: {}, weaponSkillType: {}, weaponSkillLevel: {}"
-						"\n--- weaponSkillModifier: {}, weaponElement: {}, weaponElementDamage: {}, weaponElementType: {}",
-						weaponAttack, weaponFlatModifier, weaponDamage, weaponSkillType, weaponSkillLevel,
-						weaponSkillModifier, weaponElement, weaponElementDamage, weaponElementType
-					);
-				}
-
-				for (auto i = 0; i < distanceAccuracyCount; ++i) {
-					const uint8_t distanceAccuracyRange = msg.getU8();
-					const double distanceAccuracyValue = msg.getDouble();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"-- [{}] distanceAccuracyRange: {}, distanceAccuracyValue: {}",
-							i + 1, distanceAccuracyRange, distanceAccuracyValue
-						);
-					}
-				}
-
-				if (protocolVersion >= 1510) {
-					const double againstPowerfulFoes = msg.getDouble();
-
-					const uint16_t specificTargetSize = msg.getU16();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"\n--- againstPowerfulFoes: {}, specificTargetSize: {}",
-							againstPowerfulFoes, specificTargetSize
-						);
-					}
-
-					for (auto i = 0; i < specificTargetSize; ++i) {
-						const std::string specificTargetName = msg.getString();
-						const double against = msg.getDouble();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"-- [{}] specificTargetName: {}, against: {}",
-								i + 1, specificTargetName, against
-							);
-						}
-					}
-
-					const uint8_t criticalChanceByTypeSize = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("\n--- criticalChanceByTypeSize: {}", criticalChanceByTypeSize);
-					}
-
-					for (auto i = 0; i < criticalChanceByTypeSize; ++i) {
-						const uint8_t elementType = msg.getU8();
-						const double percentForElementSpell = msg.getDouble();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"-- [{}] elementType: {}, percentForElementSpell: {}",
-								i + 1, elementType, percentForElementSpell
-							);
-						}
-					}
-				
-					const double criticalChanceByTypeForOffensiveRunes = msg.getDouble();
-					const double criticalChanceByTypeForAutoAttack = msg.getDouble();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"\n--- criticalChanceByTypeForOffensiveRunes: {}, criticalChanceByTypeForAutoAttack: {}",
-							criticalChanceByTypeForOffensiveRunes, criticalChanceByTypeForAutoAttack
-						);
-					}
-
-					const uint8_t criticalDamageByTypeSize = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("\n--- criticalDamageByTypeSize: {}", criticalDamageByTypeSize);
-					}
-
-					for (auto i = 0; i < criticalDamageByTypeSize; ++i) {
-						const uint8_t elementType = msg.getU8();
-						const double percentForElementSpell = msg.getDouble();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"-- [{}] elementType: {}, percentForElementSpell: {}",
-								i + 1, elementType, percentForElementSpell
-							);
-						}
-					}
-
-					const double criticalDamageByTypeForOffensiveRunes = msg.getDouble();
-					const double criticalDamageByTypeForAutoAttack = msg.getDouble();
-
-					const uint16_t lifeGainOnHit = msg.getU16();
-					const uint16_t lifeGainOnKill = msg.getU16();
-					const uint16_t manaGainOnHit = msg.getU16();
-					const uint16_t manaGainOnKill = msg.getU16();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"\n--- criticalDamageByTypeForOffensiveRunes: {}, criticalDamageByTypeForAutoAttack: {}"
-							"\n--- lifeGainOnHit: {}, lifeGainOnKill: {}, manaGainOnHit: {}, manaGainOnKill: {}",
-							criticalDamageByTypeForOffensiveRunes, criticalDamageByTypeForAutoAttack,
-							lifeGainOnHit, lifeGainOnKill, manaGainOnHit, manaGainOnKill
-						);
-					}
-
-					const uint8_t autoAttackExtraDamageSize = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("\n--- autoAttackExtraDamageSize: {}", autoAttackExtraDamageSize);
-					}
-
-					for (auto i = 0; i < autoAttackExtraDamageSize; ++i) {
-						const uint8_t enumType1 = msg.getU8();
-						const double unknown1 = msg.getDouble();
-						const double SomaAutomaticamenteComOsDeBaixo1 = msg.getDouble();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"-- [{}] enumType1: {}, unknown1: {}, SomaAutomaticamenteComOsDeBaixo1: {}",
-								i + 1, enumType1, unknown1, SomaAutomaticamenteComOsDeBaixo1
-							);
-						}
-					}					
-					
-					const uint8_t extraSpellDamageSize = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("\n--- extraSpellDamageSize: {}", extraSpellDamageSize);
-					}
-
-					for (auto i = 0; i < extraSpellDamageSize; ++i) {
-						const uint8_t enumType1 = msg.getU8();
-						const double unknown1 = msg.getDouble();
-						const double SomaAutomaticamenteComOsDeBaixo1 = msg.getDouble();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"-- [{}] enumType1: {}, unknown1: {}, SomaAutomaticamenteComOsDeBaixo1: {}",
-								i + 1, enumType1, unknown1, SomaAutomaticamenteComOsDeBaixo1
-							);
-						}
-					}
-
-					const uint8_t extraSpellHealingSize = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("\n--- extraSpellHealingSize: {}", extraSpellHealingSize);
-					}
-
-					for (auto i = 0; i < extraSpellHealingSize; ++i) {
-						const uint8_t enumType1 = msg.getU8();
-						const double unknown1 = msg.getDouble();
-						const double SomaAutomaticamenteComOsDeBaixo1 = msg.getDouble();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"-- [{}] enumType1: {}, unknown1: {}, SomaAutomaticamenteComOsDeBaixo1: {}",
-								i + 1, enumType1, unknown1, SomaAutomaticamenteComOsDeBaixo1
-							);
-						}
-					}
-				}
-
-				if (protocolVersion >= 1520) {
-
-					const double damageToTargetsAbove95PercentHp = msg.getDouble();
-					const double damageToTargetsBelow30PercentHp = msg.getDouble();
-					const double armorPenetrationMultiplier = msg.getDouble();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"\n--- damageToTargetsAbove95PercentHp: {}, damageToTargetsBelow30PercentHp: {}, armorPenetrationMultiplier: {}",
-							damageToTargetsAbove95PercentHp, damageToTargetsBelow30PercentHp, armorPenetrationMultiplier
-						);
-					}
-
-					const uint8_t elemPierceBonusesSize = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("\n--- elemPierceBonusesSize: {}", elemPierceBonusesSize);
-					}
-
-					for (auto i = 0; i < elemPierceBonusesSize; ++i) {
-						const uint8_t elementId = msg.getU8();
-						const double modifier = msg.getDouble();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"-- [{}] elementId: {}, modifier: {}",
-								i + 1, elementId, modifier
-							);
-						}
-					}
-				}
-
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format(
+				    "--- weaponAttack: {}, weaponFlatModifier: {}, weaponDamage: {}, weaponSkillType: {}, weaponSkillLevel: {}"
+				    "\n--- weaponSkillModifier: {}, weaponElement: {}, weaponElementDamage: {}, weaponElementType: {}",
+				    weaponAttack, weaponFlatModifier, weaponDamage, weaponSkillType, weaponSkillLevel, weaponSkillModifier,
+				    weaponElement, weaponElementDamage, weaponElementType);
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_DEFENCE_STATS: {
 
-				const double dodgeTotal = msg.getDouble();
-				const double dodgeBase = msg.getDouble();
-				const double dodgeBonus = msg.getDouble();
-				const double unknown1Double = msg.getDouble(); // unused dodge component
-				const double dodgeWheel = msg.getDouble();
+			for (auto i = 0; i < distanceAccuracyCount; ++i) {
+				const uint8_t distanceAccuracyRange = msg.getU8();
+				const double distanceAccuracyValue = msg.getDouble();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("-- [{}] distanceAccuracyRange: {}, distanceAccuracyValue: {}", i + 1,
+					                       distanceAccuracyRange, distanceAccuracyValue);
+				}
+			}
+
+			if (protocolVersion >= 1510) {
+				const double againstPowerfulFoes = msg.getDouble();
+
+				const uint16_t specificTargetSize = msg.getU16();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("\n--- againstPowerfulFoes: {}, specificTargetSize: {}", againstPowerfulFoes,
+					                       specificTargetSize);
+				}
+
+				for (auto i = 0; i < specificTargetSize; ++i) {
+					const std::string specificTargetName = msg.getString();
+					const double against = msg.getDouble();
+
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("-- [{}] specificTargetName: {}, against: {}", i + 1, specificTargetName, against);
+					}
+				}
+
+				const uint8_t criticalChanceByTypeSize = msg.getU8();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("\n--- criticalChanceByTypeSize: {}", criticalChanceByTypeSize);
+				}
+
+				for (auto i = 0; i < criticalChanceByTypeSize; ++i) {
+					const uint8_t elementType = msg.getU8();
+					const double percentForElementSpell = msg.getDouble();
+
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("-- [{}] elementType: {}, percentForElementSpell: {}", i + 1, elementType,
+						                       percentForElementSpell);
+					}
+				}
+
+				const double criticalChanceByTypeForOffensiveRunes = msg.getDouble();
+				const double criticalChanceByTypeForAutoAttack = msg.getDouble();
 
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format(
-						"--- dodgeTotal: {}, dodgeBase: {}, dodgeBonus: {}, unknown1Double: {}, dodgeWheel: {}",
-						dodgeTotal, dodgeBase, dodgeBonus, unknown1Double, dodgeWheel
-					);
+					    "\n--- criticalChanceByTypeForOffensiveRunes: {}, criticalChanceByTypeForAutoAttack: {}",
+					    criticalChanceByTypeForOffensiveRunes, criticalChanceByTypeForAutoAttack);
 				}
 
-				const uint32_t magicShieldCapacity = msg.getU32();
-				const uint16_t magicShieldCapacityFlat = msg.getU16();
-				const double magicShieldCapacityPercent = msg.getDouble();
+				const uint8_t criticalDamageByTypeSize = msg.getU8();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("\n--- criticalDamageByTypeSize: {}", criticalDamageByTypeSize);
+				}
+
+				for (auto i = 0; i < criticalDamageByTypeSize; ++i) {
+					const uint8_t elementType = msg.getU8();
+					const double percentForElementSpell = msg.getDouble();
+
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("-- [{}] elementType: {}, percentForElementSpell: {}", i + 1, elementType,
+						                       percentForElementSpell);
+					}
+				}
+
+				const double criticalDamageByTypeForOffensiveRunes = msg.getDouble();
+				const double criticalDamageByTypeForAutoAttack = msg.getDouble();
+
+				const uint16_t lifeGainOnHit = msg.getU16();
+				const uint16_t lifeGainOnKill = msg.getU16();
+				const uint16_t manaGainOnHit = msg.getU16();
+				const uint16_t manaGainOnKill = msg.getU16();
 
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format(
-						"--- magicShieldCapacity: {}, magicShieldCapacityFlat: {}, magicShieldCapacityPercent: {}",
-						magicShieldCapacity, magicShieldCapacityFlat, magicShieldCapacityPercent
-					);
+					    "\n--- criticalDamageByTypeForOffensiveRunes: {}, criticalDamageByTypeForAutoAttack: {}"
+					    "\n--- lifeGainOnHit: {}, lifeGainOnKill: {}, manaGainOnHit: {}, manaGainOnKill: {}",
+					    criticalDamageByTypeForOffensiveRunes, criticalDamageByTypeForAutoAttack, lifeGainOnHit, lifeGainOnKill,
+					    manaGainOnHit, manaGainOnKill);
 				}
 
-				const uint16_t reflectFlat = msg.getU16();
-				const uint16_t armor = msg.getU16();
-				const uint16_t mantra = msg.getU16();
+				const uint8_t autoAttackExtraDamageSize = msg.getU8();
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- reflectFlat: {}, armor: {}, mantra: {}",
-						reflectFlat, armor, mantra
-					);
+					log.out << std::format("\n--- autoAttackExtraDamageSize: {}", autoAttackExtraDamageSize);
 				}
 
-				const uint16_t defense = msg.getU16();
-				const uint16_t defenseEquipament = msg.getU16();
-				const uint8_t unknown1U16 = msg.getU8();
+				for (auto i = 0; i < autoAttackExtraDamageSize; ++i) {
+					const uint8_t enumType1 = msg.getU8();
+					const double unknown1 = msg.getDouble();
+					const double SomaAutomaticamenteComOsDeBaixo1 = msg.getDouble();
+
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("-- [{}] enumType1: {}, unknown1: {}, SomaAutomaticamenteComOsDeBaixo1: {}", i + 1,
+						                       enumType1, unknown1, SomaAutomaticamenteComOsDeBaixo1);
+					}
+				}
+
+				const uint8_t extraSpellDamageSize = msg.getU8();
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- defense: {}, defenseEquipament: {}, unknown1U16: {}",
-						defense, defenseEquipament, unknown1U16
-					);
+					log.out << std::format("\n--- extraSpellDamageSize: {}", extraSpellDamageSize);
 				}
 
-				const uint16_t shieldingSkill = msg.getU16();
-				const uint16_t defenseWheel = msg.getU16();
-				const uint16_t combatTacticsDefense = msg.getU16();
+				for (auto i = 0; i < extraSpellDamageSize; ++i) {
+					const uint8_t enumType1 = msg.getU8();
+					const double unknown1 = msg.getDouble();
+					const double SomaAutomaticamenteComOsDeBaixo1 = msg.getDouble();
+
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("-- [{}] enumType1: {}, unknown1: {}, SomaAutomaticamenteComOsDeBaixo1: {}", i + 1,
+						                       enumType1, unknown1, SomaAutomaticamenteComOsDeBaixo1);
+					}
+				}
+
+				const uint8_t extraSpellHealingSize = msg.getU8();
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- shieldingSkill: {}, defenseWheel: {}, combatTacticsDefense: {}",
-						shieldingSkill, defenseWheel, combatTacticsDefense
-					);
+					log.out << std::format("\n--- extraSpellHealingSize: {}", extraSpellHealingSize);
 				}
 
-				const double mitigation = msg.getDouble();
-				const double unknown2Double = msg.getDouble();
-				const double mitigationEquipment = msg.getDouble();
+				for (auto i = 0; i < extraSpellHealingSize; ++i) {
+					const uint8_t enumType1 = msg.getU8();
+					const double unknown1 = msg.getDouble();
+					const double SomaAutomaticamenteComOsDeBaixo1 = msg.getDouble();
+
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("-- [{}] enumType1: {}, unknown1: {}, SomaAutomaticamenteComOsDeBaixo1: {}", i + 1,
+						                       enumType1, unknown1, SomaAutomaticamenteComOsDeBaixo1);
+					}
+				}
+			}
+
+			if (protocolVersion >= 1520) {
+				const double damageToTargetsAbove95PercentHp = msg.getDouble();
+				const double damageToTargetsBelow30PercentHp = msg.getDouble();
+				const double armorPenetrationMultiplier = msg.getDouble();
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- mitigation: {}, unknown2Double: {}, mitigationEquipment: {}",
-						mitigation, unknown2Double, mitigationEquipment
-					);
+					log.out << std::format("\n--- damageToTargetsAbove95PercentHp: {}, damageToTargetsBelow30PercentHp: {}, "
+					                       "armorPenetrationMultiplier: {}",
+					                       damageToTargetsAbove95PercentHp, damageToTargetsBelow30PercentHp,
+					                       armorPenetrationMultiplier);
 				}
 
-				const double mitigationShield = msg.getDouble();
-				const double mitigationWheel = msg.getDouble();
-				const double combatTacticsMitigation = msg.getDouble();
+				const uint8_t elemPierceBonusesSize = msg.getU8();
 
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"--- mitigationShield: {}, mitigationWheel: {}, combatTacticsMitigation: {}",
-						mitigationShield, mitigationWheel, combatTacticsMitigation
-					);
+					log.out << std::format("\n--- elemPierceBonusesSize: {}", elemPierceBonusesSize);
 				}
 
-				const uint8_t combatsCount = msg.getU8();
-				for (auto i = 0; i < combatsCount; ++i) {
-					const uint8_t unknownU8 = msg.getU8(); // recebe 4 no canary
-					const uint8_t elementCombatType = msg.getU8();
-					const double clientModifier = msg.getDouble();
+				for (auto i = 0; i < elemPierceBonusesSize; ++i) {
+					const uint8_t elementId = msg.getU8();
+					const double modifier = msg.getDouble();
+
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("-- [{}] elementId: {}, modifier: {}", i + 1, elementId, modifier);
+					}
+				}
+			}
+
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_DEFENCE_STATS: {
+			const double dodgeTotal = msg.getDouble();
+			const double dodgeBase = msg.getDouble();
+			const double dodgeBonus = msg.getDouble();
+			const double unknown1Double = msg.getDouble();  // unused dodge component
+			const double dodgeWheel = msg.getDouble();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- dodgeTotal: {}, dodgeBase: {}, dodgeBonus: {}, unknown1Double: {}, dodgeWheel: {}",
+				                       dodgeTotal, dodgeBase, dodgeBonus, unknown1Double, dodgeWheel);
+			}
+
+			const uint32_t magicShieldCapacity = msg.getU32();
+			const uint16_t magicShieldCapacityFlat = msg.getU16();
+			const double magicShieldCapacityPercent = msg.getDouble();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format(
+				    "--- magicShieldCapacity: {}, magicShieldCapacityFlat: {}, magicShieldCapacityPercent: {}",
+				    magicShieldCapacity, magicShieldCapacityFlat, magicShieldCapacityPercent);
+			}
+
+			const uint16_t reflectFlat = msg.getU16();
+			const uint16_t armor = msg.getU16();
+			const uint16_t mantra = msg.getU16();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- reflectFlat: {}, armor: {}, mantra: {}", reflectFlat, armor, mantra);
+			}
+
+			const uint16_t defense = msg.getU16();
+			const uint16_t defenseEquipament = msg.getU16();
+			const uint8_t unknown1U16 = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- defense: {}, defenseEquipament: {}, unknown1U16: {}", defense, defenseEquipament,
+				                       unknown1U16);
+			}
+
+			const uint16_t shieldingSkill = msg.getU16();
+			const uint16_t defenseWheel = msg.getU16();
+			const uint16_t combatTacticsDefense = msg.getU16();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- shieldingSkill: {}, defenseWheel: {}, combatTacticsDefense: {}", shieldingSkill,
+				                       defenseWheel, combatTacticsDefense);
+			}
+
+			const double mitigation = msg.getDouble();
+			const double unknown2Double = msg.getDouble();
+			const double mitigationEquipment = msg.getDouble();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- mitigation: {}, unknown2Double: {}, mitigationEquipment: {}", mitigation,
+				                       unknown2Double, mitigationEquipment);
+			}
+
+			const double mitigationShield = msg.getDouble();
+			const double mitigationWheel = msg.getDouble();
+			const double combatTacticsMitigation = msg.getDouble();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- mitigationShield: {}, mitigationWheel: {}, combatTacticsMitigation: {}",
+				                       mitigationShield, mitigationWheel, combatTacticsMitigation);
+			}
+
+			const uint8_t combatsCount = msg.getU8();
+			for (auto i = 0; i < combatsCount; ++i) {
+				const uint8_t unknownU8 = msg.getU8();  // recebe 4 no canary
+				const uint8_t elementCombatType = msg.getU8();
+				const double clientModifier = msg.getDouble();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("-- [{}] unknownU8: {}, elementCombatType: {}, clientModifier: {}", i + 1, unknownU8,
+					                       elementCombatType, clientModifier);
+				}
+			}
+
+			break;
+		}
+		case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_MISC_STATS: {
+			const double momentumTotal = msg.getDouble();
+			const double momentumBase = msg.getDouble();
+			const double momentumBonus = msg.getDouble();
+			const double momentumWheel = msg.getDouble();
+			const double momentumEventBonuses = msg.getDouble();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- Misc Stats Info - momentumTotal: {}, momentumBase: {}, momentumBonus: {}, "
+				                       "momentumWheel: {}, momentumEventBonuses: {}",
+				                       momentumTotal, momentumBase, momentumBonus, momentumWheel, momentumEventBonuses);
+			}
+
+			const double transcendenceTotal = msg.getDouble();
+			const double transcendenceBase = msg.getDouble();
+			const double transcendenceBonus = msg.getDouble();
+			const double transcendenceEventBonuses = msg.getDouble();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format(
+				    "--- transcendenceTotal: {}, transcendenceBase: {}, transcendenceBonus: {}, transcendenceEventBonuses: {}",
+				    transcendenceTotal, transcendenceBase, transcendenceBonus, transcendenceEventBonuses);
+			}
+
+			const double amplificationTotal = msg.getDouble();
+			const double amplificationBase = msg.getDouble();
+			const double amplificationEventBonuses = msg.getDouble();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- amplificationTotal: {}, amplificationBase: {}, amplificationEventBonuses: {}",
+				                       amplificationTotal, amplificationBase, amplificationEventBonuses);
+			}
+
+			const uint8_t haveBlesses = msg.getU8();
+			const uint8_t totalBlesses = msg.getU8();
+			const uint8_t concoctionsCount = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- haveBlesses: {}, totalBlesses: {}, concoctionsCount: {}", haveBlesses, totalBlesses,
+				                       concoctionsCount);
+			}
+
+			for (auto i = 0; i < concoctionsCount; ++i) {
+				const uint16_t concoctionId = msg.getU16();
+				const uint8_t unknown1U8 = msg.getU8();
+				const uint8_t unknown2U8 = msg.getU8();
+				const uint32_t concoctionDuration = msg.getU32();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("-- [{}] concoctionId: {}, unknown1U8: {}, unknown2U8: {}, concoctionDuration: {}",
+					                       i + 1, concoctionId, unknown1U8, unknown2U8, concoctionDuration);
+				}
+			}
+
+			const uint8_t activeConsumableCooldownsSize = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("\n--- activeConsumableCooldownsSize: {}", activeConsumableCooldownsSize);
+			}
+
+			for (auto i = 0; i < activeConsumableCooldownsSize; ++i) {
+				const uint16_t itemId = msg.getU16();
+				const uint8_t unknown1U8 = msg.getU8();
+				const uint8_t unknown2U8 = msg.getU8();
+				const uint32_t duration = msg.getU32();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("-- [{}] itemId: {}, unknown1U8: {}, unknown2U8: {}, duration: {}", i + 1, itemId,
+					                       unknown1U8, unknown2U8, duration);
+				}
+			}
+
+			if (protocolVersion >= 1510) {
+				const uint8_t weaponProficiencySpellAugmentsSize = msg.getU8();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("\n--- weaponProficiencySpellAugmentsSize: {}", weaponProficiencySpellAugmentsSize);
+				}
+
+				for (auto i = 0; i < weaponProficiencySpellAugmentsSize; ++i) {
+					const uint16_t proficiencySpellOrRunesEnum = msg.getU16();
+					const uint8_t proficiencySpellOrRunesBonusEnum = msg.getU8();
+					const double bonusValue = msg.getDouble();
 
 					if (printLog) {
 						GreenLog log;
 						log.out << std::format(
-							"-- [{}] unknownU8: {}, elementCombatType: {}, clientModifier: {}",
-							i + 1, unknownU8, elementCombatType, clientModifier
-						);
+						    "-- [{}] proficiencySpellOrRunesEnum: {}, proficiencySpellOrRunesBonusEnum: {}, bonusValue: {}", i + 1,
+						    proficiencySpellOrRunesEnum, proficiencySpellOrRunesBonusEnum, bonusValue);
 					}
 				}
 
-				break;
+				const uint8_t skillWheelSpellAugmentsSize = msg.getU8();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("\n--- skillWheelSpellAugmentsSize: {}", skillWheelSpellAugmentsSize);
+				}
+
+				for (auto i = 0; i < skillWheelSpellAugmentsSize; ++i) {
+					const uint16_t skillWheelSpellEnum = msg.getU16();
+					const uint8_t skillWheelSpellBonusEnum = msg.getU8();
+					const double bonusValue = msg.getDouble();
+
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("-- [{}] skillWheelSpellEnum: {}, skillWheelSpellBonusEnum: {}, bonusValue: {}",
+						                       i + 1, skillWheelSpellEnum, skillWheelSpellBonusEnum, bonusValue);
+					}
+				}
+
+				const uint8_t equipmentSpellAugmentsSize = msg.getU8();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("\n--- equipmentSpellAugmentsSize: {}", equipmentSpellAugmentsSize);
+				}
+
+				for (auto i = 0; i < equipmentSpellAugmentsSize; ++i) {
+					const uint16_t equipmentSpellEnum = msg.getU16();
+					const uint8_t equipmentSpellBonusEnum = msg.getU8();
+					const double bonusValue = msg.getDouble();
+
+					if (printLog) {
+						GreenLog log;
+						log.out << std::format("-- [{}] equipmentSpellEnum: {}, equipmentSpellBonusEnum: {}, bonusValue: {}", i + 1,
+						                       equipmentSpellEnum, equipmentSpellBonusEnum, bonusValue);
+					}
+				}
 			}
-			case CyclopediaCharacterInfoTypeEnums::CYCLOPEDIA_INFO_MISC_STATS: {
 
-				const double momentumTotal = msg.getDouble();
-				const double momentumBase = msg.getDouble(); 
-				const double momentumBonus = msg.getDouble();
-				const double momentumWheel = msg.getDouble();
-				const double momentumEventBonuses = msg.getDouble();
+			break;
+		}
+		default: {
+			if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
+				const auto remaining = msg.getBytes(msg.remaining());
 
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- Misc Stats Info - momentumTotal: {}, momentumBase: {}, momentumBonus: {}, momentumWheel: {}, momentumEventBonuses: {}",
-						momentumTotal, momentumBase, momentumBonus, momentumWheel, momentumEventBonuses
-					);
-				}
-
-				const double transcendenceTotal = msg.getDouble();
-				const double transcendenceBase = msg.getDouble();
-				const double transcendenceBonus = msg.getDouble();
-				const double transcendenceEventBonuses = msg.getDouble();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- transcendenceTotal: {}, transcendenceBase: {}, transcendenceBonus: {}, transcendenceEventBonuses: {}",
-						transcendenceTotal, transcendenceBase, transcendenceBonus, transcendenceEventBonuses
-					);
-				}
-
-				const double amplificationTotal = msg.getDouble();
-				const double amplificationBase = msg.getDouble();
-				const double amplificationEventBonuses = msg.getDouble();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- amplificationTotal: {}, amplificationBase: {}, amplificationEventBonuses: {}",
-						amplificationTotal, amplificationBase, amplificationEventBonuses
-					);
-				}
-
-				const uint8_t haveBlesses = msg.getU8();
-				const uint8_t totalBlesses = msg.getU8();
-				const uint8_t concoctionsCount = msg.getU8();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"--- haveBlesses: {}, totalBlesses: {}, concoctionsCount: {}",
-						haveBlesses, totalBlesses, concoctionsCount
-					);
-				}
-
-				for (auto i = 0; i < concoctionsCount; ++i) {
-					const uint16_t concoctionId = msg.getU16();
-					const uint8_t unknown1U8 = msg.getU8();
-					const uint8_t unknown2U8 = msg.getU8();
-					const uint32_t concoctionDuration = msg.getU32();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"-- [{}] concoctionId: {}, unknown1U8: {}, unknown2U8: {}, concoctionDuration: {}",
-							i + 1, concoctionId, unknown1U8, unknown2U8, concoctionDuration
-						);
-					}
-				}
-
-				const uint8_t activeConsumableCooldownsSize = msg.getU8();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("\n--- activeConsumableCooldownsSize: {}", activeConsumableCooldownsSize);
-				}
-
-				for (auto i = 0; i < activeConsumableCooldownsSize; ++i) {
-					const uint16_t itemId = msg.getU16();
-					const uint8_t unknown1U8 = msg.getU8();
-					const uint8_t unknown2U8 = msg.getU8();
-					const uint32_t duration = msg.getU32();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format(
-							"-- [{}] itemId: {}, unknown1U8: {}, unknown2U8: {}, duration: {}",
-							i + 1, itemId, unknown1U8, unknown2U8, duration
-						);
-					}
-				}
-
-				if (protocolVersion >= 1510) {
-					const uint8_t weaponProficiencySpellAugmentsSize = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("\n--- weaponProficiencySpellAugmentsSize: {}", weaponProficiencySpellAugmentsSize);
-					}
-
-					for (auto i = 0; i < weaponProficiencySpellAugmentsSize; ++i) {
-						const uint16_t proficiencySpellOrRunesEnum = msg.getU16();
-						const uint8_t proficiencySpellOrRunesBonusEnum = msg.getU8();
-						const double bonusValue = msg.getDouble();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"-- [{}] proficiencySpellOrRunesEnum: {}, proficiencySpellOrRunesBonusEnum: {}, bonusValue: {}",
-								i + 1, proficiencySpellOrRunesEnum, proficiencySpellOrRunesBonusEnum, bonusValue
-							);
-						}
-					}
-
-					const uint8_t skillWheelSpellAugmentsSize = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("\n--- skillWheelSpellAugmentsSize: {}", skillWheelSpellAugmentsSize);
-					}
-
-
-					for (auto i = 0; i < skillWheelSpellAugmentsSize; ++i) {
-						const uint16_t skillWheelSpellEnum = msg.getU16();
-						const uint8_t skillWheelSpellBonusEnum = msg.getU8();
-						const double bonusValue = msg.getDouble();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"-- [{}] skillWheelSpellEnum: {}, skillWheelSpellBonusEnum: {}, bonusValue: {}",
-								i + 1, skillWheelSpellEnum, skillWheelSpellBonusEnum, bonusValue
-							);
-						}
-					}
-
-					const uint8_t equipmentSpellAugmentsSize = msg.getU8();
-
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("\n--- equipmentSpellAugmentsSize: {}", equipmentSpellAugmentsSize);
-					}
-
-					for (auto i = 0; i < equipmentSpellAugmentsSize; ++i) {
-						const uint16_t equipmentSpellEnum = msg.getU16();
-						const uint8_t equipmentSpellBonusEnum = msg.getU8();
-						const double bonusValue = msg.getDouble();
-
-						if (printLog) {
-							GreenLog log;
-							log.out << std::format(
-								"-- [{}] equipmentSpellEnum: {}, equipmentSpellBonusEnum: {}, bonusValue: {}",
-								i + 1, equipmentSpellEnum, equipmentSpellBonusEnum, bonusValue
-							);
-						}
-					}
-
-				}
-
-				break;
+				YellowLog yellowLog;
+				yellowLog.out << std::format("--- Unknown type {} ({} bytes): {}", infoType, remaining.size(),
+				                             hexPreview(remaining));
 			}
-			default: {
-				if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
-					const auto remaining = msg.getBytes(msg.remaining());
 
-					YellowLog yellowLog;
-					yellowLog.out << std::format(
-						"--- Unknown type {} ({} bytes): {}",
-						infoType, remaining.size(), hexPreview(remaining)
-					);
-				}
-
-				return;
-			}
+			return;
+		}
 		}
 
 	} catch (const std::exception& e) {
@@ -9432,12 +8681,9 @@ void serverSendTutorial(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- tutorialId: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				tutorialId
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- tutorialId: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), tutorialId);
 		}
 
 	} catch (const std::exception& e) {
@@ -9460,12 +8706,10 @@ void serverSendTournamentLeaderboard(NetworkMessage& msg, bool printLog = true) 
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- unknown: {} noData: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				unknown, noData
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- unknown: {} noData: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), unknown,
+			                       noData);
 		}
 
 	} catch (const std::exception& e) {
@@ -9488,12 +8732,10 @@ void serverSendHirelingNameChange(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- hirelingId: {} creatureId: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				hirelingId, creatureId
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- hirelingId: {} creatureId: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), hirelingId,
+			                       creatureId);
 		}
 
 	} catch (const std::exception& e) {
@@ -9505,218 +8747,199 @@ void serverSendCyclopediaMapData(NetworkMessage& msg, bool printLog = true) {
 	try {
 		const uint8_t mapDataType = msg.getU8();
 		const auto opt = magic_enum::enum_cast<CyclopediaMapDataTypes>(mapDataType);
-		const std::string typeName = opt ? std::string(magic_enum::enum_name(*opt)) : std::format("UNKNOWN(0x{:02X})", mapDataType);
+		const std::string typeName = opt ? std::string(magic_enum::enum_name(*opt))
+		                                 : std::format("UNKNOWN(0x{:02X})", mapDataType);
 
 		switch (mapDataType) {
-			case CyclopediaMapDataTypes::MINI_MAP_MARKER: {
-				Position pos = msg.getPosition();
-				uint8_t markType = msg.getU8();
-				std::string desc = msg.getString();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- [CIPSOFT 0xDD] {} - pos=({},{},{}), markType={}, desc='{}'",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						typeName, pos.x, pos.y, pos.z, markType, desc
-					);
-				}
-				break;
+		case CyclopediaMapDataTypes::MINI_MAP_MARKER: {
+			Position pos = msg.getPosition();
+			uint8_t markType = msg.getU8();
+			std::string desc = msg.getString();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- [CIPSOFT 0xDD] {} - pos=({},{},{}), markType={}, desc='{}'",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName,
+				                       pos.x, pos.y, pos.z, markType, desc);
 			}
-			case CyclopediaMapDataTypes::DISCOVERY_DATA: {
-				const uint16_t mainCount = msg.getU16();
-				std::string mainStr;
-				for (uint16_t i = 0; i < mainCount; ++i) {
-					const uint16_t areaId = msg.getU16();
-					const uint8_t status = msg.getU8();
-					const uint8_t progress = msg.getU8();
-					if (i < 5) mainStr += std::format("[{}:s{}p{}] ", areaId, status, progress);
-				}
-
-				const uint16_t discoveredCount = msg.getU16();
-				std::string discoveredStr;
-				for (uint16_t i = 0; i < discoveredCount; ++i) {
-					uint16_t areaId = msg.getU16();
-					if (i < 8) discoveredStr += std::format("{} ", areaId);
-				}
-
-				const uint16_t discoverableCount = msg.getU16();
-				std::string discoverableStr;
-				for (uint16_t i = 0; i < discoverableCount; ++i) {
-					uint16_t areaId = msg.getU16();
-					if (i < 8) discoverableStr += std::format("{} ", areaId);
-				}
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- [CIPSOFT 0xDD] {} - mainAreas={} discovered={} discoverable={}"
-						"\n    main: {}{}"
-						"\n    discovered: {}{}"
-						"\n    discoverable: {}{}",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						typeName, mainCount, discoveredCount, discoverableCount,
-						mainStr, mainCount > 5 ? "..." : "",
-						discoveredStr, discoveredCount > 8 ? "..." : "",
-						discoverableStr, discoverableCount > 8 ? "..." : ""
-					);
-				}
-				break;
+			break;
+		}
+		case CyclopediaMapDataTypes::DISCOVERY_DATA: {
+			const uint16_t mainCount = msg.getU16();
+			std::string mainStr;
+			for (uint16_t i = 0; i < mainCount; ++i) {
+				const uint16_t areaId = msg.getU16();
+				const uint8_t status = msg.getU8();
+				const uint8_t progress = msg.getU8();
+				if (i < 5)
+					mainStr += std::format("[{}:s{}p{}] ", areaId, status, progress);
 			}
-			case CyclopediaMapDataTypes::ACTIVE_RAID: {
+
+			const uint16_t discoveredCount = msg.getU16();
+			std::string discoveredStr;
+			for (uint16_t i = 0; i < discoveredCount; ++i) {
+				uint16_t areaId = msg.getU16();
+				if (i < 8)
+					discoveredStr += std::format("{} ", areaId);
+			}
+
+			const uint16_t discoverableCount = msg.getU16();
+			std::string discoverableStr;
+			for (uint16_t i = 0; i < discoverableCount; ++i) {
+				uint16_t areaId = msg.getU16();
+				if (i < 8)
+					discoverableStr += std::format("{} ", areaId);
+			}
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- [CIPSOFT 0xDD] {} - mainAreas={} discovered={} discoverable={}"
+				                       "\n    main: {}{}"
+				                       "\n    discovered: {}{}"
+				                       "\n    discoverable: {}{}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName,
+				                       mainCount, discoveredCount, discoverableCount, mainStr, mainCount > 5 ? "..." : "",
+				                       discoveredStr, discoveredCount > 8 ? "..." : "", discoverableStr,
+				                       discoverableCount > 8 ? "..." : "");
+			}
+			break;
+		}
+		case CyclopediaMapDataTypes::ACTIVE_RAID: {
+			Position pos = msg.getPosition();
+			uint8_t state = msg.getU8();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- [CIPSOFT 0xDD] {} - pos=({},{},{}), state={}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName,
+				                       pos.x, pos.y, pos.z, state);
+			}
+			break;
+		}
+		case CyclopediaMapDataTypes::IMMINENT_RAID_MAIN_AREA:
+		case CyclopediaMapDataTypes::IMMINENT_RAID_SUBAREA: {
+			uint16_t areaId = msg.getU16();
+			uint8_t numberOfRaids = msg.getU8();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- [CIPSOFT 0xDD] {} - areaId={}, numberOfRaids={}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName,
+				                       areaId, numberOfRaids);
+			}
+			break;
+		}
+		case CyclopediaMapDataTypes::SET_DISCOVERY_AREA: {
+			uint16_t areaId = msg.getU16();
+			uint8_t numToDiscover = msg.getU8();
+			uint8_t poiCount = msg.getU8();
+			std::string poiStr;
+			for (uint8_t i = 0; i < poiCount; ++i) {
 				Position pos = msg.getPosition();
 				uint8_t state = msg.getU8();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- [CIPSOFT 0xDD] {} - pos=({},{},{}), state={}",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						typeName, pos.x, pos.y, pos.z, state
-					);
-				}
-				break;
+				if (i < 3)
+					poiStr += std::format("({},{},{}):{} ", pos.x, pos.y, pos.z, state);
 			}
-			case CyclopediaMapDataTypes::IMMINENT_RAID_MAIN_AREA:
-			case CyclopediaMapDataTypes::IMMINENT_RAID_SUBAREA: {
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- [CIPSOFT 0xDD] {} - areaId={}, toDiscover={}, pois={}"
+				                       "\n    {}{}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName,
+				                       areaId, numToDiscover, poiCount, poiStr, poiCount > 3 ? "..." : "");
+			}
+			break;
+		}
+		case CyclopediaMapDataTypes::PASSAGE: {
+			Position pos = msg.getPosition();
+			uint8_t passageType = msg.getU8();
+			uint16_t areaId = msg.getU16();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- [CIPSOFT 0xDD] {} - pos=({},{},{}), passageType={}, areaId={}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName,
+				                       pos.x, pos.y, pos.z, passageType, areaId);
+			}
+			break;
+		}
+		case CyclopediaMapDataTypes::SUBAREA_MONSTERS: {
+			uint8_t subAreaCount = msg.getU8();
+			std::string subStr;
+			for (uint8_t i = 0; i < subAreaCount; ++i) {
 				uint16_t areaId = msg.getU16();
-				uint8_t numberOfRaids = msg.getU8();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- [CIPSOFT 0xDD] {} - areaId={}, numberOfRaids={}",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						typeName, areaId, numberOfRaids
-					);
+				uint8_t monsterCount = msg.getU8();
+				subStr += std::format("\n    [area {}] {} monsters: ", areaId, monsterCount);
+				for (uint8_t j = 0; j < monsterCount; ++j) {
+					uint16_t raceId = msg.getU16();
+					bool isKnown = msg.getBool();
+					uint8_t rarity = msg.getU8();
+					subStr += std::format("(race={},known={},rarity={}) ", raceId, isKnown, rarity);
 				}
-				break;
 			}
-			case CyclopediaMapDataTypes::SET_DISCOVERY_AREA: {
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- [CIPSOFT 0xDD] {} - subAreas={}{}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName,
+				                       subAreaCount, subStr);
+			}
+			break;
+		}
+		case CyclopediaMapDataTypes::MONSTER_BESTIARY: {
+			uint16_t raceId = msg.getU16();
+			bool isUnlocked = msg.getBool();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- [CIPSOFT 0xDD] {} - raceId={}, isUnlocked={}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName,
+				                       raceId, isUnlocked);
+			}
+			break;
+		}
+		case CyclopediaMapDataTypes::DONATIONS: {
+			uint64_t minimumGold = msg.getU64();
+			uint8_t donationCount = msg.getU8();
+			std::string donStr;
+			for (uint8_t i = 0; i < donationCount; ++i) {
 				uint16_t areaId = msg.getU16();
-				uint8_t numToDiscover = msg.getU8();
-				uint8_t poiCount = msg.getU8();
-				std::string poiStr;
-				for (uint8_t i = 0; i < poiCount; ++i) {
-					Position pos = msg.getPosition();
-					uint8_t state = msg.getU8();
-					if (i < 3) poiStr += std::format("({},{},{}):{} ", pos.x, pos.y, pos.z, state);
-				}
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- [CIPSOFT 0xDD] {} - areaId={}, toDiscover={}, pois={}"
-						"\n    {}{}",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						typeName, areaId, numToDiscover, poiCount,
-						poiStr, poiCount > 3 ? "..." : ""
-					);
-				}
-				break;
+				bool hasImproved = msg.getBool();
+				uint64_t donated = msg.getU64();
+				if (i < 3)
+					donStr += std::format("[area{}:{}g,imp={}] ", areaId, donated, hasImproved);
 			}
-			case CyclopediaMapDataTypes::PASSAGE: {
-				Position pos = msg.getPosition();
-				uint8_t passageType = msg.getU8();
-				uint16_t areaId = msg.getU16();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- [CIPSOFT 0xDD] {} - pos=({},{},{}), passageType={}, areaId={}",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						typeName, pos.x, pos.y, pos.z, passageType, areaId
-					);
-				}
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- [CIPSOFT 0xDD] {} - minGold={}, donations={} {}{}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName,
+				                       minimumGold, donationCount, donStr, donationCount > 3 ? "..." : "");
 			}
-			case CyclopediaMapDataTypes::SUBAREA_MONSTERS: {
-				uint8_t subAreaCount = msg.getU8();
-				std::string subStr;
-				for (uint8_t i = 0; i < subAreaCount; ++i) {
-					uint16_t areaId = msg.getU16();
-					uint8_t monsterCount = msg.getU8();
-					subStr += std::format("\n    [area {}] {} monsters: ", areaId, monsterCount);
-					for (uint8_t j = 0; j < monsterCount; ++j) {
-						uint16_t raceId = msg.getU16();
-						bool isKnown = msg.getBool();
-						uint8_t rarity = msg.getU8();
-						subStr += std::format("(race={},known={},rarity={}) ", raceId, isKnown, rarity);
-					}
-				}
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- [CIPSOFT 0xDD] {} - subAreas={}{}",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						typeName, subAreaCount, subStr
-					);
-				}
-				break;
+			break;
+		}
+		case CyclopediaMapDataTypes::SET_CURRENT_AREA: {
+			uint16_t areaId = msg.getU16();
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- [CIPSOFT 0xDD] {} - areaId={}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName,
+				                       areaId);
 			}
-			case CyclopediaMapDataTypes::MONSTER_BESTIARY: {
-				uint16_t raceId = msg.getU16();
-				bool isUnlocked = msg.getBool();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- [CIPSOFT 0xDD] {} - raceId={}, isUnlocked={}",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						typeName, raceId, isUnlocked
-					);
-				}
-				break;
+			break;
+		}
+		default: {
+			spdlog::warn("[SERVER][CIPSOFT][0xDD] Tipo desconhecido: 0x{:02X}", mapDataType);
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- [CIPSOFT 0xDD] {} (tipo nao parseado)",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName);
 			}
-			case CyclopediaMapDataTypes::DONATIONS: {
-				uint64_t minimumGold = msg.getU64();
-				uint8_t donationCount = msg.getU8();
-				std::string donStr;
-				for (uint8_t i = 0; i < donationCount; ++i) {
-					uint16_t areaId = msg.getU16();
-					bool hasImproved = msg.getBool();
-					uint64_t donated = msg.getU64();
-					if (i < 3) donStr += std::format("[area{}:{}g,imp={}] ", areaId, donated, hasImproved);
-				}
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- [CIPSOFT 0xDD] {} - minGold={}, donations={} {}{}",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						typeName, minimumGold, donationCount, donStr, donationCount > 3 ? "..." : ""
-					);
-				}
-				break;
-			}
-			case CyclopediaMapDataTypes::SET_CURRENT_AREA: {
-				uint16_t areaId = msg.getU16();
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- [CIPSOFT 0xDD] {} - areaId={}",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						typeName, areaId
-					);
-				}
-				break;
-			}
-			default: {
-				spdlog::warn("[SERVER][CIPSOFT][0xDD] Tipo desconhecido: 0x{:02X}", mapDataType);
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format(
-						"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-						"\n--- [CIPSOFT 0xDD] {} (tipo nao parseado)",
-						msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-						typeName
-					);
-				}
-				break;
-			}
+			break;
+		}
 		}
 
 	} catch (const std::exception& e) {
@@ -9730,12 +8953,9 @@ void serverSendDailyRewardCollectionState(NetworkMessage& msg, bool printLog = t
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- state: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				state
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- state: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), state);
 		}
 
 	} catch (const std::exception& e) {
@@ -9779,19 +8999,15 @@ void serverSendCoinBalance(NetworkMessage& msg, bool printLog = true) {
 		if (printLog) {
 			GreenLog log;
 			if (hasTournament) {
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- update: {}, normal: {}, transferable: {}, auction: {}, tournament: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					update, normalCoins, transferableCoins, auctionCoins, tournamentCoins
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- update: {}, normal: {}, transferable: {}, auction: {}, tournament: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), update,
+				                       normalCoins, transferableCoins, auctionCoins, tournamentCoins);
 			} else {
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- update: {}, normal: {}, transferable: {}, auction: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					update, normalCoins, transferableCoins, auctionCoins
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- update: {}, normal: {}, transferable: {}, auction: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), update,
+				                       normalCoins, transferableCoins, auctionCoins);
 			}
 		}
 
@@ -9807,12 +9023,10 @@ void serverSendStoreError(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- type: {}, message: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				errorType, message
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- type: {}, message: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), errorType,
+			                       message);
 		}
 
 	} catch (const std::exception& e) {
@@ -9826,12 +9040,9 @@ void serverSendRequestPurchaseData(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- offerId: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				offerId
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- offerId: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), offerId);
 		}
 
 	} catch (const std::exception& e) {
@@ -9857,7 +9068,7 @@ void serverSendOpenRewardWall(NetworkMessage& msg, bool printLog = true) {
 				tokens = msg.getU16();
 			}
 		} else {
-			const uint8_t reserved = msg.getU8(); // always 2 (hardcoded, unused)
+			const uint8_t reserved = msg.getU8();  // always 2 (hardcoded, unused)
 			if (printLog) {
 				GreenLog log;
 				log.out << std::format("  reserved: {}", reserved);
@@ -9871,11 +9082,10 @@ void serverSendOpenRewardWall(NetworkMessage& msg, bool printLog = true) {
 		if (printLog) {
 			GreenLog log;
 			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- bonusShrine: {}, nextTime: {}, day: {}, taken: {}, tokens: {}, timeLeft: {}, level: {}, error: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				bonusShrine, nextRewardTime, dayStreakDay, wasDailyRewardTaken, tokens, timeLeft, dayStreakLevel, errorMessage
-			);
+			    "[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			    "\n--- bonusShrine: {}, nextTime: {}, day: {}, taken: {}, tokens: {}, timeLeft: {}, level: {}, error: '{}'",
+			    msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), bonusShrine, nextRewardTime,
+			    dayStreakDay, wasDailyRewardTaken, tokens, timeLeft, dayStreakLevel, errorMessage);
 		}
 
 	} catch (const std::exception& e) {
@@ -9904,8 +9114,8 @@ void serverSendDailyReward(NetworkMessage& msg, bool printLog = true) {
 		const uint8_t bonusCount = msg.getU8();
 
 		for (auto i = 0; i < bonusCount; ++i) {
-			const std::string bonusName = msg.getString(); // streak bonus description
-			const uint8_t bonusStreak = msg.getU8();       // streak day needed to unlock
+			const std::string bonusName = msg.getString();  // streak bonus description
+			const uint8_t bonusStreak = msg.getU8();        // streak day needed to unlock
 			if (printLog) {
 				GreenLog log;
 				log.out << std::format("  [Bonus {}] name: '{}', streakDay: {}", i, bonusName, bonusStreak);
@@ -9916,12 +9126,10 @@ void serverSendDailyReward(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- days: {}, bonuses: {}, maxDragons: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				days, bonusCount, maxUnlockableDragons
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- days: {}, bonuses: {}, maxDragons: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), days,
+			                       bonusCount, maxUnlockableDragons);
 		}
 
 	} catch (const std::exception& e) {
@@ -9939,18 +9147,17 @@ void serverSendRewardHistory(NetworkMessage& msg, bool printLog = true) {
 			const uint16_t dayStreak = msg.getU16();
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format("  [{}] timestamp: {}, premium: {}, streak: {}, desc: '{}'", i, timestamp, isPremium, dayStreak, description);
+				log.out << std::format("  [{}] timestamp: {}, premium: {}, streak: {}, desc: '{}'", i, timestamp, isPremium,
+				                       dayStreak, description);
 			}
 		}
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- entries: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				historyCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- entries: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       historyCount);
 		}
 
 	} catch (const std::exception& e) {
@@ -9968,12 +9175,9 @@ void serverSendBosstiaryEntryChanged(NetworkMessage& msg, bool printLog = true) 
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- bossId: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				bossId
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- bossId: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), bossId);
 		}
 
 	} catch (const std::exception& e) {
@@ -9991,12 +9195,10 @@ void serverSendPreyTimeLeft(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- slot: {}, timeLeft: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				slotId, timeLeft
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- slot: {}, timeLeft: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), slotId,
+			                       timeLeft);
 		}
 
 	} catch (const std::exception& e) {
@@ -10011,134 +9213,133 @@ void serverSendPreyData(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- slot: {}, state: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				slotId, state
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- slot: {}, state: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), slotId,
+			                       state);
 		}
 
 		uint8_t option = 0;
 		bool isPremium = false;
 
 		switch (state) {
-			case 0: { // PreyDataState_Locked
-				const bool unlockState = msg.getBool(); // unlock state (premium/store)
-				isPremium = unlockState;
-				break;
+		case 0: {                                  // PreyDataState_Locked
+			const bool unlockState = msg.getBool();  // unlock state (premium/store)
+			isPremium = unlockState;
+			break;
+		}
+		case 1: {  // PreyDataState_Inactive
+			break;
+		}
+		case 2: {  // PreyDataState_Active
+			const std::string monsterName = msg.getString();
+			getOutfit(msg);
+			const uint8_t bonusType = msg.getU8();
+			const uint16_t bonusValue = msg.getU16();
+			const uint8_t bonusGrade = msg.getU8();
+			const uint16_t timeLeft = msg.getU16();
+
+			// Tracker capture
+			ttrace::web::capturePreyEvent({slotId, state, monsterName, bonusType, bonusValue, bonusGrade, timeLeft});
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- monster: '{}', bonusType: {}, bonusValue: {}, grade: {}, timeLeft: {}min",
+				                       monsterName, bonusType, bonusValue, bonusGrade, timeLeft);
 			}
-			case 1: { // PreyDataState_Inactive
-				break;
+			break;
+		}
+		case 3: {  // PreyDataState_Selection
+			const uint8_t monsterCount = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- monsterCount: {}", monsterCount);
 			}
-			case 2: { // PreyDataState_Active
+
+			for (auto i = 0; i < monsterCount; ++i) {
 				const std::string monsterName = msg.getString();
 				getOutfit(msg);
-				const uint8_t bonusType = msg.getU8();
-				const uint16_t bonusValue = msg.getU16();
-				const uint8_t bonusGrade = msg.getU8();
-				const uint16_t timeLeft = msg.getU16();
-
-				// Tracker capture
-				ttrace::web::capturePreyEvent({slotId, state, monsterName, bonusType, bonusValue, bonusGrade, timeLeft});
-
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("--- monster: '{}', bonusType: {}, bonusValue: {}, grade: {}, timeLeft: {}min", monsterName, bonusType, bonusValue, bonusGrade, timeLeft);
+					log.out << std::format("-- [Choice {}] monster: '{}'", i, monsterName);
 				}
-				break;
 			}
-			case 3: { // PreyDataState_Selection
-				const uint8_t monsterCount = msg.getU8();
+			break;
+		}
+		case 4: {  // PreyDataState_SelectionChangeMonster
+			const uint8_t bonusType = msg.getU8();
+			const uint16_t bonusValue = msg.getU16();
+			const uint8_t bonusGrade = msg.getU8();
 
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- monsterCount: {}", monsterCount);
-				}
-
-				for (auto i = 0; i < monsterCount; ++i) {
-					const std::string monsterName = msg.getString();
-					getOutfit(msg);
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("-- [Choice {}] monster: '{}'", i, monsterName);
-					}
-				}
-				break;
-			}
-			case 4: { // PreyDataState_SelectionChangeMonster
-				const uint8_t bonusType = msg.getU8();
-				const uint16_t bonusValue = msg.getU16();
-				const uint8_t bonusGrade = msg.getU8();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- bonusType: {}, bonusValue: {}, grade: {}", bonusType, bonusValue, bonusGrade);
-				}
-
-				const uint8_t monsterCount = msg.getU8();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- monsterCount: {}", monsterCount);
-				}
-
-				for (auto i = 0; i < monsterCount; ++i) {
-					const std::string monsterName = msg.getString();
-					getOutfit(msg);
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("-- [Choice {}] monster: '{}'", i, monsterName);
-					}
-				}
-				break;
-			}
-			case 5: { // PreyDataState_ListSelection
-				const uint16_t raceListCount = msg.getU16();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- raceListCount: {}", raceListCount);
-				}
-
-				for (auto i = 0; i < raceListCount; ++i) {
-					const uint16_t raceId = msg.getU16();
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("-- [{}] raceId: {}", i, raceId);
-					}
-				}
-				break;
-			}
-			case 6: { // PreyDataState_WildcardSelection
-				const uint8_t bonusType = msg.getU8();
-				const uint16_t bonusValue = msg.getU16();
-				const uint8_t bonusGrade = msg.getU8();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- bonusType: {}, bonusValue: {}, grade: {}", bonusType, bonusValue, bonusGrade);
-				}
-
-				const uint16_t raceListCount = msg.getU16();
-
-				if (printLog) {
-					GreenLog log;
-					log.out << std::format("--- raceListCount: {}", raceListCount);
-				}
-
-				for (auto i = 0; i < raceListCount; ++i) {
-					const uint16_t raceId = msg.getU16();
-					if (printLog) {
-						GreenLog log;
-						log.out << std::format("    [{}] raceId: {}", i, raceId);
-					}
-				}
-				break;
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- bonusType: {}, bonusValue: {}, grade: {}", bonusType, bonusValue, bonusGrade);
 			}
 
-			default:
-				break;
+			const uint8_t monsterCount = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- monsterCount: {}", monsterCount);
+			}
+
+			for (auto i = 0; i < monsterCount; ++i) {
+				const std::string monsterName = msg.getString();
+				getOutfit(msg);
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("-- [Choice {}] monster: '{}'", i, monsterName);
+				}
+			}
+			break;
+		}
+		case 5: {  // PreyDataState_ListSelection
+			const uint16_t raceListCount = msg.getU16();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- raceListCount: {}", raceListCount);
+			}
+
+			for (auto i = 0; i < raceListCount; ++i) {
+				const uint16_t raceId = msg.getU16();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("-- [{}] raceId: {}", i, raceId);
+				}
+			}
+			break;
+		}
+		case 6: {  // PreyDataState_WildcardSelection
+			const uint8_t bonusType = msg.getU8();
+			const uint16_t bonusValue = msg.getU16();
+			const uint8_t bonusGrade = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- bonusType: {}, bonusValue: {}, grade: {}", bonusType, bonusValue, bonusGrade);
+			}
+
+			const uint16_t raceListCount = msg.getU16();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- raceListCount: {}", raceListCount);
+			}
+
+			for (auto i = 0; i < raceListCount; ++i) {
+				const uint16_t raceId = msg.getU16();
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("    [{}] raceId: {}", i, raceId);
+				}
+			}
+			break;
+		}
+
+		default:
+			break;
 		}
 
 		uint32_t freeRerollTimeStamp = msg.getU32();
@@ -10146,11 +9347,9 @@ void serverSendPreyData(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"\n--- freeRerollTimeStamp: {}, wildcards: {}, option: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				freeRerollTimeStamp, wildcards, option
-			);
+			log.out << std::format("\n--- freeRerollTimeStamp: {}, wildcards: {}, option: {}", msg.getOpcode(),
+			                       static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), freeRerollTimeStamp,
+			                       wildcards, option);
 		}
 
 	} catch (const std::exception& e) {
@@ -10168,12 +9367,10 @@ void serverSendPreyRerollPrice(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- preyRerollPrice: {}, preyBonusRerollPriceWildcard: {}, preySelectionListPrice: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				preyRerollPrice, preyBonusRerollPriceWildcard, preySelectionListPrice
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- preyRerollPrice: {}, preyBonusRerollPriceWildcard: {}, preySelectionListPrice: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       preyRerollPrice, preyBonusRerollPriceWildcard, preySelectionListPrice);
 		}
 
 		if (protocolVersion < 1520) {
@@ -10184,10 +9381,10 @@ void serverSendPreyRerollPrice(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- taskHuntingRerollPrice1: {}, taskHuntingRerollPrice2: {}, taskHuntingSelectionListPrice: {}, taskHuntingBonusRerollPrice: {}", 
-					taskHuntingRerollPrice1, taskHuntingRerollPrice2, taskHuntingSelectionListPrice, taskHuntingBonusRerollPrice
-				);
+				log.out << std::format("--- taskHuntingRerollPrice1: {}, taskHuntingRerollPrice2: {}, "
+				                       "taskHuntingSelectionListPrice: {}, taskHuntingBonusRerollPrice: {}",
+				                       taskHuntingRerollPrice1, taskHuntingRerollPrice2, taskHuntingSelectionListPrice,
+				                       taskHuntingBonusRerollPrice);
 			}
 		}
 
@@ -10203,12 +9400,10 @@ void serverSendShowDescription(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- offerId: {} description: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				offerId, description.substr(0, 80)
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- offerId: {} description: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), offerId,
+			                       description.substr(0, 80));
 		}
 
 	} catch (const std::exception& e) {
@@ -10227,7 +9422,7 @@ void serverSendImbuementWindow(NetworkMessage& msg, bool printLog = true) {
 		using ttrace::protocol::enums::Imbuement_Window_t;
 
 		const uint8_t windowType = msg.getU8();
-		const uint8_t unknown = msg.getU8(); // sempre 0x00
+		const uint8_t unknown = msg.getU8();  // sempre 0x00
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
 
@@ -10236,12 +9431,10 @@ void serverSendImbuementWindow(NetworkMessage& msg, bool printLog = true) {
 			const uint32_t emptyPadding = msg.getU32();
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- type: {} (CHOICE), unknown: {}, emptyId: {}, padding: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					windowType, unknown, emptyItemId, emptyPadding
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- type: {} (CHOICE), unknown: {}, emptyId: {}, padding: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), windowType,
+				                       unknown, emptyItemId, emptyPadding);
 			}
 
 		} else if (windowType == Imbuement_Window_t::IMBUEMENT_WINDOW_SELECT_ITEM) {
@@ -10269,7 +9462,8 @@ void serverSendImbuementWindow(NetworkMessage& msg, bool printLog = true) {
 					const uint32_t removalCost = msg.getU32();
 					if (printLog) {
 						GreenLog log;
-						log.out << std::format("        --- remainingDuration: {}s, removalCost: {}", remainingDuration, removalCost);
+						log.out << std::format("        --- remainingDuration: {}s, removalCost: {}", remainingDuration,
+						                       removalCost);
 					}
 					++occupiedSlots;
 				} else if (printLog) {
@@ -10300,17 +9494,17 @@ void serverSendImbuementWindow(NetworkMessage& msg, bool printLog = true) {
 			std::string itemNameDatabase = db.getItemName(itemId);
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- type: {} (SELECT_ITEM), itemId: {} ('{}'), tier: {}, slots: {} (active {}), imbuements: {}, materials: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					windowType, itemId, itemNameDatabase, tier, slotCount, occupiedSlots, availableImbuements, neededMaterialCount
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- type: {} (SELECT_ITEM), itemId: {} ('{}'), tier: {}, slots: {} (active {}), "
+				                       "imbuements: {}, materials: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), windowType,
+				                       itemId, itemNameDatabase, tier, slotCount, occupiedSlots, availableImbuements,
+				                       neededMaterialCount);
 			}
 
 		} else if (windowType == Imbuement_Window_t::IMBUEMENT_WINDOW_SCROLL) {
-			(void)msg.getU8(); // unknown
-			(void)msg.getU8(); // unknown
+			(void)msg.getU8();  // unknown
+			(void)msg.getU8();  // unknown
 
 			const uint16_t availableImbuements = msg.getU16();
 			if (printLog) {
@@ -10333,22 +9527,18 @@ void serverSendImbuementWindow(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- type: {} (SCROLL), imbuements: {}, materials: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					windowType, availableImbuements, neededMaterialCount
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- type: {} (SCROLL), imbuements: {}, materials: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), windowType,
+				                       availableImbuements, neededMaterialCount);
 			}
 		} else {
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- type: {} (UNKNOWN)",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					windowType
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- type: {} (UNKNOWN)",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+				                       windowType);
 			}
 		}
 
@@ -10361,10 +9551,8 @@ void serverSendCloseImbuementWindow(NetworkMessage& msg, bool printLog = true) {
 	try {
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
+			                       static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 
 	} catch (const std::exception& e) {
@@ -10379,12 +9567,10 @@ void serverSendError(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- code: {}, msg: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				errorCode, message
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- code: {}, msg: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), errorCode,
+			                       message);
 		}
 
 	} catch (const std::exception& e) {
@@ -10425,14 +9611,10 @@ void serverSendResourceBalance(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- resourceType: {} ({}), value: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				resourceName,
-				resourceTypeByte,
-				valueBalance
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- resourceType: {} ({}), value: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), resourceName,
+			                       resourceTypeByte, valueBalance);
 		}
 
 	} catch (const std::exception& e) {
@@ -10447,13 +9629,10 @@ void serverSendTibiaTime(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- time: {}h {}m",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				hours,
-				minutes
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- time: {}h {}m",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), hours,
+			                       minutes);
 		}
 
 	} catch (const std::exception& e) {
@@ -10468,12 +9647,9 @@ void serverSendQuestList(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- questCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				questCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- questCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), questCount);
 		}
 
 		for (auto i = 0; i < questCount; ++i) {
@@ -10504,12 +9680,10 @@ void serverSendQuestLine(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- questId: {}, missionCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				questId, missionCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- questId: {}, missionCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), questId,
+			                       missionCount);
 		}
 
 		for (auto i = 0; i < missionCount; ++i) {
@@ -10522,10 +9696,8 @@ void serverSendQuestLine(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"--- [{}]: missionId={}, name='{}', desc='{}'",
-					i + 1, missionId, missionName, missionDesc.substr(0, 50)
-				);
+				log.out << std::format("--- [{}]: missionId={}, name='{}', desc='{}'", i + 1, missionId, missionName,
+				                       missionDesc.substr(0, 50));
 			}
 		}
 
@@ -10545,12 +9717,9 @@ void serverSendCoinBalanceUpdating(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- isUpdating: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				isUpdating
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- isUpdating: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), isUpdating);
 		}
 
 	} catch (const std::exception& e) {
@@ -10566,12 +9735,10 @@ void serverSendChannelEvent(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- channelId: {}, playerName: '{}', event: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				channelId, playerName, channelEvent
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- channelId: {}, playerName: '{}', event: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), channelId,
+			                       playerName, channelEvent);
 		}
 
 	} catch (const std::exception& e) {
@@ -10586,12 +9753,9 @@ void serverSendItemInfo(NetworkMessage& msg, bool printLog = true) {
 		const uint8_t itemCount = msg.getU8();
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- itemCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				itemCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- itemCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), itemCount);
 		}
 		for (uint8_t i = 0; i < itemCount; ++i) {
 			const uint16_t itemId = msg.getU16();
@@ -10600,10 +9764,8 @@ void serverSendItemInfo(NetworkMessage& msg, bool printLog = true) {
 			if (printLog) {
 				std::string itemNameDatabase = db.getItemName(itemId);
 				GreenLog log;
-				log.out << std::format(
-					"--- [{}] itemId: {} (db: '{}'), data: {}, name: '{}'",
-					i, itemId, itemNameDatabase, data, name
-				);
+				log.out << std::format("--- [{}] itemId: {} (db: '{}'), data: {}, name: '{}'", i, itemId, itemNameDatabase,
+				                       data, name);
 			}
 		}
 
@@ -10619,12 +9781,10 @@ void serverSendPlayerInventory(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- totalItemsCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				totalItemsCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- totalItemsCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       totalItemsCount);
 		}
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
@@ -10651,10 +9811,8 @@ void serverSendPlayerInventory(NetworkMessage& msg, bool printLog = true) {
 				std::string itemNameDatabase = db.getItemName(itemId);
 
 				GreenLog log;
-				log.out << std::format(
-					"--- [{}] itemId = {} (itemNameDatabase: '{}'), tier = {}, count = {}",
-					i + 1, itemId, itemNameDatabase, tier, count
-				);
+				log.out << std::format("--- [{}] itemId = {} (itemNameDatabase: '{}'), tier = {}, count = {}", i + 1, itemId,
+				                       itemNameDatabase, tier, count);
 			}
 		}
 
@@ -10670,12 +9828,10 @@ void serverSendMarketEnter(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- offers: {}, items: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				offers, itemCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- offers: {}, items: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), offers,
+			                       itemCount);
 		}
 
 		auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
@@ -10684,7 +9840,7 @@ void serverSendMarketEnter(NetworkMessage& msg, bool printLog = true) {
 			uint16_t itemId = msg.getU16();
 
 			// Para itens classificados, le o tier
-			uint8_t tier = 0; 
+			uint8_t tier = 0;
 			uint8_t classification = ttrace::protocol::items::ItemDatabase::getInstance().getUpgradeClassification(itemId);
 			if (classification > 0) {
 				tier = msg.getU8();
@@ -10696,10 +9852,8 @@ void serverSendMarketEnter(NetworkMessage& msg, bool printLog = true) {
 				std::string itemNameDatabase = db.getItemName(itemId);
 
 				GreenLog log;
-				log.out << std::format(
-					"--- [{}] itemId = {} (itemNameDatabase: '{}'), tier = {}, count = {}",
-					i + 1, itemId, itemNameDatabase, tier, amount
-				);
+				log.out << std::format("--- [{}] itemId = {} (itemNameDatabase: '{}'), tier = {}, count = {}", i + 1, itemId,
+				                       itemNameDatabase, tier, amount);
 			}
 		}
 
@@ -10712,10 +9866,8 @@ void serverSendMarketLeave(NetworkMessage& msg, bool printLog = true) {
 	try {
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName()
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
+			                       static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName());
 		}
 	} catch (const std::exception& e) {
 		logException(msg, e);
@@ -10743,12 +9895,10 @@ void serverSendMarketDetail(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"[{}] {} = '{}'",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					i + 1, key, value
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "[{}] {} = '{}'",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), i + 1, key,
+				                       value);
 			}
 		}
 
@@ -10780,20 +9930,19 @@ void serverSendMarketDetail(NetworkMessage& msg, bool printLog = true) {
 		std::string itemNameDatabase = db.getItemName(itemId);
 
 		// Tracker capture — estatisticas de preco do item
-		ttrace::web::captureMarketEvent({2, itemId, itemNameDatabase,
-			static_cast<uint32_t>(totalPurchaseTransactions), static_cast<uint32_t>(totalSaleTransactions),
-			highestPurchasePrice, highestSalePrice});
+		ttrace::web::captureMarketEvent({2, itemId, itemNameDatabase, static_cast<uint32_t>(totalPurchaseTransactions),
+		                                 static_cast<uint32_t>(totalSaleTransactions), highestPurchasePrice,
+		                                 highestSalePrice});
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- itemId: {} (itemNameDatabase: '{}'), tier: {}, descriptions: {} | "
-				"\n--- purchases: {} (high: {}, low: {}), sales: {} (high: {}, low: {})",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				itemId, itemNameDatabase, tier.has_value() ? std::to_string(*tier) : "n/a", descriptionCount,
-				totalPurchaseTransactions, highestPurchasePrice, lowestPurchasePrice, totalSaleTransactions, highestSalePrice, lowestSalePrice
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- itemId: {} (itemNameDatabase: '{}'), tier: {}, descriptions: {} | "
+			                       "\n--- purchases: {} (high: {}, low: {}), sales: {} (high: {}, low: {})",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), itemId,
+			                       itemNameDatabase, tier.has_value() ? std::to_string(*tier) : "n/a", descriptionCount,
+			                       totalPurchaseTransactions, highestPurchasePrice, lowestPurchasePrice,
+			                       totalSaleTransactions, highestSalePrice, lowestSalePrice);
 		}
 
 	} catch (const std::exception& e) {
@@ -10820,12 +9969,10 @@ void serverSendMarketBrowse(NetworkMessage& msg, bool printLog = true) {
 			uint32_t buyCount = msg.getU32();
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- type: {} (OWN_OFFERS), buyOffers: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					type, buyCount
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- type: {} (OWN_OFFERS), buyOffers: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), type,
+				                       buyCount);
 			}
 
 			for (uint32_t i = 0; i < buyCount; ++i) {
@@ -10840,7 +9987,8 @@ void serverSendMarketBrowse(NetworkMessage& msg, bool printLog = true) {
 				const uint64_t price = msg.getU64();
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("  [Buy {}] timestamp: {}, counter: {}, itemId: {}, tier: {}, amount: {}, price: {}", i, timestamp, counter, itemId, tier, amount, price);
+					log.out << std::format("  [Buy {}] timestamp: {}, counter: {}, itemId: {}, tier: {}, amount: {}, price: {}",
+					                       i, timestamp, counter, itemId, tier, amount, price);
 				}
 			}
 
@@ -10857,7 +10005,8 @@ void serverSendMarketBrowse(NetworkMessage& msg, bool printLog = true) {
 				const uint64_t price = msg.getU64();
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("  [Sell {}] timestamp: {}, counter: {}, itemId: {}, tier: {}, amount: {}, price: {}", i, timestamp, counter, itemId, tier, amount, price);
+					log.out << std::format("  [Sell {}] timestamp: {}, counter: {}, itemId: {}, tier: {}, amount: {}, price: {}",
+					                       i, timestamp, counter, itemId, tier, amount, price);
 				}
 			}
 
@@ -10865,12 +10014,10 @@ void serverSendMarketBrowse(NetworkMessage& msg, bool printLog = true) {
 			uint32_t buyCount = msg.getU32();
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- type: {} (OWN_HISTORY), buyOffers: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					type, buyCount
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- type: {} (OWN_HISTORY), buyOffers: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), type,
+				                       buyCount);
 			}
 
 			for (uint32_t i = 0; i < buyCount; ++i) {
@@ -10886,7 +10033,9 @@ void serverSendMarketBrowse(NetworkMessage& msg, bool printLog = true) {
 				const uint8_t state = msg.getU8();
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("  [Buy {}] timestamp: {}, counter: {}, itemId: {}, tier: {}, amount: {}, price: {}, state: {}", i, timestamp, counter, itemId, tier, amount, price, state);
+					log.out << std::format(
+					    "  [Buy {}] timestamp: {}, counter: {}, itemId: {}, tier: {}, amount: {}, price: {}, state: {}", i,
+					    timestamp, counter, itemId, tier, amount, price, state);
 				}
 			}
 
@@ -10904,11 +10053,13 @@ void serverSendMarketBrowse(NetworkMessage& msg, bool printLog = true) {
 				const uint8_t state = msg.getU8();
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("  [Sell {}] timestamp: {}, counter: {}, itemId: {}, tier: {}, amount: {}, price: {}, state: {}", i, timestamp, counter, itemId, tier, amount, price, state);
+					log.out << std::format(
+					    "  [Sell {}] timestamp: {}, counter: {}, itemId: {}, tier: {}, amount: {}, price: {}, state: {}", i,
+					    timestamp, counter, itemId, tier, amount, price, state);
 				}
 			}
 
-		} else { // MarketRequest_t::MARKETREQUEST_ITEM_BROWSE
+		} else {  // MarketRequest_t::MARKETREQUEST_ITEM_BROWSE
 			// Navegacao de itens
 			uint16_t itemId = msg.getU16();
 			uint8_t tier = 0;
@@ -10921,12 +10072,10 @@ void serverSendMarketBrowse(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-					"\n--- type: {} (ITEM_BROWSE), itemId: {} ('{}'), tier: {}, buyOffers: {}",
-					msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-					type, itemId, itemNameDatabase, tier, buyCount
-				);
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- type: {} (ITEM_BROWSE), itemId: {} ('{}'), tier: {}, buyOffers: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), type,
+				                       itemId, itemNameDatabase, tier, buyCount);
 			}
 
 			uint64_t bestBuyPrice = 0;
@@ -10936,10 +10085,12 @@ void serverSendMarketBrowse(NetworkMessage& msg, bool printLog = true) {
 				const uint16_t amount = msg.getU16();
 				const uint64_t price = msg.getU64();
 				const std::string playerName = msg.getString();
-				if (price > bestBuyPrice) bestBuyPrice = price;
+				if (price > bestBuyPrice)
+					bestBuyPrice = price;
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("  [Buy {}] timestamp: {}, counter: {}, amount: {}, price: {}, player: '{}'", i, timestamp, counter, amount, price, playerName);
+					log.out << std::format("  [Buy {}] timestamp: {}, counter: {}, amount: {}, price: {}, player: '{}'", i,
+					                       timestamp, counter, amount, price, playerName);
 				}
 			}
 
@@ -10951,10 +10102,12 @@ void serverSendMarketBrowse(NetworkMessage& msg, bool printLog = true) {
 				const uint16_t amount = msg.getU16();
 				const uint64_t price = msg.getU64();
 				const std::string playerName = msg.getString();
-				if (bestSellPrice == 0 || price < bestSellPrice) bestSellPrice = price;
+				if (bestSellPrice == 0 || price < bestSellPrice)
+					bestSellPrice = price;
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format("  [Sell {}] timestamp: {}, counter: {}, amount: {}, price: {}, player: '{}'", i, timestamp, counter, amount, price, playerName);
+					log.out << std::format("  [Sell {}] timestamp: {}, counter: {}, amount: {}, price: {}, player: '{}'", i,
+					                       timestamp, counter, amount, price, playerName);
 				}
 			}
 
@@ -10977,12 +10130,10 @@ void serverSendModalDialog(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- dialogId: {}, message: '{}', buttonCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				dialogId, message, buttonCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- dialogId: {}, message: '{}', buttonCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), dialogId,
+			                       message, buttonCount);
 		}
 
 		for (auto i = 0; i < buttonCount; ++i) {
@@ -10991,10 +10142,7 @@ void serverSendModalDialog(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] buttonText: '{}' (buttonId = {})",
-					i + 1, buttonText, buttonId
-				);
+				log.out << std::format("- [{}] buttonText: '{}' (buttonId = {})", i + 1, buttonText, buttonId);
 			}
 		}
 
@@ -11010,10 +10158,7 @@ void serverSendModalDialog(NetworkMessage& msg, bool printLog = true) {
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] choiceText: '{}' (choiceId = {})",
-					i + 1, choiceText, choiceId
-				);
+				log.out << std::format("- [{}] choiceText: '{}' (choiceId = {})", i + 1, choiceText, choiceId);
 			}
 		}
 
@@ -11034,25 +10179,19 @@ void serverSendModalDialog(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- escapeButton: {}, enterButton: {}, priorityCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				escapeButton, enterButton, priorityCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- escapeButton: {}, enterButton: {}, priorityCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), escapeButton,
+			                       enterButton, priorityCount);
 		}
 
 		for (auto i = 0; i < priorityCount; ++i) {
 			uint8_t priorityIdx = msg.getU8();
 			uint8_t priorityVal = msg.getU8();
 
-
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] priorityIdx: {}, priorityVal: {}",
-					i + 1, priorityIdx, priorityVal
-				);
+				log.out << std::format("- [{}] priorityIdx: {}, priorityVal: {}", i + 1, priorityIdx, priorityVal);
 			}
 		}
 
@@ -11067,17 +10206,15 @@ void serverSendStore(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- categories: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				categoryCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- categories: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
+			                       categoryCount);
 		}
 
 		for (int i = 0; i < categoryCount; ++i) {
 			std::string categoryName = msg.getString();
-			uint8_t state = msg.getU8(); // 0 = None, 1 = New, 2 = Sale, 3 = Timed
+			uint8_t state = msg.getU8();  // 0 = None, 1 = New, 2 = Sale, 3 = Timed
 
 			uint8_t iconCount = msg.getU8();
 			std::vector<std::string> icons;
@@ -11086,14 +10223,12 @@ void serverSendStore(NetworkMessage& msg, bool printLog = true) {
 				icons.emplace_back(msg.getString());
 			}
 
-			std::string parentCategory = msg.getString(); // empty string if no parent
+			std::string parentCategory = msg.getString();  // empty string if no parent
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] categoryName = '{}', state = {}, iconCount = {}, parent = '{}'",
-					i + 1, categoryName, state, iconCount, parentCategory
-				);
+				log.out << std::format("- [{}] categoryName = '{}', state = {}, iconCount = {}, parent = '{}'", i + 1,
+				                       categoryName, state, iconCount, parentCategory);
 				for (int j = 0; j < static_cast<int>(icons.size()); ++j) {
 					log.out << std::format("\n    icon[{}] = '{}'", j, icons[j]);
 				}
@@ -11117,7 +10252,7 @@ void serverSendStoreOffers(NetworkMessage& msg, bool printLog = true) {
 			collectionNames.emplace_back(msg.getString());
 		}
 
-		uint16_t unknownAfterCollections = msg.getU16(); // sempre 0 nas capturas
+		uint16_t unknownAfterCollections = msg.getU16();  // sempre 0 nas capturas
 		uint16_t disableReasonsCount = msg.getU16();
 		std::vector<std::string> disableReasons;
 		disableReasons.reserve(disableReasonsCount);
@@ -11129,14 +10264,12 @@ void serverSendStoreOffers(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- categoryName: '{}' redirectId: {} windowType: {} collectionsSize: {}"
-				"\n--- unknownAfterCollections: {} disableReasonsCount: {} offerGroupCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				categoryName, redirectId, windowType, collectionsSize,
-				unknownAfterCollections, disableReasonsCount, offerGroupCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- categoryName: '{}' redirectId: {} windowType: {} collectionsSize: {}"
+			                       "\n--- unknownAfterCollections: {} disableReasonsCount: {} offerGroupCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), categoryName,
+			                       redirectId, windowType, collectionsSize, unknownAfterCollections, disableReasonsCount,
+			                       offerGroupCount);
 			for (int i = 0; i < static_cast<int>(collectionNames.size()); ++i) {
 				log.out << std::format("\n    collection[{}] = '{}'", i, collectionNames[i]);
 			}
@@ -11160,7 +10293,7 @@ void serverSendStoreOffers(NetworkMessage& msg, bool printLog = true) {
 				uint32_t offerId = msg.getU32();
 				uint16_t count = msg.getU16();
 				uint32_t price = msg.getU32();
-				uint8_t coinType = msg.getU8(); // 0 = Coin, 1 = Transferable
+				uint8_t coinType = msg.getU8();  // 0 = Coin, 1 = Transferable
 
 				uint8_t disabled = msg.getU8();
 				uint8_t disabledReasonCount = 0;
@@ -11170,10 +10303,10 @@ void serverSendStoreOffers(NetworkMessage& msg, bool printLog = true) {
 					disabledReasonIndex = msg.getU16();
 				}
 
-				uint8_t state = msg.getU8(); // 0=None, 1=New, 2=Sale, 3=Timed
+				uint8_t state = msg.getU8();  // 0=None, 1=New, 2=Sale, 3=Timed
 				uint32_t saleValidUntil = 0;
 				uint32_t saleBasePrice = 0;
-				if (state == 2) { // STATE_SALE
+				if (state == 2) {  // STATE_SALE
 					saleValidUntil = msg.getU32();
 					saleBasePrice = msg.getU32();
 				}
@@ -11181,9 +10314,8 @@ void serverSendStoreOffers(NetworkMessage& msg, bool printLog = true) {
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format(
-						"    sub[{}] offerId = {}, count = {}, price = {}, coinType = {}, disabled = {}, state = {}",
-						j + 1, offerId, count, price, coinType, disabled, state
-					);
+					    "    sub[{}] offerId = {}, count = {}, price = {}, coinType = {}, disabled = {}, state = {}", j + 1,
+					    offerId, count, price, coinType, disabled, state);
 					if (disabled == 1) {
 						log.out << std::format(", disabledReasonIdx = {}", disabledReasonIndex);
 					}
@@ -11194,20 +10326,20 @@ void serverSendStoreOffers(NetworkMessage& msg, bool printLog = true) {
 			}
 
 			// Tipo de exibicao
-			uint8_t displayType = msg.getU8(); // 0=NONE, 1=MOUNT, 2=OUTFIT, 3=ITEM, 4=HIRELING
-			if (displayType == 0) { // SHOW_NONE
+			uint8_t displayType = msg.getU8();  // 0=NONE, 1=MOUNT, 2=OUTFIT, 3=ITEM, 4=HIRELING
+			if (displayType == 0) {             // SHOW_NONE
 				std::string icon = msg.getString();
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format("    display: SHOW_NONE icon = '{}'", icon);
 				}
-			} else if (displayType == 1) { // SHOW_MOUNT
+			} else if (displayType == 1) {  // SHOW_MOUNT
 				uint16_t mountClientId = msg.getU16();
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format("    display: SHOW_MOUNT mountClientId = {}", mountClientId);
 				}
-			} else if (displayType == 2) { // SHOW_OUTFIT
+			} else if (displayType == 2) {  // SHOW_OUTFIT
 				uint16_t outfitLookType = msg.getU16();
 				uint8_t lookHead = msg.getU8();
 				uint8_t lookBody = msg.getU8();
@@ -11215,18 +10347,16 @@ void serverSendStoreOffers(NetworkMessage& msg, bool printLog = true) {
 				uint8_t lookFeet = msg.getU8();
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"    display: SHOW_OUTFIT lookType = {}, head = {}, body = {}, legs = {}, feet = {}",
-						outfitLookType, lookHead, lookBody, lookLegs, lookFeet
-					);
+					log.out << std::format("    display: SHOW_OUTFIT lookType = {}, head = {}, body = {}, legs = {}, feet = {}",
+					                       outfitLookType, lookHead, lookBody, lookLegs, lookFeet);
 				}
-			} else if (displayType == 3) { // SHOW_ITEM
+			} else if (displayType == 3) {  // SHOW_ITEM
 				uint16_t itemType = msg.getU16();
 				if (printLog) {
 					GreenLog log;
 					log.out << std::format("    display: SHOW_ITEM itemType = {}", itemType);
 				}
-			} else if (displayType == 4) { // SHOW_HIRELING
+			} else if (displayType == 4) {  // SHOW_HIRELING
 				uint8_t sex = msg.getU8();
 				uint16_t maleLookType = msg.getU16();
 				uint16_t femaleLookType = msg.getU16();
@@ -11236,10 +10366,9 @@ void serverSendStoreOffers(NetworkMessage& msg, bool printLog = true) {
 				uint8_t lookFeet = msg.getU8();
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"    display: SHOW_HIRELING sex = {}, maleLook = {}, femaleLook = {}, head = {}, body = {}, legs = {}, feet = {}",
-						sex, maleLookType, femaleLookType, lookHead, lookBody, lookLegs, lookFeet
-					);
+					log.out << std::format("    display: SHOW_HIRELING sex = {}, maleLook = {}, femaleLook = {}, head = {}, body "
+					                       "= {}, legs = {}, feet = {}",
+					                       sex, maleLookType, femaleLookType, lookHead, lookBody, lookLegs, lookFeet);
 				}
 			}
 
@@ -11253,9 +10382,8 @@ void serverSendStoreOffers(NetworkMessage& msg, bool printLog = true) {
 			if (printLog) {
 				GreenLog log;
 				log.out << std::format(
-					"    tryOnType = {}, collection = {}, popularity = {}, newUntil = {}, configurable = {}, capacity = {}",
-					tryOnType, collection, popularityScore, stateNewUntil, configurable, productsCapacity
-				);
+				    "    tryOnType = {}, collection = {}, popularity = {}, newUntil = {}, configurable = {}, capacity = {}",
+				    tryOnType, collection, popularityScore, stateNewUntil, configurable, productsCapacity);
 			}
 		}
 
@@ -11274,10 +10402,8 @@ void serverSendStoreOffers(NetworkMessage& msg, bool printLog = true) {
 				uint8_t bannerUnknown2 = msg.getU8();
 				if (printLog) {
 					GreenLog log;
-					log.out << std::format(
-						"    banner[{}] image = '{}', type = {}, offerId = {}, u1 = {}, u2 = {}",
-						i, bannerImage, bannerType, bannerOfferId, bannerUnknown1, bannerUnknown2
-					);
+					log.out << std::format("    banner[{}] image = '{}', type = {}, offerId = {}, u1 = {}, u2 = {}", i,
+					                       bannerImage, bannerType, bannerOfferId, bannerUnknown1, bannerUnknown2);
 				}
 			}
 			uint8_t bannerDelay = msg.getU8();
@@ -11309,12 +10435,10 @@ void serverSendStoreTransactionHistory(NetworkMessage& msg, bool printLog = true
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- currentPage: {}, totalPages: {}, entryCount: {}",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				currentPage, totalPages, entryCount
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- currentPage: {}, totalPages: {}, entryCount: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), currentPage,
+			                       totalPages, entryCount);
 		}
 
 		for (int i = 0; i < entryCount; ++i) {
@@ -11325,10 +10449,8 @@ void serverSendStoreTransactionHistory(NetworkMessage& msg, bool printLog = true
 
 			if (printLog) {
 				GreenLog log;
-				log.out << std::format(
-					"- [{}] timestamp = {}, productType = {}, coinChange = {}, description = '{}'",
-					i + 1, timestamp, productType, coinChange, description.substr(0, 30)
-				);
+				log.out << std::format("- [{}] timestamp = {}, productType = {}, coinChange = {}, description = '{}'", i + 1,
+				                       timestamp, productType, coinChange, description.substr(0, 30));
 			}
 		}
 
@@ -11344,12 +10466,10 @@ void serverSendStoreCompletePurchase(NetworkMessage& msg, bool printLog = true) 
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format(
-				"[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				"\n--- result: {}, message: '{}'",
-				msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
-				result, message
-			);
+			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- result: {}, message: '{}'",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), result,
+			                       message);
 		}
 
 	} catch (const std::exception& e) {
@@ -11357,7 +10477,8 @@ void serverSendStoreCompletePurchase(NetworkMessage& msg, bool printLog = true) 
 	}
 }
 
-uint32_t readServerPacket(uint16_t protocolVersion, std::span<const uint8_t> payload, size_t currentPacketOffset = 0, std::span<const uint8_t> fullMessage = {}) {
+uint32_t readServerPacket(uint16_t protocolVersion, std::span<const uint8_t> payload, size_t currentPacketOffset = 0,
+                          std::span<const uint8_t> fullMessage = {}) {
 	NetworkMessage msg(protocolVersion, payload, currentPacketOffset, fullMessage);
 
 	uint8_t opcode = msg.getU8();
@@ -11371,785 +10492,778 @@ uint32_t readServerPacket(uint16_t protocolVersion, std::span<const uint8_t> pay
 	ttrace::web::startCapture();
 
 	switch (opcode) {
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_LOGIN_OR_PENDING_STATE):
-			serverSendLoginOrPendingState(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_GM_ACTIONS):
-			serverSendGmActions(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_ENTER_GAME):
-			serverSendEnterGame(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_UPDATE_NEEDED):
-			serverSendUpdateNeeded(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_LOGIN_ERROR):
-			serverSendLoginError(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_LOGIN_WAIT):
-			serverSendLoginWait(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_LOGIN_SUCCESS):
-			serverSendLoginSuccess(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SESSION_END):
-			serverSendSessionEnd(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_STORE_BUTTON_INDICATORS):
-			serverSendStoreButtonIndicators(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BUG_REPORT):
-			serverSendBugReport(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MULTI_OFFLINE_TRAINING_DIALOG):
-			parseNoPayload(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PING_BACK):
-			parseNoPayload(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PING):
-			parseNoPayload(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_LOGIN_CHALLENGE):
-			serverSendLoginChallenge(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_DEATH):
-			serverSendDeath(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SUPPLY_STASH):
-			serverSendSupplyStash(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SPECIAL_CONTAINER):
-			serverSendSpecialContainer(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PARTY_ANALYZER):
-			serverSendPartyAnalyzer(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TEAM_FINDER_LEADER):
-			serverSendTeamFinderLeader(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TEAM_FINDER_LIST):
-			serverSendTeamFinderList(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_EXTENDED_OPCODE):
-			serverSendExtendedOpcode(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CHANGE_MAP_AWARE_RANGE):
-			serverSendChangeMapAwareRange(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_ATTACHED_EFFECT):
-			serverSendAttachedEffect(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_DETACH_EFFECT):
-			serverSendDetachEffect(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_SHADER):
-			serverSendCreatureShader(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_SHADER):
-			serverSendMapShader(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_TYPING):
-			serverSendCreatureTyping(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_FEATURES):
-			serverSendFeatures(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_FLOOR_DESCRIPTION):
-			serverSendFloorDescription(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TASK_BOARD):
-			serverSendTaskBoard(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_WEAPON_PROFICIENCY_EXPERIENCE):
-			serverSendWeaponProficiencyExperience(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_IMBUEMENT_DURATIONS):
-			serverSendImbuementDurations(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PASSIVE_COOLDOWN):
-			serverSendPassiveCooldown(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_OPEN_WHEEL):
-			serverSendOpenWheel(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BOSSTIARY_DATA):
-			serverSendBosstiaryData(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BOSSTIARY_SLOTS):
-			serverSendBosstiarySlots(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_CLIENT_CHECK):
-			serverSendClientCheck(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_DESCRIPTION):
-			serverSendMapDescription(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_MOVE_NORTH):
-			serverSendMapMoveNorth(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_MOVE_EAST):
-			serverSendMapMoveEast(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_MOVE_SOUTH):
-			serverSendMapMoveSouth(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_MOVE_WEST):
-			serverSendMapMoveWest(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_UPDATE_TILE):
-			serverSendUpdateTile(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TILE_ADD_THING):
-			serverSendileAddThing(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TILE_UPDATE_THING):
-			serverSendTileUpdateThing(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TILE_REMOVE_THING):
-			serverSendTileRemoveThing(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MOVE_CREATURE):
-			serverSendMoveCreature(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_OPEN_CONTAINER):
-			serverSendOpenContainer(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_CONTAINER):
-			serverSendCloseContainer(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATE_CONTAINER):
-			serverSendCreateContainer(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CHANGE_IN_CONTAINER):
-			serverSendChangeInContainer(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_DELETE_IN_CONTAINER):
-			serverSendDeleteInContainer(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BOSSTIARY_INFO):
-			serverSendBosstiaryInfo(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SCREENSHOT_AND_BANNER):
-			serverSendScreenshotAndBanner(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_ITEM_INSPECTION):
-			serverSendItemInspection(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_INSPECTION_STATE):
-			serverSendInspectionState(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SET_INVENTORY):
-			serverSendInventorySet(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_DELETE_INVENTORY):
-			serverSendInventoryDelete(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_OPEN_NPC_TRADE):
-			serverSendOpenNpcTrade(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_GOODS):
-			serverSendPlayerGoods(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_NPC_TRADE):
-			serverSendCloseNpcTrade(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_OWN_TRADE):
-			serverSendOwnTrade(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_COUNTER_TRADE):
-			serverSendCounterTrade(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_TRADE):
-			serverSendCloseTrade(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_WORLD_LIGHT):
-			serverSendWorldLight(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MAGIC_EFFECT):
-			serverSendMagicEffect(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_ANIMATED_TEXT):
-			serverSendAnimatedText(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_START_AND_STOP_MUSIC):
-			serverSendStartAndStopMusic(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_FORGING_DATA):
-			serverSendForgingData(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TRAPPERS):
-			serverSendTrappers(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BROWSE_FORGE_HISTORY):
-			serverSendBrowseForgeHistory(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_FORGE_WINDOW):
-			serverSendCloseForgeWindow(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_FORGE_RESULT):
-			serverSendForgeResult(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_UPDATE_INFO):
-			serverSendCreatureUpdateInfo(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_DATA):
-			serverSendCreatureData(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_LIGHT):
-			serverSendCreatureLight(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_OUTFIT):
-			serverSendCreatureOutfit(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_SPEED):
-			serverSendCreatureSpeed(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_SKULL):
-			serverSendCreatureSkull(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_SHIELD):
-			serverSendCreatureShield(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_WALKTHROUGH):
-			serverSendCreatureWalkthrough(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_SQUARE):
-			serverSendCreatureSquare(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_HELPERS):
-			serverSendPlayerHelpers(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_TYPE):
-			serverSendCreatureType(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_EDIT_TEXT):
-			serverSendEditText(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_EDIT_LIST):
-			serverSendEditList(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_GAME_NEWS):
-			serverSendGameNews(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_DEPOT_SEARCH_DETAIL):
-			serverSendDepotSearchDetail(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_DEPOT_SEARCH):
-			serverSendCloseDepotSearch(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_BLESS_DIALOG):
-			serverSendBlessDialog(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BLESSINGS):
-			serverSendBlessings(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PRESET):
-			serverSendPreset(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PREMIUM_TRIGGER):
-			serverSendPremiumTrigger(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_DATA_BASIC):
-			serverSendPlayerDataBasic(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_STATS):
-			serverSendPlayerStats(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_SKILLS):
-			serverSendPlayerSkills(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_FLAGS):
-			serverSendPlayerFlags(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CANCEL_ATTACK):
-			serverSendCancelAttack(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SPELL_DELAY):
-			serverSendSpellDelay(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SPELL_GROUP_DELAY):
-			serverSendSpellGroupDelay(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MULTI_USE_DELAY):
-			serverSendMultiUseDelay(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_FIGHT_MODES):
-			serverSendFightModes(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SET_STORE_DEEP_LINK):
-			serverSendSetStoreDeepLink(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_RESTING_AREA_STATE):
-			serverSendRestingAreaState(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TALK):
-			serverSendTalk(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_NPC_DIALOG_OPTIONS):
-			serverSendNpcDialogOptions(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CHANNELS_DIALOG):
-			serverSendChannelsDialog(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CHANNEL):
-			serverSendChannel(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_OPEN_PRIVATE_CHANNEL):
-			serverSendOpenPrivateChannel(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_RULE_VIOLATION_CHANNEL):
-			serverSendRuleViolationChannel(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_EXPERIENCE_TRACKER):
-			serverSendExperienceTracker(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_GOLDEN_OUTFIT_MEMORIAL):
-			serverSendGoldenOutfitMemorial(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_HIGHSCORES):
-			serverSendHighscores(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CREATE_PRIVATE_CHANNEL):
-			serverSendCreatePrivateChannel(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_PRIVATE):
-			serverSendClosePrivate(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TEXT_MESSAGE):
-			serverSendTextMessage(msg, printLog);
-			break;
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CANCEL_WALK):
-			serverSendCancelWalk(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_WALK_WAIT):
-			serverSendWalkWait(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_UNJUSTIFIED_STATS):
-			serverSendUnjustifiedStats(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PVP_SITUATIONS):
-			serverSendPvpSituations(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_REFRESH_TRACKER):
-			serverSendBestiaryRefreshTracker(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SOUL_SEALS_WINDOW):
-			serverSendSoulSealsWindow(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TASK_HUNTING_DATA):
-			serverSendTaskHuntingData(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BOSSTIARY_COOLDOWN_TIMER):
-			serverSendBosstiraryCooldownTimer(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_FLOOR_CHANGE_UP):
-			serverSendFloorChangeUp(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_FLOOR_CHANGE_DOWN):
-			serverSendFloorChangeDown(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_LOOT_CONTAINERS):
-			serverSendLootContainers(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MONK_STATUS):
-			serverSendMonkStatus(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MONSTER_PODIUM_WINDOW):
-			serverSendMonsterPodiumWindow(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CYCLOPEDIA_HOUSE_AUCTION_MESSAGE):
-			serverSendCyclopediaHouseAuction(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_WEAPON_PROFICIENCY_INFO):
-			serverSendWeaponProficiencyInfo(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TOURNAMENT_LEADERBOARD):
-			serverSendTournamentLeaderboard(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CYCLOPEDIA_HOUSES_INFO):
-			serverSendCyclopediaHousesInfo(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CYCLOPEDIA_HOUSE_LIST):
-			serverSendCyclopediaHouseList(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CHOOSE_OUTFIT):
-			serverSendChooseOutfit(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_UPDATE_EXIVA_SETTINGS):
-			serverSendUpdateExivaSettings(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_UPDATE_IMPACT_TRACKER):
-			serverSendUpdateImpactTracker(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_ITEMS_PRICE):
-			serverSendItemsPrice(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_UPDATE_SUPPLY_TRACKER):
-			serverSendUpdateSupplyTracker(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_UPDATE_LOOT_TRACKER):
-			serverSendUpdateLootTracker(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_QUEST_TRACKER):
-			serverSendQuestTracker(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_KILL_TRACKER):
-			serverSendKillTracker(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_VIP_ADD):
-			serverSendVipAdd(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_VIP_STATE):
-			serverSendVipState(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_VIP_LOGOUT):
-			serverSendVipLogout(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_RACES):
-			serverSendBestiaryRaces(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_OVERVIEW):
-			serverSendBestiaryOverview(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_MONSTER_DATA):
-			serverSendBestiaryMonsterData(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_CHARMS_DATA):
-			serverSendBestiaryCharmsData(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_ENTRY_CHANGED):
-			serverSendBestiaryEntryChanged(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CYCLOPEDIA_CHARACTER_INFO_DATA):
-			serverSendCyclopediaCharacterInfo(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_HIRELING_NAME_CHANGE):
-			serverSendHirelingNameChange(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TUTORIAL):
-			serverSendTutorial(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CYCLOPEDIA_MAP_DATA):
-			serverSendCyclopediaMapData(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_DAILY_REWARD_COLLECTION_STATE):
-			serverSendDailyRewardCollectionState(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_COIN_BALANCE):
-			serverSendCoinBalance(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_STORE_ERROR):
-			serverSendStoreError(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_REQUEST_PURCHASE_DATA):
-			serverSendRequestPurchaseData(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_OPEN_REWARD_WALL):
-			serverSendOpenRewardWall(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_DAILY_REWARD):
-			serverSendDailyReward(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_REWARD_HISTORY):
-			serverSendRewardHistory(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_BOSSTIARY_ENTRY_CHANGED):
-			serverSendBosstiaryEntryChanged(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_PREY_TIME_LEFT):
-			serverSendPreyTimeLeft(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_PREY_DATA):
-			serverSendPreyData(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_PREY_REROLL_PRICE):
-			serverSendPreyRerollPrice(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_SHOW_DESCRIPTION):
-			serverSendShowDescription(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_IMBUEMENT_WINDOW):
-			serverSendImbuementWindow(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_CLOSE_IMBUEMENT_WINDOW):
-			serverSendCloseImbuementWindow(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_ERROR):
-			serverSendError(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_RESOURCE_BALANCE):
-			serverSendResourceBalance(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_TIBIA_TIME):
-			serverSendTibiaTime(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_QUEST_LIST):
-			serverSendQuestList(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_QUEST_LINE):
-			serverSendQuestLine(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_COIN_BALANCE_UPDATING):
-			serverSendCoinBalanceUpdating(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_CHANNEL_EVENT):
-			serverSendChannelEvent(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_ITEM_INFO):
-			serverSendItemInfo(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_INVENTORY):
-			serverSendPlayerInventory(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MARKET_ENTER):
-			serverSendMarketEnter(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MARKET_LEAVE):
-			serverSendMarketLeave(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MARKET_DETAIL):
-			serverSendMarketDetail(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MARKET_BROWSE):
-			serverSendMarketBrowse(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_MODAL_DIALOG):
-			serverSendModalDialog(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_STORE):
-			serverSendStore(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_STORE_OFFERS):
-			serverSendStoreOffers(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_STORE_TRANSACTION_HISTORY):
-			serverSendStoreTransactionHistory(msg, printLog);
-			break;
-
-		case static_cast<uint8_t>(ServerOpcode::SERVER_STORE_COMPLETE_PURCHASE):
-			serverSendStoreCompletePurchase(msg, printLog);
-			break;
-
-		default:
-			if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
-				YellowLog log;
-				log.out << std::format(
-					"[SERVER] Unknown opcode: 0x{:02X} ({}) payload {} bytes",
-					opcode,
-					static_cast<uint8_t>(opcode),
-					payload.size()
-				);
-
-				ttrace::utils::common::analyzePacketBytes(
-					"warn",
-					std::format("[SERVER][{}] PARSE ERROR (failed at pos {})",
-					msg.getOpcodeName(), msg.getBufferPosition()).c_str(),
-					msg.getFullMessageData(),
-					msg.getFullMessageLength(),
-					msg.getCurrentPacketOffset(),  // Posicao de inicio do pacote na mensagem completa
-					msg.getBufferPosition()  // Posicao do erro
-				);
-			}
-
-			// Parar processamento dos pacotes restantes nesta mensagem apos o log
-			std::string summary = ttrace::web::stopCapture();
-			throw std::runtime_error(std::format("Unknown opcode: 0x{:02X}", opcode));
+	case static_cast<uint8_t>(ServerOpcode::SERVER_LOGIN_OR_PENDING_STATE):
+		serverSendLoginOrPendingState(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_GM_ACTIONS):
+		serverSendGmActions(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_ENTER_GAME):
+		serverSendEnterGame(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_UPDATE_NEEDED):
+		serverSendUpdateNeeded(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_LOGIN_ERROR):
+		serverSendLoginError(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_LOGIN_WAIT):
+		serverSendLoginWait(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_LOGIN_SUCCESS):
+		serverSendLoginSuccess(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SESSION_END):
+		serverSendSessionEnd(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_STORE_BUTTON_INDICATORS):
+		serverSendStoreButtonIndicators(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BUG_REPORT):
+		serverSendBugReport(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MULTI_OFFLINE_TRAINING_DIALOG):
+		parseNoPayload(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PING_BACK):
+		parseNoPayload(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PING):
+		parseNoPayload(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_LOGIN_CHALLENGE):
+		serverSendLoginChallenge(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_DEATH):
+		serverSendDeath(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SUPPLY_STASH):
+		serverSendSupplyStash(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SPECIAL_CONTAINER):
+		serverSendSpecialContainer(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PARTY_ANALYZER):
+		serverSendPartyAnalyzer(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TEAM_FINDER_LEADER):
+		serverSendTeamFinderLeader(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TEAM_FINDER_LIST):
+		serverSendTeamFinderList(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_EXTENDED_OPCODE):
+		serverSendExtendedOpcode(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CHANGE_MAP_AWARE_RANGE):
+		serverSendChangeMapAwareRange(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_ATTACHED_EFFECT):
+		serverSendAttachedEffect(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_DETACH_EFFECT):
+		serverSendDetachEffect(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_SHADER):
+		serverSendCreatureShader(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_SHADER):
+		serverSendMapShader(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_TYPING):
+		serverSendCreatureTyping(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_FEATURES):
+		serverSendFeatures(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_FLOOR_DESCRIPTION):
+		serverSendFloorDescription(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TASK_BOARD):
+		serverSendTaskBoard(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_WEAPON_PROFICIENCY_EXPERIENCE):
+		serverSendWeaponProficiencyExperience(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_IMBUEMENT_DURATIONS):
+		serverSendImbuementDurations(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PASSIVE_COOLDOWN):
+		serverSendPassiveCooldown(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_OPEN_WHEEL):
+		serverSendOpenWheel(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BOSSTIARY_DATA):
+		serverSendBosstiaryData(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BOSSTIARY_SLOTS):
+		serverSendBosstiarySlots(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_CLIENT_CHECK):
+		serverSendClientCheck(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_DESCRIPTION):
+		serverSendMapDescription(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_MOVE_NORTH):
+		serverSendMapMoveNorth(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_MOVE_EAST):
+		serverSendMapMoveEast(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_MOVE_SOUTH):
+		serverSendMapMoveSouth(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MAP_MOVE_WEST):
+		serverSendMapMoveWest(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_UPDATE_TILE):
+		serverSendUpdateTile(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TILE_ADD_THING):
+		serverSendileAddThing(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TILE_UPDATE_THING):
+		serverSendTileUpdateThing(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TILE_REMOVE_THING):
+		serverSendTileRemoveThing(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MOVE_CREATURE):
+		serverSendMoveCreature(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_OPEN_CONTAINER):
+		serverSendOpenContainer(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_CONTAINER):
+		serverSendCloseContainer(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATE_CONTAINER):
+		serverSendCreateContainer(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CHANGE_IN_CONTAINER):
+		serverSendChangeInContainer(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_DELETE_IN_CONTAINER):
+		serverSendDeleteInContainer(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BOSSTIARY_INFO):
+		serverSendBosstiaryInfo(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SCREENSHOT_AND_BANNER):
+		serverSendScreenshotAndBanner(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_ITEM_INSPECTION):
+		serverSendItemInspection(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_INSPECTION_STATE):
+		serverSendInspectionState(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SET_INVENTORY):
+		serverSendInventorySet(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_DELETE_INVENTORY):
+		serverSendInventoryDelete(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_OPEN_NPC_TRADE):
+		serverSendOpenNpcTrade(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_GOODS):
+		serverSendPlayerGoods(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_NPC_TRADE):
+		serverSendCloseNpcTrade(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_OWN_TRADE):
+		serverSendOwnTrade(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_COUNTER_TRADE):
+		serverSendCounterTrade(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_TRADE):
+		serverSendCloseTrade(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_WORLD_LIGHT):
+		serverSendWorldLight(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MAGIC_EFFECT):
+		serverSendMagicEffect(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_ANIMATED_TEXT):
+		serverSendAnimatedText(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_START_AND_STOP_MUSIC):
+		serverSendStartAndStopMusic(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_FORGING_DATA):
+		serverSendForgingData(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TRAPPERS):
+		serverSendTrappers(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BROWSE_FORGE_HISTORY):
+		serverSendBrowseForgeHistory(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_FORGE_WINDOW):
+		serverSendCloseForgeWindow(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_FORGE_RESULT):
+		serverSendForgeResult(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_UPDATE_INFO):
+		serverSendCreatureUpdateInfo(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_DATA):
+		serverSendCreatureData(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_LIGHT):
+		serverSendCreatureLight(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_OUTFIT):
+		serverSendCreatureOutfit(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_SPEED):
+		serverSendCreatureSpeed(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_SKULL):
+		serverSendCreatureSkull(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_SHIELD):
+		serverSendCreatureShield(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_WALKTHROUGH):
+		serverSendCreatureWalkthrough(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_SQUARE):
+		serverSendCreatureSquare(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_HELPERS):
+		serverSendPlayerHelpers(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATURE_TYPE):
+		serverSendCreatureType(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_EDIT_TEXT):
+		serverSendEditText(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_EDIT_LIST):
+		serverSendEditList(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_GAME_NEWS):
+		serverSendGameNews(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_DEPOT_SEARCH_DETAIL):
+		serverSendDepotSearchDetail(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_DEPOT_SEARCH):
+		serverSendCloseDepotSearch(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_BLESS_DIALOG):
+		serverSendBlessDialog(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BLESSINGS):
+		serverSendBlessings(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PRESET):
+		serverSendPreset(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PREMIUM_TRIGGER):
+		serverSendPremiumTrigger(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_DATA_BASIC):
+		serverSendPlayerDataBasic(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_STATS):
+		serverSendPlayerStats(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_SKILLS):
+		serverSendPlayerSkills(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_FLAGS):
+		serverSendPlayerFlags(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CANCEL_ATTACK):
+		serverSendCancelAttack(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SPELL_DELAY):
+		serverSendSpellDelay(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SPELL_GROUP_DELAY):
+		serverSendSpellGroupDelay(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MULTI_USE_DELAY):
+		serverSendMultiUseDelay(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_FIGHT_MODES):
+		serverSendFightModes(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SET_STORE_DEEP_LINK):
+		serverSendSetStoreDeepLink(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_RESTING_AREA_STATE):
+		serverSendRestingAreaState(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TALK):
+		serverSendTalk(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_NPC_DIALOG_OPTIONS):
+		serverSendNpcDialogOptions(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CHANNELS_DIALOG):
+		serverSendChannelsDialog(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CHANNEL):
+		serverSendChannel(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_OPEN_PRIVATE_CHANNEL):
+		serverSendOpenPrivateChannel(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_RULE_VIOLATION_CHANNEL):
+		serverSendRuleViolationChannel(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_EXPERIENCE_TRACKER):
+		serverSendExperienceTracker(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_GOLDEN_OUTFIT_MEMORIAL):
+		serverSendGoldenOutfitMemorial(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_HIGHSCORES):
+		serverSendHighscores(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CREATE_PRIVATE_CHANNEL):
+		serverSendCreatePrivateChannel(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CLOSE_PRIVATE):
+		serverSendClosePrivate(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TEXT_MESSAGE):
+		serverSendTextMessage(msg, printLog);
+		break;
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CANCEL_WALK):
+		serverSendCancelWalk(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_WALK_WAIT):
+		serverSendWalkWait(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_UNJUSTIFIED_STATS):
+		serverSendUnjustifiedStats(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PVP_SITUATIONS):
+		serverSendPvpSituations(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_REFRESH_TRACKER):
+		serverSendBestiaryRefreshTracker(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SOUL_SEALS_WINDOW):
+		serverSendSoulSealsWindow(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TASK_HUNTING_DATA):
+		serverSendTaskHuntingData(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BOSSTIARY_COOLDOWN_TIMER):
+		serverSendBosstiraryCooldownTimer(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_FLOOR_CHANGE_UP):
+		serverSendFloorChangeUp(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_FLOOR_CHANGE_DOWN):
+		serverSendFloorChangeDown(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_LOOT_CONTAINERS):
+		serverSendLootContainers(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MONK_STATUS):
+		serverSendMonkStatus(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MONSTER_PODIUM_WINDOW):
+		serverSendMonsterPodiumWindow(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CYCLOPEDIA_HOUSE_AUCTION_MESSAGE):
+		serverSendCyclopediaHouseAuction(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_WEAPON_PROFICIENCY_INFO):
+		serverSendWeaponProficiencyInfo(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TOURNAMENT_LEADERBOARD):
+		serverSendTournamentLeaderboard(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CYCLOPEDIA_HOUSES_INFO):
+		serverSendCyclopediaHousesInfo(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CYCLOPEDIA_HOUSE_LIST):
+		serverSendCyclopediaHouseList(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CHOOSE_OUTFIT):
+		serverSendChooseOutfit(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_UPDATE_EXIVA_SETTINGS):
+		serverSendUpdateExivaSettings(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_UPDATE_IMPACT_TRACKER):
+		serverSendUpdateImpactTracker(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_ITEMS_PRICE):
+		serverSendItemsPrice(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_UPDATE_SUPPLY_TRACKER):
+		serverSendUpdateSupplyTracker(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_UPDATE_LOOT_TRACKER):
+		serverSendUpdateLootTracker(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_QUEST_TRACKER):
+		serverSendQuestTracker(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_KILL_TRACKER):
+		serverSendKillTracker(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_VIP_ADD):
+		serverSendVipAdd(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_VIP_STATE):
+		serverSendVipState(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_VIP_LOGOUT):
+		serverSendVipLogout(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_RACES):
+		serverSendBestiaryRaces(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_OVERVIEW):
+		serverSendBestiaryOverview(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_MONSTER_DATA):
+		serverSendBestiaryMonsterData(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_CHARMS_DATA):
+		serverSendBestiaryCharmsData(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BESTIARY_ENTRY_CHANGED):
+		serverSendBestiaryEntryChanged(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CYCLOPEDIA_CHARACTER_INFO_DATA):
+		serverSendCyclopediaCharacterInfo(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_HIRELING_NAME_CHANGE):
+		serverSendHirelingNameChange(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TUTORIAL):
+		serverSendTutorial(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CYCLOPEDIA_MAP_DATA):
+		serverSendCyclopediaMapData(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_DAILY_REWARD_COLLECTION_STATE):
+		serverSendDailyRewardCollectionState(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_COIN_BALANCE):
+		serverSendCoinBalance(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_STORE_ERROR):
+		serverSendStoreError(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_REQUEST_PURCHASE_DATA):
+		serverSendRequestPurchaseData(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_OPEN_REWARD_WALL):
+		serverSendOpenRewardWall(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_DAILY_REWARD):
+		serverSendDailyReward(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_REWARD_HISTORY):
+		serverSendRewardHistory(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BOSSTIARY_ENTRY_CHANGED):
+		serverSendBosstiaryEntryChanged(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_PREY_TIME_LEFT):
+		serverSendPreyTimeLeft(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_PREY_DATA):
+		serverSendPreyData(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_PREY_REROLL_PRICE):
+		serverSendPreyRerollPrice(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_SHOW_DESCRIPTION):
+		serverSendShowDescription(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_IMBUEMENT_WINDOW):
+		serverSendImbuementWindow(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_CLOSE_IMBUEMENT_WINDOW):
+		serverSendCloseImbuementWindow(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SEND_ERROR):
+		serverSendError(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_RESOURCE_BALANCE):
+		serverSendResourceBalance(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TIBIA_TIME):
+		serverSendTibiaTime(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_QUEST_LIST):
+		serverSendQuestList(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_QUEST_LINE):
+		serverSendQuestLine(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_COIN_BALANCE_UPDATING):
+		serverSendCoinBalanceUpdating(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_CHANNEL_EVENT):
+		serverSendChannelEvent(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_ITEM_INFO):
+		serverSendItemInfo(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_PLAYER_INVENTORY):
+		serverSendPlayerInventory(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MARKET_ENTER):
+		serverSendMarketEnter(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MARKET_LEAVE):
+		serverSendMarketLeave(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MARKET_DETAIL):
+		serverSendMarketDetail(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MARKET_BROWSE):
+		serverSendMarketBrowse(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_MODAL_DIALOG):
+		serverSendModalDialog(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_STORE):
+		serverSendStore(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_STORE_OFFERS):
+		serverSendStoreOffers(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_STORE_TRANSACTION_HISTORY):
+		serverSendStoreTransactionHistory(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_STORE_COMPLETE_PURCHASE):
+		serverSendStoreCompletePurchase(msg, printLog);
+		break;
+
+	default:
+		if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
+			YellowLog log;
+			log.out << std::format("[SERVER] Unknown opcode: 0x{:02X} ({}) payload {} bytes", opcode,
+			                       static_cast<uint8_t>(opcode), payload.size());
+
+			ttrace::utils::common::analyzePacketBytes(
+			    "warn",
+			    std::format("[SERVER][{}] PARSE ERROR (failed at pos {})", msg.getOpcodeName(), msg.getBufferPosition())
+			        .c_str(),
+			    msg.getFullMessageData(), msg.getFullMessageLength(),
+			    msg.getCurrentPacketOffset(),  // Posicao de inicio do pacote na mensagem completa
+			    msg.getBufferPosition()        // Posicao do erro
+			);
+		}
+
+		// Parar processamento dos pacotes restantes nesta mensagem apos o log
+		std::string summary = ttrace::web::stopCapture();
+		throw std::runtime_error(std::format("Unknown opcode: 0x{:02X}", opcode));
 	}
 
 	// Parar captura e notificar dashboard web (apenas para opcodes com log habilitado em ServerOpcodeConfig)
 	std::string summary = ttrace::web::stopCapture();
-	if (ttrace::web::g_packetNotifier &&
-		ttrace::protocol::enums::isServerOpcodeLoggingEnabled(opcode)) {
-		ttrace::web::g_packetNotifier("server", opcode, std::string(msg.getOpcodeName()),
-			msg.getBufferPosition(), payload.data(), payload.size(), summary);
+	if (ttrace::web::g_packetNotifier && ttrace::protocol::enums::isServerOpcodeLoggingEnabled(opcode)) {
+		ttrace::web::g_packetNotifier("server", opcode, std::string(msg.getOpcodeName()), msg.getBufferPosition(),
+		                              payload.data(), payload.size(), summary);
 	}
 
 	return static_cast<uint32_t>(msg.getBufferPosition());
 }
 
-} // namespace ttrace::protocol::parsers
+}  // namespace

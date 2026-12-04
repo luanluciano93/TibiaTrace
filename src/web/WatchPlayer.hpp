@@ -16,8 +16,8 @@ namespace ttrace::web {
 class WatchPlayer {
 public:
 	struct Frame {
-		uint8_t direction = 0;    // 0 = Client->Server, 1 = Server->Client
-		uint64_t timestampMs = 0; // Relativo ao inicio da gravacao
+		uint8_t direction = 0;     // 0 = Client->Server, 1 = Server->Client
+		uint64_t timestampMs = 0;  // Relativo ao inicio da gravacao
 		std::vector<uint8_t> payload;
 	};
 
@@ -107,4 +107,4 @@ private:
 	std::mutex m_statusCallbackMutex;
 };
 
-} // namespace ttrace::web
+}  // namespace ttrace::web

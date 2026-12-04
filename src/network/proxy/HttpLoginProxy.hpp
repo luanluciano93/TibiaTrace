@@ -1,21 +1,16 @@
 #pragma once
 
-#include <memory>
-#include <string>
-
 #include <asio/io_context.hpp>
 #include <asio/ip/tcp.hpp>
+#include <memory>
+#include <string>
 
 class GameEndpointStore;
 
 class HttpLoginProxy {
 public:
-	HttpLoginProxy(asio::io_context& io,
-				   const asio::ip::tcp::endpoint& listenEndpoint,
-				   const std::string& upstreamUrl,
-				   int rewritePort,
-				   GameEndpointStore& endpointStore,
-				   bool insecureSsl = false);
+	HttpLoginProxy(asio::io_context& io, const asio::ip::tcp::endpoint& listenEndpoint, const std::string& upstreamUrl,
+	               int rewritePort, GameEndpointStore& endpointStore, bool insecureSsl = false);
 
 	void start();
 

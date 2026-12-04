@@ -1,9 +1,10 @@
 #include "extractor/extractors/QuestExtractor.hpp"
-#include "utils/StringUtils.hpp"
 
 #include <fstream>
-#include <tinyxml2.h>
 #include <spdlog/spdlog.h>
+#include <tinyxml2.h>
+
+#include "utils/StringUtils.hpp"
 
 namespace ttrace::extractor {
 
@@ -34,9 +35,8 @@ void QuestExtractor::registerQuestMissions(uint16_t questId, const std::vector<Q
 	}
 }
 
-void QuestExtractor::registerTrackedQuest(uint16_t questId, const std::string& questName,
-										  uint16_t missionId, const std::string& missionName,
-										  const std::string& missionDesc) {
+void QuestExtractor::registerTrackedQuest(uint16_t questId, const std::string& questName, uint16_t missionId,
+                                          const std::string& missionName, const std::string& missionDesc) {
 	auto& quest = m_quests[questId];
 	quest.questId = questId;
 	if (!questName.empty()) {
@@ -77,22 +77,17 @@ bool QuestExtractor::exportToXml(const std::string& filepath) {
 		file << "<quests>\n";
 
 		for (const auto& [id, quest] : m_quests) {
-			file << "\t<quest id=\"" << quest.questId
-				 << "\" name=\"" << ttrace::utils::strings::xmlEscape(quest.name)
-				 << "\" completed=\"" << (quest.completed ? "true" : "false")
-				 << "\"";
+			file << "\t<quest id=\"" << quest.questId << "\" name=\"" << ttrace::utils::strings::xmlEscape(quest.name)
+			     << "\" completed=\"" << (quest.completed ? "true" : "false") << "\"";
 
 			if (quest.missions.empty()) {
 				file << "/>\n";
 			} else {
 				file << ">\n";
 				for (const auto& mission : quest.missions) {
-					file << "\t\t<mission id=\"" << mission.missionId
-						 << "\" name=\"" << ttrace::utils::strings::xmlEscape(mission.name)
-						 << "\">\n";
-					file << "\t\t\t<description>"
-						 << ttrace::utils::strings::xmlEscape(mission.description)
-						 << "</description>\n";
+					file << "\t\t<mission id=\"" << mission.missionId << "\" name=\""
+					     << ttrace::utils::strings::xmlEscape(mission.name) << "\">\n";
+					file << "\t\t\t<description>" << ttrace::utils::strings::xmlEscape(mission.description) << "</description>\n";
 					file << "\t\t</mission>\n";
 				}
 				file << "\t</quest>\n";
@@ -102,8 +97,8 @@ bool QuestExtractor::exportToXml(const std::string& filepath) {
 		file << "</quests>\n";
 		file.close();
 
-		spdlog::info("[QuestExtractor] Exported {} quests ({} missions) to: {}",
-					 m_quests.size(), getTotalMissionCount(), filepath);
+		spdlog::info("[QuestExtractor] Exported {} quests ({} missions) to: {}", m_quests.size(), getTotalMissionCount(),
+		             filepath);
 		return true;
 	} catch (const std::exception& e) {
 		spdlog::error("[QuestExtractor] Failed to export: {}", e.what());
@@ -117,8 +112,8 @@ bool QuestExtractor::loadFromXml(const std::string& filepath) {
 
 		tinyxml2::XMLDocument doc;
 		if (doc.LoadFile(filepath.c_str()) != tinyxml2::XML_SUCCESS) {
-			spdlog::warn("[QuestExtractor] Failed to open file: {} (error: {})",
-						 filepath, doc.ErrorStr() ? doc.ErrorStr() : "unknown");
+			spdlog::warn("[QuestExtractor] Failed to open file: {} (error: {})", filepath,
+			             doc.ErrorStr() ? doc.ErrorStr() : "unknown");
 			return false;
 		}
 
@@ -131,10 +126,8 @@ bool QuestExtractor::loadFromXml(const std::string& filepath) {
 		size_t loadedQuests = 0;
 		size_t loadedMissions = 0;
 
-		for (tinyxml2::XMLElement* questElem = root->FirstChildElement("quest");
-			 questElem != nullptr;
-			 questElem = questElem->NextSiblingElement("quest")) {
-
+		for (tinyxml2::XMLElement* questElem = root->FirstChildElement("quest"); questElem != nullptr;
+		     questElem = questElem->NextSiblingElement("quest")) {
 			int questId = 0;
 			if (questElem->QueryIntAttribute("id", &questId) != tinyxml2::XML_SUCCESS) {
 				continue;
@@ -152,10 +145,8 @@ bool QuestExtractor::loadFromXml(const std::string& filepath) {
 			quest.completed = completed;
 			++loadedQuests;
 
-			for (tinyxml2::XMLElement* missionElem = questElem->FirstChildElement("mission");
-				 missionElem != nullptr;
-				 missionElem = missionElem->NextSiblingElement("mission")) {
-
+			for (tinyxml2::XMLElement* missionElem = questElem->FirstChildElement("mission"); missionElem != nullptr;
+			     missionElem = missionElem->NextSiblingElement("mission")) {
 				int missionId = 0;
 				if (missionElem->QueryIntAttribute("id", &missionId) != tinyxml2::XML_SUCCESS) {
 					continue;
@@ -172,8 +163,10 @@ bool QuestExtractor::loadFromXml(const std::string& filepath) {
 				bool found = false;
 				for (auto& existing : quest.missions) {
 					if (existing.missionId == static_cast<uint16_t>(missionId)) {
-						if (missionName) existing.name = missionName;
-						if (!desc.empty()) existing.description = desc;
+						if (missionName)
+							existing.name = missionName;
+						if (!desc.empty())
+							existing.description = desc;
 						found = true;
 						break;
 					}
@@ -181,7 +174,8 @@ bool QuestExtractor::loadFromXml(const std::string& filepath) {
 				if (!found) {
 					QuestMission mission;
 					mission.missionId = static_cast<uint16_t>(missionId);
-					if (missionName) mission.name = missionName;
+					if (missionName)
+						mission.name = missionName;
 					mission.description = desc;
 					quest.missions.push_back(mission);
 					++loadedMissions;
@@ -189,8 +183,7 @@ bool QuestExtractor::loadFromXml(const std::string& filepath) {
 			}
 		}
 
-		spdlog::info("[QuestExtractor] Loaded {} quests ({} missions) from: {}",
-					 loadedQuests, loadedMissions, filepath);
+		spdlog::info("[QuestExtractor] Loaded {} quests ({} missions) from: {}", loadedQuests, loadedMissions, filepath);
 		return true;
 	} catch (const std::exception& e) {
 		spdlog::error("[QuestExtractor] Failed to load: {}", e.what());
@@ -198,4 +191,4 @@ bool QuestExtractor::loadFromXml(const std::string& filepath) {
 	}
 }
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

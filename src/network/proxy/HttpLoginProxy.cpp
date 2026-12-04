@@ -1,15 +1,15 @@
 #include "network/proxy/HttpLoginProxy.hpp"
 
-#include "network/store/GameEndpointStore.hpp"
-#include "utils/StringUtils.hpp"
-
 #include <asio/read.hpp>
 #include <asio/read_until.hpp>
 #include <asio/streambuf.hpp>
 #include <asio/write.hpp>
 #include <curl/curl.h>
 
-	using json = nlohmann::json;
+#include "network/store/GameEndpointStore.hpp"
+#include "utils/StringUtils.hpp"
+
+using json = nlohmann::json;
 
 namespace {
 
@@ -25,14 +25,11 @@ static size_t curlWriteCallback(char* ptr, size_t size, size_t nmemb, void* user
 	return size * nmemb;
 }
 
-static bool curlPostJson(const std::string& url,
-						   const std::string& body,
-						   long& httpCode,
-						   std::string& resp,
-						   std::string& err,
-						   const std::vector<std::string>& extraHeaders,
-						   bool insecureSsl) {
-	httpCode = 0; resp.clear(); err.clear();
+static bool curlPostJson(const std::string& url, const std::string& body, long& httpCode, std::string& resp,
+                         std::string& err, const std::vector<std::string>& extraHeaders, bool insecureSsl) {
+	httpCode = 0;
+	resp.clear();
+	err.clear();
 
 	spdlog::debug("[curlPostJson] url={}, bodySize={}", url, body.size());
 
@@ -139,7 +136,7 @@ static void rewriteWorldsInPlace(json& jsonLogin, int rewritePort) {
 			json& jsonLoginPlaydata = jsonLogin["playdata"];
 			if (jsonLoginPlaydata.contains("worlds") && jsonLoginPlaydata["worlds"].is_array()) {
 				for (auto& jsonLoginWorld : jsonLoginPlaydata["worlds"]) {
-					if (jsonLoginWorld.is_object()) { 
+					if (jsonLoginWorld.is_object()) {
 						rewriteInObject(jsonLoginWorld);
 						rewroteAnyWorld = true;
 					}
@@ -212,7 +209,7 @@ static std::string makeHttpUpstreamError(const std::string& msg) {
 	return oss.str();
 }
 
-} // namespace
+}  // namespace
 
 // ============== Sessao ==============
 struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginProxy::Session> {
@@ -226,25 +223,19 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 
 	std::string method;
 	std::string path;
-	std::unordered_map<std::string, std::string> reqHeaders; // minusculo
+	std::unordered_map<std::string, std::string> reqHeaders;  // minusculo
 
 	bool isChunked = false;
 	std::string chunkPending;
 	std::string bodyCollected;
 
-	explicit Session(asio::io_context& io,
-					 const std::string& up,
-					 int rp,
-					 GameEndpointStore& st,
-					 bool insecure)
-		: socket(io), upstreamUrl(up), rewritePort(rp), endpointStore(st), insecureSsl(insecure) {}
+	explicit Session(asio::io_context& io, const std::string& up, int rp, GameEndpointStore& st, bool insecure)
+	    : socket(io), upstreamUrl(up), rewritePort(rp), endpointStore(st), insecureSsl(insecure) {}
 
 	void start() {
 		auto self = shared_from_this();
 		asio::async_read_until(socket, streamBuffer, "\r\n\r\n",
-			[self](std::error_code ec, size_t bytes) {
-				self->onHeaders(ec, bytes);
-			});
+		                       [self](std::error_code ec, size_t bytes) { self->onHeaders(ec, bytes); });
 	}
 
 	void onHeaders(const std::error_code& ec, size_t) {
@@ -255,7 +246,8 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 		}
 
 		std::istream requestStream(&streamBuffer);
-		std::string requestLine; std::getline(requestStream, requestLine);
+		std::string requestLine;
+		std::getline(requestStream, requestLine);
 		if (!requestLine.empty() && requestLine.back() == '\r') {
 			requestLine.pop_back();
 		}
@@ -305,7 +297,8 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 		if (isChunked) {
 			if (streamBuffer.size() > 0) {
 				const size_t take = streamBuffer.size();
-				std::string tmp; tmp.resize(take);
+				std::string tmp;
+				tmp.resize(take);
 				requestStream.read(&tmp[0], static_cast<std::streamsize>(take));
 				chunkPending.append(tmp);
 				spdlog::info("[{}] chunked: appending {} bytes to pending", __FUNCTION__, take);
@@ -323,7 +316,9 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 				return;
 			}
 
-			try { contentLength = static_cast<size_t>(std::stoll(it2->second)); } catch (...) {
+			try {
+				contentLength = static_cast<size_t>(std::stoll(it2->second));
+			} catch (...) {
 				writeAndClose(makeHttpBadRequest("invalid Content-Length"));
 				return;
 			}
@@ -344,17 +339,17 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 			more->resize(remaining);
 
 			asio::async_read(socket, asio::buffer(&(*more)[0], remaining),
-				[self, body = std::move(body), more](std::error_code ec2, size_t got) mutable {
-					if (ec2) {
-						spdlog::error("[{}] HTTP body read error: {}", __FUNCTION__, ec2.message());
-						self->close();
-						return;
-					}
+			                 [self, body = std::move(body), more](std::error_code ec2, size_t got) mutable {
+				                 if (ec2) {
+					                 spdlog::error("[{}] HTTP body read error: {}", __FUNCTION__, ec2.message());
+					                 self->close();
+					                 return;
+				                 }
 
-					std::string full = body;
-					full.append(more->data(), got);
-					self->handleRequest(full);
-				});
+				                 std::string full = body;
+				                 full.append(more->data(), got);
+				                 self->handleRequest(full);
+			                 });
 		} else {
 			handleRequest(body);
 		}
@@ -367,7 +362,8 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 		}
 		std::istream bufferStream(&streamBuffer);
 		const size_t take = streamBuffer.size();
-		std::string tmp; tmp.resize(take);
+		std::string tmp;
+		tmp.resize(take);
 		bufferStream.read(&tmp[0], static_cast<std::streamsize>(take));
 		spdlog::info("[{}] appending {} bytes to pending", __FUNCTION__, take);
 		chunkPending.append(tmp);
@@ -385,8 +381,7 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 				try {
 					sz = static_cast<size_t>(std::stoull(line, nullptr, 16));
 					spdlog::info("[{}] parsed size: {}", __FUNCTION__, sz);
-				}
-				catch (...) {
+				} catch (...) {
 					spdlog::warn("[{}] chunked: tamanho invalido: {}", __FUNCTION__, line);
 					writeAndClose(makeHttpBadRequest("invalid chunk size"));
 					return;
@@ -402,17 +397,16 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 			}
 
 			auto self = shared_from_this();
-			asio::async_read_until(socket, streamBuffer, "\r\n",
-				[self](std::error_code ec, size_t) {
-					if (ec) {
-						spdlog::warn("[{}] chunked: erro lendo tamanho: {}", __FUNCTION__, ec.message());
-						self->close();
-						return;
-					}
-					self->drainBufToPending();
-					spdlog::info("[{}] starting loop again", __FUNCTION__);
-					self->readChunkedNextSizeLine();
-				});
+			asio::async_read_until(socket, streamBuffer, "\r\n", [self](std::error_code ec, size_t) {
+				if (ec) {
+					spdlog::warn("[{}] chunked: erro lendo tamanho: {}", __FUNCTION__, ec.message());
+					self->close();
+					return;
+				}
+				self->drainBufToPending();
+				spdlog::info("[{}] starting loop again", __FUNCTION__);
+				self->readChunkedNextSizeLine();
+			});
 			return;
 		}
 	}
@@ -432,16 +426,16 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 		more->resize(ensure - chunkPending.size());
 		spdlog::info("[{}] not enough data, starting async read", __FUNCTION__);
 		asio::async_read(socket, asio::buffer(&(*more)[0], more->size()),
-			[self, more, need](std::error_code ec, size_t got) {
-				if (ec) {
-					spdlog::warn("[{}] chunked: erro lendo dados: {}", __FUNCTION__, ec.message());
-					self->close();
-					return;
-				}
-				self->chunkPending.append(more->data(), got);
-				spdlog::info("[{}] appended {} bytes to chunkPending", __FUNCTION__, got);
-				self->readChunkedData(need);
-			});
+		                 [self, more, need](std::error_code ec, size_t got) {
+			                 if (ec) {
+				                 spdlog::warn("[{}] chunked: erro lendo dados: {}", __FUNCTION__, ec.message());
+				                 self->close();
+				                 return;
+			                 }
+			                 self->chunkPending.append(more->data(), got);
+			                 spdlog::info("[{}] appended {} bytes to chunkPending", __FUNCTION__, got);
+			                 self->readChunkedData(need);
+		                 });
 	}
 
 	void readChunkedFinishTrailer() {
@@ -449,23 +443,23 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 		if (pos2 != std::string::npos) {
 			const auto oldSize = chunkPending.size();
 			chunkPending.erase(0, pos2 + 2);
-			spdlog::info("[{}] erased {} bytes from chunkPending (was {} bytes)", __FUNCTION__, oldSize - chunkPending.size(), oldSize);
+			spdlog::info("[{}] erased {} bytes from chunkPending (was {} bytes)", __FUNCTION__, oldSize - chunkPending.size(),
+			             oldSize);
 			handleRequest(bodyCollected);
 			return;
 		}
 
 		auto self = shared_from_this();
-		asio::async_read_until(socket, streamBuffer, "\r\n",
-			[self](std::error_code ec, size_t) {
-				if (ec) {
-					spdlog::warn("[{}] chunked: erro lendo trailer: {}", __FUNCTION__, ec.message());
-					self->close();
-					return;
-				}
-				self->drainBufToPending();
-				spdlog::info("[{}] called handleRequest", __FUNCTION__);
-				self->handleRequest(self->bodyCollected);
-			});
+		asio::async_read_until(socket, streamBuffer, "\r\n", [self](std::error_code ec, size_t) {
+			if (ec) {
+				spdlog::warn("[{}] chunked: erro lendo trailer: {}", __FUNCTION__, ec.message());
+				self->close();
+				return;
+			}
+			self->drainBufToPending();
+			spdlog::info("[{}] called handleRequest", __FUNCTION__);
+			self->handleRequest(self->bodyCollected);
+		});
 	}
 
 	std::vector<std::string> buildForwardHeaders() const {
@@ -480,8 +474,8 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 			}
 		};
 
-		addIf("cookie",  "Cookie");
-		addIf("origin",  "Origin");
+		addIf("cookie", "Cookie");
+		addIf("origin", "Origin");
 		addIf("referer", "Referer");
 
 		for (const auto& kv : reqHeaders) {
@@ -505,7 +499,8 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 		auto forwardHeaders = buildForwardHeaders();
 		spdlog::info("[{}] built forward headers: {}", __FUNCTION__, forwardHeaders.size());
 
-		long code = 0; std::string upstreamResp, err;
+		long code = 0;
+		std::string upstreamResp, err;
 		bool requestSucceeded = curlPostJson(upstreamUrl, body, code, upstreamResp, err, forwardHeaders, insecureSsl);
 		if (!requestSucceeded) {
 			spdlog::warn("[{}] upstream falhou: {}", __FUNCTION__, err);
@@ -547,12 +542,13 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 				if (jsonLogin.contains("playdata") && jsonLogin["playdata"].is_object()) {
 					const auto& playdata = jsonLogin["playdata"];
 					if ((playdata.contains("worlds") && playdata["worlds"].is_array() && !playdata["worlds"].empty()) ||
-						(playdata.contains("world") && playdata["world"].is_object())) {
+					    (playdata.contains("world") && playdata["world"].is_object())) {
 						hasWorldInfo = true;
 					}
 				}
-				if (!hasWorldInfo && ((jsonLogin.contains("worlds") && jsonLogin["worlds"].is_array() && !jsonLogin["worlds"].empty()) ||
-					(jsonLogin.contains("world") && jsonLogin["world"].is_object()))) {
+				if (!hasWorldInfo &&
+				    ((jsonLogin.contains("worlds") && jsonLogin["worlds"].is_array() && !jsonLogin["worlds"].empty()) ||
+				     (jsonLogin.contains("world") && jsonLogin["world"].is_object()))) {
 					hasWorldInfo = true;
 				}
 			}
@@ -562,7 +558,8 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 				int worldsFound = endpointStore.updateFromLoginJson(jsonLogin);
 				if (worldsFound <= 0) {
 					const size_t sample = std::min<size_t>(upstreamResp.size(), 512);
-					spdlog::warn("[{}] Nao foi possivel extrair worlds do JSON. Amostra: {}", __FUNCTION__, upstreamResp.substr(0, sample));
+					spdlog::warn("[{}] Nao foi possivel extrair worlds do JSON. Amostra: {}", __FUNCTION__,
+					             upstreamResp.substr(0, sample));
 				}
 				// 2) Reescreve para apontar para 127.0.0.1:rewritePort
 				rewriteWorldsInPlace(jsonLogin, rewritePort);
@@ -582,11 +579,11 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 		auto self = shared_from_this();
 		spdlog::debug("[{}] iniciando gravacao assincrona de {} bytes", __FUNCTION__, data.size());
 		auto buf = std::make_shared<std::string>(std::move(data));
-		asio::async_write(socket, asio::buffer(*buf),
-			[self, buf](std::error_code ec, size_t written) {
-				spdlog::debug("[{}] gravacao assincrona finalizada com codigo de erro = {}, escrito = {}", __FUNCTION__, ec.message(), written);
-				self->close();
-			});
+		asio::async_write(socket, asio::buffer(*buf), [self, buf](std::error_code ec, size_t written) {
+			spdlog::debug("[{}] gravacao assincrona finalizada com codigo de erro = {}, escrito = {}", __FUNCTION__,
+			              ec.message(), written);
+			self->close();
+		});
 	}
 
 	void close() {
@@ -598,19 +595,11 @@ struct HttpLoginProxy::Session : public std::enable_shared_from_this<HttpLoginPr
 
 // ============== HttpLoginProxy ==============
 
-HttpLoginProxy::HttpLoginProxy(asio::io_context& io,
-							   const asio::ip::tcp::endpoint& listenEp,
-							   const std::string& upstreamUrl,
-							   int rewritePort,
-							   GameEndpointStore& endpointStore,
-							   bool insecureSsl)
-	: _io(io),
-	  _acceptor(io),
-	  _upstreamUrl(upstreamUrl),
-	  _rewritePort(rewritePort),
-	  _endpointStore(endpointStore),
-	  _insecureSsl(insecureSsl)
-{
+HttpLoginProxy::HttpLoginProxy(asio::io_context& io, const asio::ip::tcp::endpoint& listenEp,
+                               const std::string& upstreamUrl, int rewritePort, GameEndpointStore& endpointStore,
+                               bool insecureSsl)
+    : _io(io), _acceptor(io), _upstreamUrl(upstreamUrl), _rewritePort(rewritePort), _endpointStore(endpointStore),
+      _insecureSsl(insecureSsl) {
 	_acceptor.open(listenEp.protocol());
 	_acceptor.set_option(asio::ip::tcp::acceptor::reuse_address(true));
 	_acceptor.bind(listenEp);

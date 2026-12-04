@@ -1,11 +1,11 @@
 #pragma once
 
-#include "extractor/creatures/Creature.hpp"
-
 #include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
+
+#include "extractor/creatures/Creature.hpp"
 
 namespace ttrace::extractor {
 
@@ -39,8 +39,8 @@ struct NPCData {
 	uint8_t speechBubble = 0;
 
 	// Informacoes de luz
-	uint8_t lightLevel = 0;	// Intensidade da luz (0-255)
-	uint8_t lightColor = 0;	// Cor da luz
+	uint8_t lightLevel = 0;  // Intensidade da luz (0-255)
+	uint8_t lightColor = 0;  // Cor da luz
 
 	// Estatisticas
 	uint16_t speed = 200;
@@ -88,4 +88,4 @@ private:
 	std::map<std::string, NPCData> m_npcs;
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

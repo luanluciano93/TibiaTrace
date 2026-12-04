@@ -1,24 +1,24 @@
 #pragma once
 
-#include "extractor/worldmap/WorldMapStorage.hpp"
-
 #include <cstdint>
 #include <fstream>
 #include <string>
 #include <vector>
 
+#include "extractor/worldmap/WorldMapStorage.hpp"
+
 namespace ttrace::extractor {
 
 // Declaracoes antecipadas
 namespace filters {
-	class ItemFilters;
+class ItemFilters;
 }
 
 using Position = ttrace::protocol::Position;
 
 // Tipos de noh OTBM
 enum class OTBMNodeType : uint8_t {
-	ROOT = 0,		// Noh raiz - compativel com RME (Canary pula o byte de tipo)
+	ROOT = 0,  // Noh raiz - compativel com RME (Canary pula o byte de tipo)
 	MAP_DATA = 2,
 	TILE_AREA = 4,
 	TILE = 5,
@@ -69,13 +69,12 @@ public:
 	void close();
 
 	// Escreve o cabeçalho OTBM
-	void writeHeader(const std::string& description = "TibiaTrace Map Export",
-					 uint16_t width = 65535, uint16_t height = 65535);
+	void writeHeader(const std::string& description = "TibiaTrace Map Export", uint16_t width = 65535,
+	                 uint16_t height = 65535);
 
 	// Escreve o mapa completo
-	void writeMap(const WorldMapStorage& worldMap,
-				  const std::string& mapDescription = "",
-				  const filters::ItemFilters* itemFilters = nullptr);
+	void writeMap(const WorldMapStorage& worldMap, const std::string& mapDescription = "",
+	              const filters::ItemFilters* itemFilters = nullptr);
 
 	// Finaliza o arquivo
 	void finalize();
@@ -123,7 +122,7 @@ private:
 
 	// Escreve área de tiles (tiles agrupados por região)
 	void writeTileArea(uint16_t baseX, uint16_t baseY, uint8_t z,
-					   const std::vector<std::pair<Position, const Field*>>& tiles);
+	                   const std::vector<std::pair<Position, const Field*>>& tiles);
 
 private:
 	std::ofstream m_file;
@@ -139,4 +138,4 @@ private:
 	static constexpr uint8_t OTBM_ESCAPE = 0xFD;
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

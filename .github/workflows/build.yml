@@ -15,6 +15,22 @@ permissions:
   contents: read
 
 jobs:
+  format:
+    name: Formatação (clang-format)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Versão fixa: versões diferentes do clang-format formatam de jeitos diferentes
+      - name: Instalar clang-format
+        run: pipx install clang-format==19.1.7
+
+      - name: Verificar formatação
+        run: |
+          clang-format --version
+          git ls-files 'src/*.cpp' 'src/*.hpp' 'tests/*.cpp' | xargs clang-format --dry-run -Werror
+
   build:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}

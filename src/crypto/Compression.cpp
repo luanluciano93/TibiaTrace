@@ -11,9 +11,7 @@ CompressionStream::~CompressionStream() {
 }
 
 CompressionStream::CompressionStream(CompressionStream&& other) noexcept
-	: inflateStream_(other.inflateStream_)
-	, deflateStream_(other.deflateStream_)
-	, initialized_(other.initialized_) {
+    : inflateStream_(other.inflateStream_), deflateStream_(other.deflateStream_), initialized_(other.initialized_) {
 	other.inflateStream_ = nullptr;
 	other.deflateStream_ = nullptr;
 	other.initialized_ = false;
@@ -35,7 +33,7 @@ CompressionStream& CompressionStream::operator=(CompressionStream&& other) noexc
 }
 
 bool CompressionStream::initialize() {
-	finalize(); // Limpa qualquer estado anterior
+	finalize();  // Limpa qualquer estado anterior
 
 	inflateStream_ = new z_stream{};
 	deflateStream_ = new z_stream{};
@@ -80,7 +78,8 @@ void CompressionStream::finalize() {
 	initialized_ = false;
 }
 
-bool CompressionStream::decompress(const uint8_t* input, size_t inputSize, std::vector<uint8_t>& output, CompressionMode mode) {
+bool CompressionStream::decompress(const uint8_t* input, size_t inputSize, std::vector<uint8_t>& output,
+                                   CompressionMode mode) {
 	if (!initialized_ || !inflateStream_) {
 		spdlog::error("Compression stream not initialized");
 		return false;
@@ -128,7 +127,7 @@ bool CompressionStream::decompress(const uint8_t* input, size_t inputSize, std::
 
 		if (ret != Z_OK && ret != Z_STREAM_END && ret != Z_BUF_ERROR) {
 			spdlog::error("Decompression failed with error code: {} (mode={})", ret,
-				mode == CompressionMode::PerPacket ? "PerPacket" : "Stream");
+			              mode == CompressionMode::PerPacket ? "PerPacket" : "Stream");
 			// Em PerPacket sempre podemos resetar — cada pacote e independente.
 			// Em Stream, resetar destruiria o sliding window necessario para os
 			// proximos pacotes. Resetamos mesmo assim porque a falha aqui significa
@@ -172,7 +171,7 @@ bool CompressionStream::compress(const uint8_t* input, size_t inputSize, std::ve
 	// Buffer temporário para compressão
 	constexpr size_t chunkSize = 65536;
 	output.clear();
-	output.reserve(inputSize); // Dados comprimidos geralmente são menores
+	output.reserve(inputSize);  // Dados comprimidos geralmente são menores
 
 	deflateStream_->avail_in = static_cast<uInt>(inputSize);
 	deflateStream_->next_in = const_cast<Bytef*>(input);

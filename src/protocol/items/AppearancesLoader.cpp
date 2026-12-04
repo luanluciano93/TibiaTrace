@@ -1,8 +1,8 @@
 #include "protocol/items/AppearancesLoader.hpp"
 
-#include "appearances.pb.h"
-
 #include <google/protobuf/stubs/common.h>
+
+#include "appearances.pb.h"
 
 namespace ttrace::protocol::items {
 
@@ -52,27 +52,32 @@ const tibia::protobuf::appearances::Appearances* AppearancesLoader::getAppearanc
 }
 
 uint32_t AppearancesLoader::getObjectCount() const {
-	if (!m_appearances) return 0;
+	if (!m_appearances)
+		return 0;
 	return m_appearances->object_size();
 }
 
 uint32_t AppearancesLoader::getOutfitCount() const {
-	if (!m_appearances) return 0;
+	if (!m_appearances)
+		return 0;
 	return m_appearances->outfit_size();
 }
 
 uint32_t AppearancesLoader::getEffectCount() const {
-	if (!m_appearances) return 0;
+	if (!m_appearances)
+		return 0;
 	return m_appearances->effect_size();
 }
 
 uint32_t AppearancesLoader::getMissileCount() const {
-	if (!m_appearances) return 0;
+	if (!m_appearances)
+		return 0;
 	return m_appearances->missile_size();
 }
 
 uint32_t AppearancesLoader::getMaxEffectId() const {
-	if (!m_appearances) return 0;
+	if (!m_appearances)
+		return 0;
 
 	uint32_t maxId = 0;
 	for (int i = 0; i < m_appearances->effect_size(); ++i) {
@@ -86,7 +91,8 @@ uint32_t AppearancesLoader::getMaxEffectId() const {
 }
 
 uint32_t AppearancesLoader::getMaxMissileId() const {
-	if (!m_appearances) return 0;
+	if (!m_appearances)
+		return 0;
 
 	uint32_t maxId = 0;
 	for (int i = 0; i < m_appearances->missile_size(); ++i) {
@@ -99,4 +105,4 @@ uint32_t AppearancesLoader::getMaxMissileId() const {
 	return maxId;
 }
 
-} // namespace ttrace::protocol::items
+}  // namespace ttrace::protocol::items

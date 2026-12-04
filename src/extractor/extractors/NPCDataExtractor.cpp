@@ -1,11 +1,12 @@
 #include "extractor/extractors/NPCDataExtractor.hpp"
-#include "utils/StringUtils.hpp"
 
 #include <algorithm>
 #include <cctype>
 #include <filesystem>
 #include <fstream>
 #include <spdlog/spdlog.h>
+
+#include "utils/StringUtils.hpp"
 
 namespace ttrace::extractor {
 
@@ -128,11 +129,12 @@ bool NPCDataExtractor::exportToLuaFiles(const std::string& directory) {
 			// Criar nome de arquivo a partir do nome do NPC (minusculo, espacos para underscores)
 			std::string filename = npc.name;
 			std::transform(filename.begin(), filename.end(), filename.begin(),
-				[](unsigned char c) { return std::tolower(c); });
+			               [](unsigned char c) { return std::tolower(c); });
 			std::replace(filename.begin(), filename.end(), ' ', '_');
 			// Remover caracteres nao-alfanumericos exceto underscores
 			filename.erase(std::remove_if(filename.begin(), filename.end(),
-				[](unsigned char c) { return !std::isalnum(c) && c != '_'; }), filename.end());
+			                              [](unsigned char c) { return !std::isalnum(c) && c != '_'; }),
+			               filename.end());
 
 			std::string filepath = directory + "/" + filename + ".lua";
 
@@ -233,9 +235,13 @@ bool NPCDataExtractor::exportToLuaFiles(const std::string& directory) {
 
 			// Palavras-chave
 			file << "-- TODO: Add keywords\n";
-			file << "-- keywordHandler:addKeyword({ \"name\" }, StdModule.say, { npcHandler = npcHandler, text = \"My name is " << npc.name << ".\" })\n";
-			file << "-- keywordHandler:addKeyword({ \"job\" }, StdModule.say, { npcHandler = npcHandler, text = \"\" })  -- TODO\n";
-			file << "-- keywordHandler:addKeyword({ \"help\" }, StdModule.say, { npcHandler = npcHandler, text = \"\" })  -- TODO\n\n";
+			file
+			    << "-- keywordHandler:addKeyword({ \"name\" }, StdModule.say, { npcHandler = npcHandler, text = \"My name is "
+			    << npc.name << ".\" })\n";
+			file << "-- keywordHandler:addKeyword({ \"job\" }, StdModule.say, { npcHandler = npcHandler, text = \"\" })  -- "
+			        "TODO\n";
+			file << "-- keywordHandler:addKeyword({ \"help\" }, StdModule.say, { npcHandler = npcHandler, text = \"\" })  -- "
+			        "TODO\n\n";
 
 			// Mensagens
 			file << "-- npcHandler:setMessage(MESSAGE_GREET, \"Hello there, |PLAYERNAME|!\")  -- TODO\n";
@@ -258,4 +264,4 @@ bool NPCDataExtractor::exportToLuaFiles(const std::string& directory) {
 	}
 }
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

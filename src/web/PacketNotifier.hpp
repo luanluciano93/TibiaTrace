@@ -48,7 +48,9 @@ inline thread_local std::vector<CapturedOutfit> g_capturedOutfits;
 inline thread_local uint64_t g_currentMessageId = 0;
 
 /// Chamar no inicio de cada nova mensagem de rede (antes do loop de pacotes)
-inline void nextMessage() { ++g_currentMessageId; }
+inline void nextMessage() {
+	++g_currentMessageId;
+}
 
 /// Inicia a captura da saida do parser no buffer de resumo
 inline void startCapture() {
@@ -76,7 +78,8 @@ inline void captureItem(uint16_t itemId, const std::string& name, bool isContain
 }
 
 /// Captura um outfit parseado por getOutfit()
-inline void captureOutfit(uint16_t lookType, uint8_t head, uint8_t body, uint8_t legs, uint8_t feet, uint8_t addons, uint16_t mount = 0) {
+inline void captureOutfit(uint16_t lookType, uint8_t head, uint8_t body, uint8_t legs, uint8_t feet, uint8_t addons,
+                          uint16_t mount = 0) {
 	if (g_capturingSummary) {
 		g_capturedOutfits.push_back({lookType, head, body, legs, feet, addons, mount});
 	}
@@ -91,7 +94,7 @@ inline void captureOutfit(uint16_t lookType, uint8_t head, uint8_t body, uint8_t
 struct TeeOStream {
 	std::osyncstream& m_primary;
 
-	template<typename T>
+	template <typename T>
 	TeeOStream& operator<<(const T& val) {
 		static_cast<std::ostream&>(m_primary) << val;
 		if (g_capturingSummary) {
@@ -107,14 +110,12 @@ struct TeeOStream {
 
 /// Callback global para notificar pacotes parseados ao painel web.
 /// Definido em main.cpp, chamado pelos parsers de pacotes (readServerPacket / readClientPacket).
-inline std::function<void(
-	const std::string& direction,       // "client" ou "server"
-	uint8_t opcode,
-	const std::string& opcodeName,
-	size_t packetSize,
-	const uint8_t* payloadData,         // bytes brutos do pacote
-	size_t payloadLen,
-	const std::string& summary          // texto de interpretacao parseado
-)> g_packetNotifier;
+inline std::function<void(const std::string& direction,  // "client" ou "server"
+                          uint8_t opcode, const std::string& opcodeName, size_t packetSize,
+                          const uint8_t* payloadData,  // bytes brutos do pacote
+                          size_t payloadLen,
+                          const std::string& summary  // texto de interpretacao parseado
+                          )>
+    g_packetNotifier;
 
-} // namespace ttrace::web
+}  // namespace ttrace::web

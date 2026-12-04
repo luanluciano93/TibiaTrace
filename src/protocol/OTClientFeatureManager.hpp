@@ -1,8 +1,9 @@
 #pragma once
 
-#include "enums/OTClientFeatures.hpp"
-#include <unordered_set>
 #include <mutex>
+#include <unordered_set>
+
+#include "enums/OTClientFeatures.hpp"
 
 namespace ttrace::protocol {
 
@@ -89,4 +90,4 @@ private:
 	std::unordered_set<uint16_t> enabledFeatures_;
 };
 
-} // namespace ttrace::protocol
+}  // namespace ttrace::protocol

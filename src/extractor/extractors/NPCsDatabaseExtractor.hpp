@@ -1,22 +1,22 @@
 #pragma once
 
-#include "extractor/creatures/Creature.hpp"
-#include "extractor/assets/AssetDataProvider.hpp"
-
 #include <cstdint>
 #include <string>
 #include <vector>
+
+#include "extractor/assets/AssetDataProvider.hpp"
+#include "extractor/creatures/Creature.hpp"
 
 namespace ttrace::extractor {
 
 struct NPCSpawn {
 	std::string name;
-	int32_t x = 0;		  // Posicao absoluta X (ou deslocamento relativo do centro se sem dados de asset)
-	int32_t y = 0;		  // Posicao absoluta Y (ou deslocamento relativo do centro se sem dados de asset)
-	int32_t z = 0;		  // Posicao absoluta Z (ou deslocamento relativo do centro se sem dados de asset)
-	uint32_t spawntime = 60; // Tempo de respawn em segundos (padrao 60)
-	uint8_t direction = 0;   // 0=Norte, 1=Leste, 2=Sul, 3=Oeste
-	bool fromAsset = false; // Verdadeiro se a posicao vem dos dados de asset (map.dat)
+	int32_t x = 0;            // Posicao absoluta X (ou deslocamento relativo do centro se sem dados de asset)
+	int32_t y = 0;            // Posicao absoluta Y (ou deslocamento relativo do centro se sem dados de asset)
+	int32_t z = 0;            // Posicao absoluta Z (ou deslocamento relativo do centro se sem dados de asset)
+	uint32_t spawntime = 60;  // Tempo de respawn em segundos (padrao 60)
+	uint8_t direction = 0;    // 0=Norte, 1=Leste, 2=Sul, 3=Oeste
+	bool fromAsset = false;   // Verdadeiro se a posicao vem dos dados de asset (map.dat)
 };
 
 struct NPCSpawnGroup {
@@ -32,9 +32,7 @@ public:
 	NPCsDatabaseExtractor() = default;
 
 	// Definir o provedor de dados de assets para buscar posicoes reais de NPCs
-	void setAssetDataProvider(const AssetDataProvider* provider) {
-		m_assetProvider = provider;
-	}
+	void setAssetDataProvider(const AssetDataProvider* provider) { m_assetProvider = provider; }
 
 	// Registra uma posicao de spawn de NPC
 	void registerNPC(const Creature& creature);
@@ -47,6 +45,7 @@ public:
 
 	// Estatisticas
 	size_t getNPCCount() const { return m_npcs.size(); }
+
 	size_t getSpawnGroupCount() const;
 
 private:
@@ -59,7 +58,7 @@ private:
 
 	static constexpr uint16_t DEFAULT_RADIUS = 1;
 	static constexpr uint32_t DEFAULT_SPAWNTIME = 60;
-	static constexpr int32_t GROUPING_DISTANCE = 10; // Quadrados (NPCs geralmente ficam mais proximos)
+	static constexpr int32_t GROUPING_DISTANCE = 10;  // Quadrados (NPCs geralmente ficam mais proximos)
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

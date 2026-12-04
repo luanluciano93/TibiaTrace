@@ -27,9 +27,9 @@
 #include <vector>
 
 // Cabecalhos de bibliotecas de terceiros (frequentemente usados)
-#include <spdlog/spdlog.h>
-#include <nlohmann/json.hpp>
 #include <asio.hpp>
+#include <nlohmann/json.hpp>
+#include <spdlog/spdlog.h>
 
 // Configurar o range do magic_enum para opcodes do Tibia (0x00 - 0xFF) ANTES de incluir magic_enum.hpp
 // Isto DEVE ser definido antes da primeira inclusao do magic_enum.hpp
@@ -45,8 +45,8 @@
 
 // Cabecalhos OpenSSL
 #include <openssl/evp.h>
-#include <openssl/rsa.h>
 #include <openssl/pem.h>
+#include <openssl/rsa.h>
 
 // Cabecalhos do Windows (se necessario)
 #ifdef _WIN32
@@ -57,6 +57,8 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+
 #include <winsock2.h>
+
 #include <ws2tcpip.h>
 #endif

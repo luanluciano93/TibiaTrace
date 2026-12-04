@@ -1,8 +1,8 @@
 #pragma once
 
 #include <cstdint>
-#include <string>
 #include <map>
+#include <string>
 
 namespace ttrace::extractor {
 
@@ -136,4 +136,4 @@ private:
 	};
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

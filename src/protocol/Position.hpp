@@ -14,16 +14,11 @@ struct Position {
 
 	Position() = default;
 
-	Position(uint16_t px, uint16_t py, uint8_t pz)
-		: x(px), y(py), z(pz) {}
+	Position(uint16_t px, uint16_t py, uint8_t pz) : x(px), y(py), z(pz) {}
 
-	bool operator==(const Position& other) const {
-		return x == other.x && y == other.y && z == other.z;
-	}
+	bool operator==(const Position& other) const { return x == other.x && y == other.y && z == other.z; }
 
-	bool operator!=(const Position& other) const {
-		return !(*this == other);
-	}
+	bool operator!=(const Position& other) const { return !(*this == other); }
 };
 
-} // namespace ttrace::protocol
+}  // namespace ttrace::protocol

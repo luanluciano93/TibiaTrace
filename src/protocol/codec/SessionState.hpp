@@ -1,19 +1,19 @@
 #pragma once
 
-#include "crypto/Xtea.hpp"
-#include "crypto/Compression.hpp"
-#include "utils/Constants.hpp"
-
 #include <array>
 #include <cstdint>
 #include <string>
 #include <vector>
 
+#include "crypto/Compression.hpp"
+#include "crypto/Xtea.hpp"
+#include "utils/Constants.hpp"
+
 namespace ttrace::protocol::codec {
 
 struct SessionState {
 	bool encryptionXteaEnabled = false;
-	bool sequencedPackets = true; // Tibia 14.05+
+	bool sequencedPackets = true;  // Tibia 14.05+
 
 	// Sequence number tracking for packet injection
 	// Tracks the last sequence number seen in each direction
@@ -67,4 +67,4 @@ struct SessionState {
 	void endCompression();
 };
 
-} // namespace ttrace::protocol::codec
+}  // namespace ttrace::protocol::codec

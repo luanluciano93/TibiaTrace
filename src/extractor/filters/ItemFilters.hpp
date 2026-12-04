@@ -48,6 +48,7 @@ public:
 	 * @brief Retorna estatísticas dos filtros carregados
 	 */
 	size_t getIgnoreCount() const { return m_ignoredItems.size(); }
+
 	size_t getReplaceCount() const { return m_replacements.size(); }
 
 private:
@@ -68,4 +69,4 @@ private:
 	std::unordered_map<uint16_t, uint16_t> m_replacements;
 };
 
-} // namespace ttrace::extractor::filters
+}  // namespace ttrace::extractor::filters

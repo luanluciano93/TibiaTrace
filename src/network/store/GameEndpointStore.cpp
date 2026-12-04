@@ -1,6 +1,6 @@
 #include "network/store/GameEndpointStore.hpp"
 
-namespace { // namespace anonimo (ligacao interna)
+namespace {  // namespace anonimo (ligacao interna)
 
 bool looksLikeHostPortObject(const nlohmann::json& objectJson, GameEndpointStore::Endpoint& endpoint) noexcept {
 	if (!objectJson.is_object()) {
@@ -35,9 +35,11 @@ bool looksLikeHostPortObject(const nlohmann::json& objectJson, GameEndpointStore
 					destination = static_cast<uint16_t>(portNumber);
 				}
 			} catch (const std::invalid_argument& ia) {
-				spdlog::info("[looksLikeHostPortObject] Erro ao analisar campo de string '{}' para numero inteiro: {}", key, ia.what());
+				spdlog::info("[looksLikeHostPortObject] Erro ao analisar campo de string '{}' para numero inteiro: {}", key,
+				             ia.what());
 			} catch (const std::out_of_range& oor) {
-				spdlog::info("[looksLikeHostPortObject] Erro ao analisar campo de string '{}' para numero inteiro: {}", key, oor.what());
+				spdlog::info("[looksLikeHostPortObject] Erro ao analisar campo de string '{}' para numero inteiro: {}", key,
+				             oor.what());
 			}
 		}
 	};
@@ -55,38 +57,53 @@ bool looksLikeHostPortObject(const nlohmann::json& objectJson, GameEndpointStore
 			try {
 				destination = std::stoi(value.get<std::string>());
 			} catch (const std::invalid_argument& ia) {
-				spdlog::info("[looksLikeHostPortObject] Erro ao analisar campo de string '{}' para numero inteiro: {}", key, ia.what());
+				spdlog::info("[looksLikeHostPortObject] Erro ao analisar campo de string '{}' para numero inteiro: {}", key,
+				             ia.what());
 			} catch (const std::out_of_range& oor) {
-				spdlog::info("[looksLikeHostPortObject] Erro ao analisar campo de string '{}' para numero inteiro: {}", key, oor.what());
+				spdlog::info("[looksLikeHostPortObject] Erro ao analisar campo de string '{}' para numero inteiro: {}", key,
+				             oor.what());
 			}
 		}
 	};
 
 	// Candidatos de host
 	getString("host", endpoint.host);
-	if (endpoint.host.empty()) getString("ip", endpoint.host);
-	if (endpoint.host.empty()) getString("hostname", endpoint.host);
-	if (endpoint.host.empty()) getString("address", endpoint.host);
-	if (endpoint.host.empty()) getString("externaladdress", endpoint.host);
-	if (endpoint.host.empty()) getString("externaladdressunprotected", endpoint.host);
-	if (endpoint.host.empty()) getString("externaladdressprotected", endpoint.host);
+	if (endpoint.host.empty())
+		getString("ip", endpoint.host);
+	if (endpoint.host.empty())
+		getString("hostname", endpoint.host);
+	if (endpoint.host.empty())
+		getString("address", endpoint.host);
+	if (endpoint.host.empty())
+		getString("externaladdress", endpoint.host);
+	if (endpoint.host.empty())
+		getString("externaladdressunprotected", endpoint.host);
+	if (endpoint.host.empty())
+		getString("externaladdressprotected", endpoint.host);
 
 	// Nome do mundo (opcional)
-	if (endpoint.worldName.empty()) getString("name", endpoint.worldName);
-	if (!endpoint.worldId.has_value()) getWorldId("id", endpoint.worldId);
+	if (endpoint.worldName.empty())
+		getString("name", endpoint.worldName);
+	if (!endpoint.worldId.has_value())
+		getWorldId("id", endpoint.worldId);
 
 	// Candidatos de porta
 	getPort("port", endpoint.port);
-	if (endpoint.port == 0) getPort("gameport", endpoint.port);
-	if (endpoint.port == 0) getPort("game_port", endpoint.port);
-	if (endpoint.port == 0) getPort("externalport", endpoint.port);
-	if (endpoint.port == 0) getPort("externalportprotected", endpoint.port);
-	if (endpoint.port == 0) getPort("externalportunprotected", endpoint.port);
+	if (endpoint.port == 0)
+		getPort("gameport", endpoint.port);
+	if (endpoint.port == 0)
+		getPort("game_port", endpoint.port);
+	if (endpoint.port == 0)
+		getPort("externalport", endpoint.port);
+	if (endpoint.port == 0)
+		getPort("externalportprotected", endpoint.port);
+	if (endpoint.port == 0)
+		getPort("externalportunprotected", endpoint.port);
 
 	return !endpoint.host.empty() && endpoint.port != 0;
 }
 
-} // namespace
+}  // namespace
 
 namespace {
 
@@ -132,13 +149,14 @@ std::optional<int> getPreferredWorldIdFromCharacters(const nlohmann::json& playd
 	return std::nullopt;
 }
 
-} // namespace
+}  // namespace
 
 void GameEndpointStore::extractEndpointFromWorldObject(const nlohmann::json& world, std::vector<Endpoint>& output) {
 	Endpoint endpoint;
 	try {
 		if (looksLikeHostPortObject(world, endpoint)) {
-			spdlog::info("[extractEndpointFromWorldObject] Objeto WORLD analisado = {} / {} / {}.", endpoint.host, endpoint.port, endpoint.worldName);
+			spdlog::info("[extractEndpointFromWorldObject] Objeto WORLD analisado = {} / {} / {}.", endpoint.host,
+			             endpoint.port, endpoint.worldName);
 			output.push_back(std::move(endpoint));
 		}
 	} catch (const std::exception& e) {
@@ -158,7 +176,8 @@ void GameEndpointStore::collectEndpointsRecursively(const nlohmann::json& jsonOb
 			const auto& value = it.value();
 			if (value.is_object() || value.is_array()) {
 				try {
-					spdlog::info("[{}] Objeto/matriz encontrado dentro do objeto, recursivamente com val = {}.", __FUNCTION__, value.dump());
+					spdlog::info("[{}] Objeto/matriz encontrado dentro do objeto, recursivamente com val = {}.", __FUNCTION__,
+					             value.dump());
 					collectEndpointsRecursively(value, output);
 				} catch (const std::exception& e) {
 					spdlog::error("[{}] Erro ao recursivamente processar objeto/matriz: {}.", __FUNCTION__, e.what());
@@ -171,7 +190,8 @@ void GameEndpointStore::collectEndpointsRecursively(const nlohmann::json& jsonOb
 				try {
 					collectEndpointsRecursively(value, output);
 				} catch (const std::exception& e) {
-					spdlog::error("[{}] Erro ao recursivamente processar objeto/matriz dentro de matriz: {}.", __FUNCTION__, e.what());
+					spdlog::error("[{}] Erro ao recursivamente processar objeto/matriz dentro de matriz: {}.", __FUNCTION__,
+					              e.what());
 				}
 			}
 		}
@@ -224,36 +244,28 @@ int GameEndpointStore::updateFromLoginJson(const nlohmann::json& jsonLogin) {
 	// Deduplicacao por (host, porta, worldId): worlds distintos podem compartilhar
 	// o mesmo host:porta atras de um load balancer da CipSoft (ex.: Wintera e Zunera
 	// ambos em prod-lb-na.tibia.com:7171). Incluir worldId preserva esses worlds.
-	std::sort(m_endpointsVector.begin(), m_endpointsVector.end(), [](const Endpoint& a, const Endpoint& b)
-		{
-			if (a.host != b.host) {
-				return a.host < b.host;
-			}
-			if (a.port != b.port) {
-				return a.port < b.port;
-			}
-			return a.worldId < b.worldId;
+	std::sort(m_endpointsVector.begin(), m_endpointsVector.end(), [](const Endpoint& a, const Endpoint& b) {
+		if (a.host != b.host) {
+			return a.host < b.host;
 		}
-	);
+		if (a.port != b.port) {
+			return a.port < b.port;
+		}
+		return a.worldId < b.worldId;
+	});
 
-	m_endpointsVector.erase(
-		std::unique(m_endpointsVector.begin(), m_endpointsVector.end(), [](const Endpoint& a, const Endpoint& b)
-			{
-				return a.host == b.host && a.port == b.port && a.worldId == b.worldId;
-			}
-		),
-		m_endpointsVector.end()
-	);
+	m_endpointsVector.erase(std::unique(m_endpointsVector.begin(), m_endpointsVector.end(),
+	                                    [](const Endpoint& a, const Endpoint& b) {
+		                                    return a.host == b.host && a.port == b.port && a.worldId == b.worldId;
+	                                    }),
+	                        m_endpointsVector.end());
 
 	spdlog::debug("[{}] WORLDS encontrados: {}.", __FUNCTION__, m_endpointsVector.size());
 
 	for (const auto& endpointVector : m_endpointsVector) {
-		spdlog::debug("[{}]   World: {} | Host: {} | Port: {}",
-			__FUNCTION__,
-			endpointVector.worldName.empty() ? "?" : endpointVector.worldName,
-			endpointVector.host,
-			endpointVector.port
-		);
+		spdlog::debug("[{}]   World: {} | Host: {} | Port: {}", __FUNCTION__,
+		              endpointVector.worldName.empty() ? "?" : endpointVector.worldName, endpointVector.host,
+		              endpointVector.port);
 	}
 
 	if (m_preferredWorldId.has_value()) {
@@ -279,7 +291,8 @@ std::optional<GameEndpointStore::Endpoint> GameEndpointStore::selectPrimaryEndpo
 		}
 	}
 
-	spdlog::debug("Conexao TCP real para o servidor em {}:{}.", m_endpointsVector.front().host, m_endpointsVector.front().port);
+	spdlog::debug("Conexao TCP real para o servidor em {}:{}.", m_endpointsVector.front().host,
+	              m_endpointsVector.front().port);
 
 	return m_endpointsVector.front();
 }

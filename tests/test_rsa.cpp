@@ -1,11 +1,10 @@
-#include "crypto/Rsa.hpp"
-#include "utils/Constants.hpp"
-
-#include <catch2/catch_test_macros.hpp>
-
 #include <array>
+#include <catch2/catch_test_macros.hpp>
 #include <cstdint>
 #include <utility>
+
+#include "crypto/Rsa.hpp"
+#include "utils/Constants.hpp"
 
 using ttrace::crypto::RsaContext;
 using namespace ttrace::utils::constants;
@@ -27,10 +26,11 @@ Block makeBlock() {
 // primos CANARY_RSA_P/Q, entao o que encryptForOfficialServer criptografa
 // precisa ser recuperado por decryptClientBlock.
 bool initWithOpenTibiaKeys(RsaContext& rsa) {
-	return rsa.initialize(CANARY_RSA_P, CANARY_RSA_Q, OPENTIBIA_RSA_PUBLIC_KEY_MODULUS_HEX, TIBIA_RSA_PUBLIC_KEY_EXPONENT);
+	return rsa.initialize(CANARY_RSA_P, CANARY_RSA_Q, OPENTIBIA_RSA_PUBLIC_KEY_MODULUS_HEX,
+	                      TIBIA_RSA_PUBLIC_KEY_EXPONENT);
 }
 
-} // namespace
+}  // namespace
 
 TEST_CASE("RsaContext nao inicializado recusa operacoes", "[rsa]") {
 	RsaContext rsa;
@@ -51,7 +51,8 @@ TEST_CASE("RsaContext inicializa com as chaves do projeto", "[rsa]") {
 
 	SECTION("primos do Canary + modulo da CipSoft") {
 		RsaContext rsa;
-		REQUIRE(rsa.initialize(CANARY_RSA_P, CANARY_RSA_Q, CIPSOFT_RSA_PUBLIC_KEY_MODULUS_HEX, TIBIA_RSA_PUBLIC_KEY_EXPONENT));
+		REQUIRE(
+		    rsa.initialize(CANARY_RSA_P, CANARY_RSA_Q, CIPSOFT_RSA_PUBLIC_KEY_MODULUS_HEX, TIBIA_RSA_PUBLIC_KEY_EXPONENT));
 		CHECK(rsa.isInitialized());
 	}
 }

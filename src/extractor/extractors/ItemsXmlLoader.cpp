@@ -1,7 +1,7 @@
 #include "extractor/extractors/ItemsXmlLoader.hpp"
 
-#include <tinyxml2.h>
 #include <spdlog/spdlog.h>
+#include <tinyxml2.h>
 
 namespace ttrace::extractor {
 
@@ -9,21 +9,22 @@ namespace ttrace::extractor {
  * Faz o parse recursivo do elemento de atributo e seus filhos, preservando a ordem
  */
 static void parseAttributeElement(tinyxml2::XMLElement* attrElement, std::vector<XmlAttribute>& attributes) {
-	if (!attrElement) return;
+	if (!attrElement)
+		return;
 
 	const char* key = attrElement->Attribute("key");
 	const char* value = attrElement->Attribute("value");
 
-	if (!key) return;
+	if (!key)
+		return;
 
 	XmlAttribute attr;
 	attr.key = key;
 	attr.value = value ? value : "";
 
 	// Fazer parse recursivo de atributos aninhados (filhos) preservando a ordem
-	for (tinyxml2::XMLElement* child = attrElement->FirstChildElement("attribute");
-		 child != nullptr;
-		 child = child->NextSiblingElement("attribute")) {
+	for (tinyxml2::XMLElement* child = attrElement->FirstChildElement("attribute"); child != nullptr;
+	     child = child->NextSiblingElement("attribute")) {
 		parseAttributeElement(child, attr.children);
 	}
 
@@ -35,8 +36,8 @@ bool ItemsXmlLoader::loadFromFile(const std::string& filepath) {
 
 	tinyxml2::XMLDocument doc;
 	if (doc.LoadFile(filepath.c_str()) != tinyxml2::XML_SUCCESS) {
-		spdlog::warn("[ItemsXmlLoader] Failed to open base items.xml: {} (error: {})",
-					 filepath, doc.ErrorStr() ? doc.ErrorStr() : "unknown");
+		spdlog::warn("[ItemsXmlLoader] Failed to open base items.xml: {} (error: {})", filepath,
+		             doc.ErrorStr() ? doc.ErrorStr() : "unknown");
 		m_loaded = false;
 		return false;
 	}
@@ -52,10 +53,8 @@ bool ItemsXmlLoader::loadFromFile(const std::string& filepath) {
 	m_ranges.clear();
 
 	// Fazer parse de todos os elementos <item>
-	for (tinyxml2::XMLElement* itemElement = root->FirstChildElement("item");
-		 itemElement != nullptr;
-		 itemElement = itemElement->NextSiblingElement("item")) {
-
+	for (tinyxml2::XMLElement* itemElement = root->FirstChildElement("item"); itemElement != nullptr;
+	     itemElement = itemElement->NextSiblingElement("item")) {
 		// Obter ID do item (unico ou intervalo)
 		int singleId = 0;
 		int fromId = 0, toId = 0;
@@ -72,7 +71,7 @@ bool ItemsXmlLoader::loadFromFile(const std::string& filepath) {
 			startId = static_cast<uint16_t>(fromId);
 			endId = static_cast<uint16_t>(toId);
 		} else {
-			continue; // Pular itens invalidos
+			continue;  // Pular itens invalidos
 		}
 
 		// Obter nome e artigo
@@ -81,9 +80,8 @@ bool ItemsXmlLoader::loadFromFile(const std::string& filepath) {
 
 		// Fazer parse de todos os atributos em ordem (preservando aninhamento)
 		std::vector<XmlAttribute> attributes;
-		for (tinyxml2::XMLElement* attrElement = itemElement->FirstChildElement("attribute");
-			 attrElement != nullptr;
-			 attrElement = attrElement->NextSiblingElement("attribute")) {
+		for (tinyxml2::XMLElement* attrElement = itemElement->FirstChildElement("attribute"); attrElement != nullptr;
+		     attrElement = attrElement->NextSiblingElement("attribute")) {
 			parseAttributeElement(attrElement, attributes);
 		}
 
@@ -111,8 +109,7 @@ bool ItemsXmlLoader::loadFromFile(const std::string& filepath) {
 	m_loaded = true;
 	m_loadedPath = filepath;
 
-	spdlog::info("[ItemsXmlLoader] Loaded {} items ({} ranges) from {}",
-				 m_items.size(), m_ranges.size(), filepath);
+	spdlog::info("[ItemsXmlLoader] Loaded {} items ({} ranges) from {}", m_items.size(), m_ranges.size(), filepath);
 	return true;
 }
 
@@ -136,4 +133,4 @@ bool ItemsXmlLoader::hasItem(uint16_t itemId) const {
 	return m_items.find(itemId) != m_items.end();
 }
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

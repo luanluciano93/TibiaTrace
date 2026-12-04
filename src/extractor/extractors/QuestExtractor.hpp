@@ -31,9 +31,8 @@ public:
 	void registerQuestMissions(uint16_t questId, const std::vector<QuestMission>& missions);
 
 	// Chamado por SERVER_QUEST_TRACKER - registra quest+missao do tracker
-	void registerTrackedQuest(uint16_t questId, const std::string& questName,
-							  uint16_t missionId, const std::string& missionName,
-							  const std::string& missionDesc);
+	void registerTrackedQuest(uint16_t questId, const std::string& questName, uint16_t missionId,
+	                          const std::string& missionName, const std::string& missionDesc);
 
 	// Exporta para XML
 	bool exportToXml(const std::string& filepath);
@@ -43,10 +42,11 @@ public:
 
 	// Estatisticas
 	size_t getQuestCount() const { return m_quests.size(); }
+
 	size_t getTotalMissionCount() const;
 
 private:
-	std::map<uint16_t, QuestEntry> m_quests; // questId -> QuestEntry
+	std::map<uint16_t, QuestEntry> m_quests;  // questId -> QuestEntry
 };
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor

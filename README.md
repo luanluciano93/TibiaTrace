@@ -197,6 +197,15 @@ ctest --preset x64-release        # Windows
 Hoje cobrem `crypto/` (XTEA, RSA, compressão) e o leitor binário `NetworkMessage`.
 Para compilar sem os testes, configure com `-DTIBIATRACE_BUILD_TESTS=OFF`.
 
+### Formatação
+
+O código segue o `.clang-format` da raiz, e o CI recusa código fora do padrão.
+Use o clang-format 19.1.7 (a mesma versão do CI) antes de enviar um PR:
+
+```bash
+git ls-files 'src/*.cpp' 'src/*.hpp' 'tests/*.cpp' | xargs clang-format -i
+```
+
 ## Uso
 
 ### 1. Configurar Cliente

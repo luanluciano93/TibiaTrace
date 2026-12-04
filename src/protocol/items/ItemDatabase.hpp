@@ -2,19 +2,19 @@
 
 #include <cstdint>
 #include <memory>
-#include <string>
-#include <vector>
-#include <unordered_map>
 #include <optional>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 // Declaracoes antecipadas
 namespace tibia {
 namespace protobuf {
 namespace appearances {
-	class Appearance;
+class Appearance;
 }
-}
-}
+}  // namespace protobuf
+}  // namespace tibia
 
 namespace ttrace::protocol::items {
 
@@ -30,17 +30,17 @@ struct ItemType {
 	std::string name;
 
 	// Propriedades principais que afetam a estrutura do pacote
-	bool stackable = false;		   // +1 byte: count (U8)
-	bool isFluidContainer = false;	// +1 byte: fluidType (U8)
-	bool isSplash = false;			// +1 byte: fluidType (U8)
-	bool isContainer = false;		 // +1 byte: flag 0x00
-	bool isPodium = false;			// +8 bytes: outfit (3xU16) + direction (U8) + visible (U8)
-	uint8_t upgradeClassification = 0; // Se > 0: +1 byte: tier
-	bool expire = false;			  // +5 bytes: decayTime (U32) + novo em folha (U8)
-	bool expireStop = false;		  // +5 bytes: mesmo que expire
-	bool clockExpire = false;		 // +5 bytes: mesmo que expire
-	bool wearOut = false;			 // +5 bytes: charges (U32) + novo em folha (U8)
-	bool isDecoKit = false;		   // +2 bytes: decorationAppearance (U16) - DEVE vir ANTES do podium!
+	bool stackable = false;             // +1 byte: count (U8)
+	bool isFluidContainer = false;      // +1 byte: fluidType (U8)
+	bool isSplash = false;              // +1 byte: fluidType (U8)
+	bool isContainer = false;           // +1 byte: flag 0x00
+	bool isPodium = false;              // +8 bytes: outfit (3xU16) + direction (U8) + visible (U8)
+	uint8_t upgradeClassification = 0;  // Se > 0: +1 byte: tier
+	bool expire = false;                // +5 bytes: decayTime (U32) + novo em folha (U8)
+	bool expireStop = false;            // +5 bytes: mesmo que expire
+	bool clockExpire = false;           // +5 bytes: mesmo que expire
+	bool wearOut = false;               // +5 bytes: charges (U32) + novo em folha (U8)
+	bool isDecoKit = false;             // +2 bytes: decorationAppearance (U16) - DEVE vir ANTES do podium!
 
 	// Informacoes adicionais (nao usadas para parsing de pacotes, mas uteis para depuracao)
 	uint32_t decayTime = 0;
@@ -70,6 +70,7 @@ public:
 
 	// Estatisticas
 	size_t getItemCount() const { return items_.size(); }
+
 	bool isLoaded() const { return loaded_; }
 
 	// Obter contagens de efeitos/misseis do appearances para validacao
@@ -163,9 +164,10 @@ private:
 	void logItemStatistics() const;
 
 	std::unordered_map<uint16_t, ItemType> items_;  // Cache legado para getItem()
-	std::unordered_map<uint16_t, const tibia::protobuf::appearances::Appearance*> appearanceIndex_;  // Acesso direto ao protobuf
-	ItemType emptyItem_; // Retorno padrao para itens desconhecidos
+	std::unordered_map<uint16_t, const tibia::protobuf::appearances::Appearance*>
+	    appearanceIndex_;  // Acesso direto ao protobuf
+	ItemType emptyItem_;   // Retorno padrao para itens desconhecidos
 	bool loaded_ = false;
 };
 
-} // namespace ttrace::protocol::items
+}  // namespace ttrace::protocol::items

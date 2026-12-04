@@ -1,45 +1,43 @@
-#include "extractor/Extractor.hpp"
+#include <map>
+#include <spdlog/spdlog.h>
+#include <string_view>
 
+#include "extractor/Extractor.hpp"
 #include "protocol/enums/ProtocolDefinitions.hpp"
 #include "protocol/enums/ServerOpcodes.hpp"
 #include "protocol/items/ItemDatabase.hpp"
 #include "protocol/parsers/NetworkMessage.hpp"
 #include "utils/Constants.hpp"
 
-#include <map>
-#include <spdlog/spdlog.h>
-#include <string_view>
-
 namespace ttrace::extractor {
 
-using ttrace::protocol::parsers::NetworkMessage;
-using ttrace::protocol::enums::ServerOpcode;
 using ttrace::protocol::enums::CreatureInstanceType;
 using ttrace::protocol::enums::CreatureTypeEnums;
+using ttrace::protocol::enums::ServerOpcode;
 using ttrace::protocol::items::ItemDatabase;
-using ttrace::utils::constants::EMPTY_ITEM_ID;
-using ttrace::utils::constants::INVALID_ITEM_ID;
-using ttrace::utils::constants::OPENTIBIASERVER_TYPE;
-using ttrace::utils::constants::CREATURE_TYPE_PLAYER;
+using ttrace::protocol::parsers::NetworkMessage;
 using ttrace::utils::constants::CREATURE_TYPE_MONSTER;
 using ttrace::utils::constants::CREATURE_TYPE_NPC;
-using ttrace::utils::constants::CREATURE_TYPE_SUMMON_OWN;
+using ttrace::utils::constants::CREATURE_TYPE_PLAYER;
 using ttrace::utils::constants::CREATURE_TYPE_SUMMON_OTHER;
-using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_X;
-using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_Y;
-using ttrace::utils::constants::MAP_RANGE_RIGHT;
-using ttrace::utils::constants::MAP_RANGE_LEFT;
-using ttrace::utils::constants::MAP_RANGE_TOP;
-using ttrace::utils::constants::MAP_RANGE_BOTTOM;
-using ttrace::utils::constants::MAP_WIDTH;
+using ttrace::utils::constants::CREATURE_TYPE_SUMMON_OWN;
+using ttrace::utils::constants::EMPTY_ITEM_ID;
+using ttrace::utils::constants::INVALID_ITEM_ID;
 using ttrace::utils::constants::MAP_HEIGHT;
-using ttrace::utils::constants::MAP_MAX_LAYERS;
 using ttrace::utils::constants::MAP_INIT_SURFACE_LAYER;
 using ttrace::utils::constants::MAP_LAYER_VIEW_LIMIT;
+using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_X;
+using ttrace::utils::constants::MAP_MAX_CLIENT_VIEW_PORT_Y;
+using ttrace::utils::constants::MAP_MAX_LAYERS;
+using ttrace::utils::constants::MAP_RANGE_BOTTOM;
+using ttrace::utils::constants::MAP_RANGE_LEFT;
+using ttrace::utils::constants::MAP_RANGE_RIGHT;
+using ttrace::utils::constants::MAP_RANGE_TOP;
+using ttrace::utils::constants::MAP_WIDTH;
+using ttrace::utils::constants::OPENTIBIASERVER_TYPE;
 
 // [SYNC] getTileDescription em ServerPackets
 int Extractor::extractGetTileDescription(NetworkMessage& msg, const Position& position) {
-
 	// CRITICO: Limpa o tile antes de ler nova descricao
 	// Quando o servidor envia multiplos pacotes MAP_DESCRIPTION (ex: mudando de andar),
 	// o mesmo tile pode ser descrito varias vezes. Devemos limpar objetos antigos
@@ -47,8 +45,8 @@ int Extractor::extractGetTileDescription(NetworkMessage& msg, const Position& po
 	Field* field = m_worldMap.getField(position);
 	if (field) {
 		field->clear();
-		spdlog::debug("[Extractor] Cleared tile at ({},{},{}) before reading new description",
-					 position.x, position.y, position.z);
+		spdlog::debug("[Extractor] Cleared tile at ({},{},{}) before reading new description", position.x, position.y,
+		              position.z);
 	}
 
 	for (auto stackPos = 0; stackPos < 256; ++stackPos) {
@@ -59,10 +57,8 @@ int Extractor::extractGetTileDescription(NetworkMessage& msg, const Position& po
 
 		// Limite de seguranca: tiles nao devem ter mais de 10 objetos
 		if (stackPos > 10) {
-			spdlog::error(
-				"[Extractor] extractGetTileDescription: too many things at ({},{},{}), stackPos={}",
-				position.x, position.y, position.z, stackPos
-			);
+			spdlog::error("[Extractor] extractGetTileDescription: too many things at ({},{},{}), stackPos={}", position.x,
+			              position.y, position.z, stackPos);
 		}
 
 		// Le objeto (item ou criatura)
@@ -75,14 +71,12 @@ int Extractor::extractGetTileDescription(NetworkMessage& msg, const Position& po
 }
 
 // [SYNC] getFloorDescription em ServerPackets
-int Extractor::extractGetFloorDescription( NetworkMessage& msg, int positionX, int positionY, int positionZ, int width, int height, int offset, int skip) {
+int Extractor::extractGetFloorDescription(NetworkMessage& msg, int positionX, int positionY, int positionZ, int width,
+                                          int height, int offset, int skip) {
 	for (auto x = 0; x < width; ++x) {
 		for (auto y = 0; y < height; ++y) {
-			const Position tilePos(
-				static_cast<uint16_t>(positionX + x + offset),
-				static_cast<uint16_t>(positionY + y + offset),
-				static_cast<uint8_t>(positionZ)
-			);
+			const Position tilePos(static_cast<uint16_t>(positionX + x + offset),
+			                       static_cast<uint16_t>(positionY + y + offset), static_cast<uint8_t>(positionZ));
 
 			if (skip == 0) {
 				skip = extractGetTileDescription(msg, tilePos);
@@ -91,8 +85,7 @@ int Extractor::extractGetFloorDescription( NetworkMessage& msg, int positionX, i
 				Field* field = m_worldMap.getField(tilePos);
 				if (field) {
 					field->clear();
-					spdlog::debug("[Extractor] Cleared skipped tile at ({},{},{})",
-								 tilePos.x, tilePos.y, tilePos.z);
+					spdlog::debug("[Extractor] Cleared skipped tile at ({},{},{})", tilePos.x, tilePos.y, tilePos.z);
 				}
 				--skip;
 			}
@@ -103,7 +96,8 @@ int Extractor::extractGetFloorDescription( NetworkMessage& msg, int positionX, i
 }
 
 // [SYNC] serverSendMapDescription em ServerPackets
-void Extractor::extractGetMapDescription(int positionX, int positionY, int positionZ, int width, int height, NetworkMessage& msg) {
+void Extractor::extractGetMapDescription(int positionX, int positionY, int positionZ, int width, int height,
+                                         NetworkMessage& msg) {
 	int startPositionZ;
 	int endPositionZ;
 	int positionZStep;
@@ -131,19 +125,13 @@ void Extractor::extractGetMapDescription(int positionX, int positionY, int posit
 void Extractor::extractServerSendMapDescription(NetworkMessage& msg) {
 	m_playerPosition = msg.getPosition();
 
-	spdlog::info("[Extractor] Full map received at ({}, {}, {})",
-				m_playerPosition.x, m_playerPosition.y, m_playerPosition.z);
+	spdlog::info("[Extractor] Full map received at ({}, {}, {})", m_playerPosition.x, m_playerPosition.y,
+	             m_playerPosition.z);
 	spdlog::info("[Extractor] Bytes available after reading position: {}", msg.remaining());
 
 	try {
-		extractGetMapDescription(
-			m_playerPosition.x - MAP_RANGE_LEFT,
-			m_playerPosition.y - MAP_RANGE_TOP,
-			m_playerPosition.z,
-			MAP_WIDTH,
-			MAP_HEIGHT,
-			msg
-		);
+		extractGetMapDescription(m_playerPosition.x - MAP_RANGE_LEFT, m_playerPosition.y - MAP_RANGE_TOP,
+		                         m_playerPosition.z, MAP_WIDTH, MAP_HEIGHT, msg);
 
 		spdlog::info("[Extractor] Map parsed. Total tiles: {}", m_worldMap.getFieldCount());
 		spdlog::info("[Extractor] Bytes remaining: {}", msg.remaining());
@@ -215,7 +203,8 @@ ObjectInstance Extractor::extractGetItem(uint16_t itemId, NetworkMessage& msg) {
 			const uint8_t peekContainerType = msg.peekU8();
 			containerActived = false;
 			// enums cadastrados no canary
-			if (peekContainerType == 0 || peekContainerType == 2 || peekContainerType == 4 || peekContainerType == 9 || peekContainerType == 11) {
+			if (peekContainerType == 0 || peekContainerType == 2 || peekContainerType == 4 || peekContainerType == 9 ||
+			    peekContainerType == 11) {
 				containerActived = true;
 			} else {
 				spdlog::warn("[Extractor][extractGetItem] itemId: {}, no object container in Canary!", itemId);
@@ -227,49 +216,49 @@ ObjectInstance Extractor::extractGetItem(uint16_t itemId, NetworkMessage& msg) {
 			const uint8_t containerType = msg.getU8();
 
 			switch (containerType) {
-				case 0:
-					break;
+			case 0:
+				break;
 
-				case 1: // LootContainer
-					msg.getU32(); // lootCategoryFlags
-					break;
+			case 1:          // LootContainer
+				msg.getU32();  // lootCategoryFlags
+				break;
 
-				case 2: // ContentCounter (quiver/ammunition counter)
-					msg.getU32(); // quiverAmount
-					break;
+			case 2:          // ContentCounter (quiver/ammunition counter)
+				msg.getU32();  // quiverAmount
+				break;
 
-				case 3: // ManagerUnknown
-					msg.getU32(); // managerLoot
-					msg.getU32(); // managerObtain
-					break;
+			case 3:          // ManagerUnknown
+				msg.getU32();  // managerLoot
+				msg.getU32();  // managerObtain
+				break;
 
-				case 4:
-					break;
+			case 4:
+				break;
 
-				case 8: // Obtain
-					msg.getU32(); // obtainObtain
-					break;
+			case 8:          // Obtain
+				msg.getU32();  // obtainObtain
+				break;
 
-				case 9: // Manager
-					msg.getU32(); // managerLoot
-					msg.getU32(); // managerObtain
-					break;
+			case 9:          // Manager
+				msg.getU32();  // managerLoot
+				msg.getU32();  // managerObtain
+				break;
 
-				case 10:
-					msg.getU32();
-					msg.getU32();
-					break;
+			case 10:
+				msg.getU32();
+				msg.getU32();
+				break;
 
-				case 11: // Tipo desconhecido (3 uint32)
-					msg.getU32();
-					msg.getU32();
-					msg.getU32();
-					break;
+			case 11:  // Tipo desconhecido (3 uint32)
+				msg.getU32();
+				msg.getU32();
+				msg.getU32();
+				break;
 
-				default:
-					// Tipo de container desconhecido - nao consome bytes extras
-					spdlog::warn("[Extractor][extractGetItem] unknown containerType: {}", containerType);
-					break;
+			default:
+				// Tipo de container desconhecido - nao consome bytes extras
+				spdlog::warn("[Extractor][extractGetItem] unknown containerType: {}", containerType);
+				break;
 			}
 		}
 
@@ -278,35 +267,34 @@ ObjectInstance Extractor::extractGetItem(uint16_t itemId, NetworkMessage& msg) {
 		Outfit outfit;
 		extractGetOutfit(msg, outfit);
 		extractGetMount(msg, outfit);
-		msg.getU8();	// lookDirection
+		msg.getU8();    // lookDirection
 		msg.getBool();  // podiumVisible
 
 	} else if (item.upgradeClassification > 0) {
 		// Items com tier: +1 byte
-		msg.getU8(); // tier level
+		msg.getU8();  // tier level
 
 	} else if (item.clockExpire || item.expire || item.expireStop) {
 		// Items com expiracao: +5 bytes
-		msg.getU32();  // decayTime
-		msg.getBool(); // isTimerBrandNew
+		msg.getU32();   // decayTime
+		msg.getBool();  // isTimerBrandNew
 
 	} else if (item.wearOut) {
 		// Items com charges: +5 bytes
-		msg.getU32();  // charges
-		msg.getBool(); // isChargeBrandNew
+		msg.getU32();   // charges
+		msg.getBool();  // isChargeBrandNew
 
 	} else if (item.isDecoKit) {
 		// DecoKit (TFS): +2 bytes
-		msg.getU16(); // decoKitId
-
+		msg.getU16();  // decoKitId
 	}
 
 	// Calcular quantos bytes foram consumidos
 	const size_t bytesRemaining = msg.remaining();
 	const size_t bytesConsumed = bytesAvailable - bytesRemaining;
 
-	spdlog::debug("[Extractor] extractGetItem({:#06x}) finished, bytes consumed: {}, remaining: {}",
-				 itemId, bytesConsumed, bytesRemaining);
+	spdlog::debug("[Extractor] extractGetItem({:#06x}) finished, bytes consumed: {}, remaining: {}", itemId,
+	              bytesConsumed, bytesRemaining);
 
 	return obj;
 }
@@ -325,10 +313,9 @@ void Extractor::extractGetThing(uint16_t thingId, NetworkMessage& msg, const Pos
 	}
 
 	// Verifica se e criatura ou item baseado no ID
-	const bool isCreature =
-		(thingId == CreatureInstanceType::UNKNOWN_CREATURE ||
-		 thingId == CreatureInstanceType::OUTDATED_CREATURE ||
-		 thingId == CreatureInstanceType::CREATURE);
+	const bool isCreature = (thingId == CreatureInstanceType::UNKNOWN_CREATURE ||
+	                         thingId == CreatureInstanceType::OUTDATED_CREATURE ||
+	                         thingId == CreatureInstanceType::CREATURE);
 
 	if (isCreature) {
 		// E criatura
@@ -340,10 +327,7 @@ void Extractor::extractGetThing(uint16_t thingId, NetworkMessage& msg, const Pos
 		if (store) {
 			Field* field = m_worldMap.getOrCreateField(pos);
 			if (!field->putObject(obj)) {
-				spdlog::warn(
-					"[Extractor] Tile at ({},{},{}) is full! Cannot add itemId {}",
-					pos.x, pos.y, pos.z, thingId
-				);
+				spdlog::warn("[Extractor] Tile at ({},{},{}) is full! Cannot add itemId {}", pos.x, pos.y, pos.z, thingId);
 			}
 		}
 	}
@@ -354,28 +338,28 @@ static void extractGetCreatureIcon(NetworkMessage& msg) {
 	const uint8_t iconCount = msg.getU8();
 
 	for (auto i = 0; i < iconCount; ++i) {
-		msg.getU8();  // id do icone
-		msg.getU8();  // categoria
-		msg.getU16(); // contador
+		msg.getU8();   // id do icone
+		msg.getU8();   // categoria
+		msg.getU16();  // contador
 	}
 }
 
 // Auxiliar: mapear tipo interno de criatura para enum
 static CreatureType mapCreatureType(uint8_t type) {
 	switch (type) {
-		case CREATURE_TYPE_PLAYER:
-			return CreatureType::Player;
+	case CREATURE_TYPE_PLAYER:
+		return CreatureType::Player;
 
-		case CREATURE_TYPE_NPC:
-			return CreatureType::NPC;
+	case CREATURE_TYPE_NPC:
+		return CreatureType::NPC;
 
-		case CREATURE_TYPE_MONSTER:
-		case CREATURE_TYPE_SUMMON_OWN:
-		case CREATURE_TYPE_SUMMON_OTHER:
-			return CreatureType::Monster;
+	case CREATURE_TYPE_MONSTER:
+	case CREATURE_TYPE_SUMMON_OWN:
+	case CREATURE_TYPE_SUMMON_OTHER:
+		return CreatureType::Monster;
 
-		default:
-			return CreatureType::Unknown;
+	default:
+		return CreatureType::Unknown;
 	}
 }
 
@@ -395,8 +379,7 @@ void Extractor::extractGetCreature(uint16_t creatureType, NetworkMessage& msg, c
 
 	// Ramo 1: UNKNOWN_CREATURE ou OUTDATED_CREATURE
 	if (creatureType == CreatureInstanceType::UNKNOWN_CREATURE ||
-		creatureType == CreatureInstanceType::OUTDATED_CREATURE) {
-
+	    creatureType == CreatureInstanceType::OUTDATED_CREATURE) {
 		if (creatureType == CreatureInstanceType::OUTDATED_CREATURE) {
 			// Criatura ja conhecida pelo cliente - apenas atualizacao
 			creatureId = msg.getU32();
@@ -419,13 +402,13 @@ void Extractor::extractGetCreature(uint16_t creatureType, NetworkMessage& msg, c
 			typeInternal = msg.getU8();
 
 			if (typeInternal == CREATURE_TYPE_SUMMON_OWN) {
-				msg.getU32(); // masterId
+				msg.getU32();  // masterId
 			}
 
 			creatureName = msg.getString();
 
-			spdlog::debug("[Extractor] UNKNOWN_CREATURE: removeId={}, creatureId={}, name='{}', type={}",
-						 removeId, creatureId, creatureName, typeInternal);
+			spdlog::debug("[Extractor] UNKNOWN_CREATURE: removeId={}, creatureId={}, name='{}', type={}", removeId,
+			              creatureId, creatureName, typeInternal);
 
 			if (store && removeId != creatureId) {
 				m_creatures.removeCreature(removeId);
@@ -466,21 +449,21 @@ void Extractor::extractGetCreature(uint16_t creatureType, NetworkMessage& msg, c
 		uint8_t type2 = msg.getU8();
 
 		if (type2 == CREATURE_TYPE_SUMMON_OWN) {
-			msg.getU32(); // id do mestre da invocacao
+			msg.getU32();  // id do mestre da invocacao
 		}
 
 		if (type2 == CREATURE_TYPE_PLAYER) {
-			msg.getU8(); // id da vocacao
+			msg.getU8();  // id da vocacao
 		}
 
 		// Atualizar tipo da criatura se valido
 		if (type2 != 0xFF) {
 			creature.type = mapCreatureType(type2);
-			spdlog::debug("[Extractor] type2={} -> Final type: {}",
-						 static_cast<int>(type2),
-						 creature.type == CreatureType::NPC ? "NPC" :
-						 creature.type == CreatureType::Monster ? "Monster" :
-						 creature.type == CreatureType::Player ? "Player" : "Unknown");
+			spdlog::debug("[Extractor] type2={} -> Final type: {}", static_cast<int>(type2),
+			              creature.type == CreatureType::NPC       ? "NPC"
+			              : creature.type == CreatureType::Monster ? "Monster"
+			              : creature.type == CreatureType::Player  ? "Player"
+			                                                       : "Unknown");
 		}
 
 		creature.speechBubble = msg.getU8();
@@ -489,33 +472,29 @@ void Extractor::extractGetCreature(uint16_t creatureType, NetworkMessage& msg, c
 		creature.isUnpassable = msg.getBool();
 
 		spdlog::debug("[Extractor] Creature '{}': speechBubble={}, markUnmarked={}, inspectionType={}, isUnpassable={}",
-					  creature.name, creature.speechBubble, markUnmarked, inspectionType, creature.isUnpassable);
+		              creature.name, creature.speechBubble, markUnmarked, inspectionType, creature.isUnpassable);
 
 		if (store) {
 			m_creatures.addCreature(creatureId, creature);
-			spdlog::debug(
-				"[Extractor] Stored creature: ID={}, Name='{}', Type={}, Pos=({},{},{})",
-				creatureId, creature.name,
-				creature.type == CreatureType::NPC ? "NPC" :
-				creature.type == CreatureType::Monster ? "Monster" :
-				creature.type == CreatureType::Player ? "Player" : "Unknown",
-				creature.position.x, creature.position.y, creature.position.z
-			);
+			spdlog::debug("[Extractor] Stored creature: ID={}, Name='{}', Type={}, Pos=({},{},{})", creatureId, creature.name,
+			              creature.type == CreatureType::NPC       ? "NPC"
+			              : creature.type == CreatureType::Monster ? "Monster"
+			              : creature.type == CreatureType::Player  ? "Player"
+			                                                       : "Unknown",
+			              creature.position.x, creature.position.y, creature.position.z);
 
 			// CRITICO: Adiciona criatura ao tile para manter alinhamento de stackPos
 			// O servidor inclui criaturas na contagem de posicao de pilha, entao nos tambem devemos
 			// Isso evita desalinhamento de stackPos em TILE_REMOVE_THING e TILE_UPDATE_THING
 			ObjectInstance creatureObj;
-			creatureObj.id = static_cast<uint16_t>(creatureId & 0xFFFF); // Usa os 16 bits inferiores do ID da criatura
+			creatureObj.id = static_cast<uint16_t>(creatureId & 0xFFFF);  // Usa os 16 bits inferiores do ID da criatura
 			creatureObj.isCreature = true;
 			creatureObj.data = 0;
 
 			Field* field = m_worldMap.getOrCreateField(pos);
 			if (!field->putObject(creatureObj)) {
-				spdlog::warn(
-					"[Extractor] Tile at ({},{},{}) is full! Cannot add creature {} to maintain stackPos",
-					pos.x, pos.y, pos.z, creatureId
-				);
+				spdlog::warn("[Extractor] Tile at ({},{},{}) is full! Cannot add creature {} to maintain stackPos", pos.x,
+				             pos.y, pos.z, creatureId);
 			}
 		}
 
@@ -526,8 +505,8 @@ void Extractor::extractGetCreature(uint16_t creatureType, NetworkMessage& msg, c
 		uint8_t direction = msg.getU8();
 		bool canWalkthroughEx = msg.getBool();
 
-		spdlog::debug("[Extractor] CREATURE: ID={}, direction={}, canWalkthrough={}",
-					 creatureId, direction, canWalkthroughEx);
+		spdlog::debug("[Extractor] CREATURE: ID={}, direction={}, canWalkthrough={}", creatureId, direction,
+		              canWalkthroughEx);
 
 		// Atualizar posicao e estado de criatura existente
 		Creature* existing = m_creatures.getCreature(creatureId);
@@ -548,10 +527,8 @@ void Extractor::extractGetCreature(uint16_t creatureType, NetworkMessage& msg, c
 
 			Field* field = m_worldMap.getOrCreateField(pos);
 			if (!field->putObject(creatureObj)) {
-				spdlog::warn(
-					"[Extractor] Tile at ({},{},{}) is full! Cannot add creature {} to maintain stackPos",
-					pos.x, pos.y, pos.z, creatureId
-				);
+				spdlog::warn("[Extractor] Tile at ({},{},{}) is full! Cannot add creature {} to maintain stackPos", pos.x,
+				             pos.y, pos.z, creatureId);
 			}
 		}
 	}
@@ -684,8 +661,8 @@ ItemData Extractor::extractGetItemData(uint16_t itemId, NetworkMessage& msg) {
 		if (OPENTIBIASERVER_TYPE == "CANARY") {
 			const uint8_t peekContainerType = msg.peekU8();
 			containerActived = false;
-			if (peekContainerType == 0 || peekContainerType == 2 || peekContainerType == 4 ||
-				peekContainerType == 9 || peekContainerType == 11) {
+			if (peekContainerType == 0 || peekContainerType == 2 || peekContainerType == 4 || peekContainerType == 9 ||
+			    peekContainerType == 11) {
 				containerActived = true;
 			}
 		}
@@ -693,39 +670,39 @@ ItemData Extractor::extractGetItemData(uint16_t itemId, NetworkMessage& msg) {
 		if (containerActived) {
 			itemData.containerData.containerType = msg.getU8();
 			switch (itemData.containerData.containerType) {
-				case 0: // Normal
-				case 4: // Destaque de Loot
-					break;
-				case 1: // LootContainer
-					itemData.containerData.lootCategoryFlags = msg.getU32();
-					break;
-				case 2: // Quiver
-					itemData.containerData.quiverAmount = msg.getU32();
-					break;
-				case 3: // ManagerUnknown
-					itemData.containerData.managerLoot = msg.getU32();
-					itemData.containerData.managerObtain = msg.getU32();
-					break;
-				case 8: // Obtain
-					itemData.containerData.obtainObtain = msg.getU32();
-					break;
-				case 9: // Manager
-					itemData.containerData.managerLoot = msg.getU32();
-					itemData.containerData.managerObtain = msg.getU32();
-					break;
-				case 10:
-					msg.getU32(); // unknown1
-					msg.getU32(); // unknown2
-					break;
-				case 11:
-					itemData.containerData.lootFlags = msg.getU32();
-					itemData.containerData.ammoTotal = msg.getU32();
-					itemData.containerData.obtainFlags = msg.getU32();
-					break;
-				default:
-					spdlog::warn("[Extractor] extractGetItemData: Unknown containerType {} for item {}",
-								itemData.containerData.containerType, itemId);
-					break;
+			case 0:  // Normal
+			case 4:  // Destaque de Loot
+				break;
+			case 1:  // LootContainer
+				itemData.containerData.lootCategoryFlags = msg.getU32();
+				break;
+			case 2:  // Quiver
+				itemData.containerData.quiverAmount = msg.getU32();
+				break;
+			case 3:  // ManagerUnknown
+				itemData.containerData.managerLoot = msg.getU32();
+				itemData.containerData.managerObtain = msg.getU32();
+				break;
+			case 8:  // Obtain
+				itemData.containerData.obtainObtain = msg.getU32();
+				break;
+			case 9:  // Manager
+				itemData.containerData.managerLoot = msg.getU32();
+				itemData.containerData.managerObtain = msg.getU32();
+				break;
+			case 10:
+				msg.getU32();  // unknown1
+				msg.getU32();  // unknown2
+				break;
+			case 11:
+				itemData.containerData.lootFlags = msg.getU32();
+				itemData.containerData.ammoTotal = msg.getU32();
+				itemData.containerData.obtainFlags = msg.getU32();
+				break;
+			default:
+				spdlog::warn("[Extractor] extractGetItemData: Unknown containerType {} for item {}",
+				             itemData.containerData.containerType, itemId);
+				break;
 			}
 		}
 	}
@@ -776,8 +753,7 @@ CreatureData Extractor::extractGetCreatureData(uint16_t creatureType, NetworkMes
 	data.instanceType = creatureType;
 
 	if (creatureType == CreatureInstanceType::OUTDATED_CREATURE ||
-		creatureType == CreatureInstanceType::UNKNOWN_CREATURE) {
-
+	    creatureType == CreatureInstanceType::UNKNOWN_CREATURE) {
 		if (creatureType == CreatureInstanceType::OUTDATED_CREATURE) {
 			data.creatureId = msg.getU32();
 		} else if (creatureType == CreatureInstanceType::UNKNOWN_CREATURE) {
@@ -852,56 +828,38 @@ CreatureData Extractor::extractGetCreatureData(uint16_t creatureType, NetworkMes
 void Extractor::extractGetMapMoveNorth(NetworkMessage& msg) {
 	--m_playerPosition.y;
 
-	extractGetMapDescription(
-		m_playerPosition.x - MAP_RANGE_LEFT,
-		m_playerPosition.y - MAP_RANGE_TOP,
-		m_playerPosition.z,
-		MAP_WIDTH,
-		1,  // Apenas 1 linha
-		msg
-	);
+	extractGetMapDescription(m_playerPosition.x - MAP_RANGE_LEFT, m_playerPosition.y - MAP_RANGE_TOP, m_playerPosition.z,
+	                         MAP_WIDTH,
+	                         1,  // Apenas 1 linha
+	                         msg);
 }
 
 // [SYNC] serverSendMapMoveEast em ServerPackets
 void Extractor::extractGetMapMoveEast(NetworkMessage& msg) {
 	++m_playerPosition.x;
 
-	extractGetMapDescription(
-		m_playerPosition.x + MAP_RANGE_RIGHT,
-		m_playerPosition.y - MAP_RANGE_TOP,
-		m_playerPosition.z,
-		1,  // Apenas 1 coluna
-		MAP_HEIGHT,
-		msg
-	);
+	extractGetMapDescription(m_playerPosition.x + MAP_RANGE_RIGHT, m_playerPosition.y - MAP_RANGE_TOP, m_playerPosition.z,
+	                         1,  // Apenas 1 coluna
+	                         MAP_HEIGHT, msg);
 }
 
 // [SYNC] serverSendMapMoveSouth em ServerPackets
 void Extractor::extractGetMapMoveSouth(NetworkMessage& msg) {
 	++m_playerPosition.y;
 
-	extractGetMapDescription(
-		m_playerPosition.x - MAP_RANGE_LEFT,
-		m_playerPosition.y + MAP_RANGE_BOTTOM,
-		m_playerPosition.z,
-		MAP_WIDTH,
-		1,  // Apenas 1 linha
-		msg
-	);
+	extractGetMapDescription(m_playerPosition.x - MAP_RANGE_LEFT, m_playerPosition.y + MAP_RANGE_BOTTOM,
+	                         m_playerPosition.z, MAP_WIDTH,
+	                         1,  // Apenas 1 linha
+	                         msg);
 }
 
 // [SYNC] serverSendMapMoveWest em ServerPackets
 void Extractor::extractGetMapMoveWest(NetworkMessage& msg) {
 	--m_playerPosition.x;
 
-	extractGetMapDescription(
-		m_playerPosition.x - MAP_RANGE_LEFT,
-		m_playerPosition.y - MAP_RANGE_TOP,
-		m_playerPosition.z,
-		1,  // Apenas 1 coluna
-		MAP_HEIGHT,
-		msg
-	);
+	extractGetMapDescription(m_playerPosition.x - MAP_RANGE_LEFT, m_playerPosition.y - MAP_RANGE_TOP, m_playerPosition.z,
+	                         1,  // Apenas 1 coluna
+	                         MAP_HEIGHT, msg);
 }
 
 // [SYNC] serverSendFloorChangeUp em ServerPackets
@@ -913,29 +871,13 @@ void Extractor::extractGetFloorChangeUp(NetworkMessage& msg) {
 	if (m_playerPosition.z == MAP_INIT_SURFACE_LAYER) {
 		// Chegou na superficie: carrega andares 7 ate 0
 		for (int i = MAP_INIT_SURFACE_LAYER - MAP_LAYER_VIEW_LIMIT; i >= 0; --i) {
-			skip = extractGetFloorDescription(
-				msg,
-				m_playerPosition.x - MAP_RANGE_LEFT,
-				m_playerPosition.y - MAP_RANGE_TOP,
-				i,
-				MAP_WIDTH,
-				MAP_HEIGHT,
-				MAP_INIT_SURFACE_LAYER - i,
-				skip
-			);
+			skip = extractGetFloorDescription(msg, m_playerPosition.x - MAP_RANGE_LEFT, m_playerPosition.y - MAP_RANGE_TOP, i,
+			                                  MAP_WIDTH, MAP_HEIGHT, MAP_INIT_SURFACE_LAYER - i, skip);
 		}
 	} else if (m_playerPosition.z > MAP_INIT_SURFACE_LAYER) {
 		// Subindo no subterraneo: carrega 1 andar acima
-		extractGetFloorDescription(
-			msg,
-			m_playerPosition.x - MAP_RANGE_LEFT,
-			m_playerPosition.y - MAP_RANGE_TOP,
-			m_playerPosition.z - MAP_LAYER_VIEW_LIMIT,
-			MAP_WIDTH,
-			MAP_HEIGHT,
-			3,
-			skip
-		);
+		extractGetFloorDescription(msg, m_playerPosition.x - MAP_RANGE_LEFT, m_playerPosition.y - MAP_RANGE_TOP,
+		                           m_playerPosition.z - MAP_LAYER_VIEW_LIMIT, MAP_WIDTH, MAP_HEIGHT, 3, skip);
 	}
 
 	// Ajuste de posicao (cliente move +1, +1)
@@ -953,29 +895,13 @@ void Extractor::extractGetFloorChangeDown(NetworkMessage& msg) {
 		// Primeira camada subterranea: carrega multiplos andares
 		int j, i;
 		for (i = m_playerPosition.z, j = -1; i <= m_playerPosition.z + MAP_LAYER_VIEW_LIMIT; ++i, --j) {
-			skip = extractGetFloorDescription(
-				msg,
-				m_playerPosition.x - MAP_RANGE_LEFT,
-				m_playerPosition.y - MAP_RANGE_TOP,
-				i,
-				MAP_WIDTH,
-				MAP_HEIGHT,
-				j,
-				skip
-			);
+			skip = extractGetFloorDescription(msg, m_playerPosition.x - MAP_RANGE_LEFT, m_playerPosition.y - MAP_RANGE_TOP, i,
+			                                  MAP_WIDTH, MAP_HEIGHT, j, skip);
 		}
 	} else if (m_playerPosition.z > MAP_LAYER_VIEW_LIMIT && m_playerPosition.z < MAP_MAX_LAYERS) {
 		// Descendo mais no subterraneo: carrega 1 andar abaixo
-		extractGetFloorDescription(
-			msg,
-			m_playerPosition.x - MAP_RANGE_LEFT,
-			m_playerPosition.y - MAP_RANGE_TOP,
-			m_playerPosition.z + MAP_LAYER_VIEW_LIMIT,
-			MAP_WIDTH,
-			MAP_HEIGHT,
-			-3,
-			skip
-		);
+		extractGetFloorDescription(msg, m_playerPosition.x - MAP_RANGE_LEFT, m_playerPosition.y - MAP_RANGE_TOP,
+		                           m_playerPosition.z + MAP_LAYER_VIEW_LIMIT, MAP_WIDTH, MAP_HEIGHT, -3, skip);
 	}
 
 	// Ajuste de posicao (cliente move -1, -1)
@@ -1052,10 +978,9 @@ void Extractor::extractGetTileUpdateThing(NetworkMessage& msg) {
 	const uint16_t newThingId = msg.getU16();
 
 	// Verifica se e criatura (nao podemos substituir criaturas aqui)
-	const bool isCreature =
-		(newThingId == CreatureInstanceType::UNKNOWN_CREATURE ||
-		 newThingId == CreatureInstanceType::OUTDATED_CREATURE ||
-		 newThingId == CreatureInstanceType::CREATURE);
+	const bool isCreature = (newThingId == CreatureInstanceType::UNKNOWN_CREATURE ||
+	                         newThingId == CreatureInstanceType::OUTDATED_CREATURE ||
+	                         newThingId == CreatureInstanceType::CREATURE);
 
 	if (isCreature) {
 		// Criaturas sao gerenciadas separadamente, apenas parsear
@@ -1068,18 +993,14 @@ void Extractor::extractGetTileUpdateThing(NetworkMessage& msg) {
 
 		// SUBSTITUIR o objeto no stackPos (nao adicionar!)
 		if (!field->replaceObject(stackPos, newObj)) {
-			spdlog::warn(
-				"[Extractor] Could not replace object at ({},{},{}) stackPos {} (tile has {} objects)",
-				pos.x, pos.y, pos.z, stackPos, field->getObjectCount()
-			);
+			spdlog::warn("[Extractor] Could not replace object at ({},{},{}) stackPos {} (tile has {} objects)", pos.x, pos.y,
+			             pos.z, stackPos, field->getObjectCount());
 
 			// Alternativa: adicionar se nao conseguir substituir
 			field->putObject(newObj);
 		} else {
-			spdlog::debug(
-				"[Extractor] Object {:#06x} replaced at ({},{},{}) stackPos {}",
-				newObj.id, pos.x, pos.y, pos.z, stackPos
-			);
+			spdlog::debug("[Extractor] Object {:#06x} replaced at ({},{},{}) stackPos {}", newObj.id, pos.x, pos.y, pos.z,
+			              stackPos);
 		}
 	}
 }
@@ -1138,18 +1059,15 @@ void Extractor::extractServerSendMoveCreature(NetworkMessage& msg) {
 		const uint8_t oldStackPos = msg.getU8();
 		const Position newPos = msg.getPosition();
 
-		spdlog::debug(
-			"[Extractor] MOVE_CREATURE: pos ({},{},{}) stackPos {} -> ({},{},{})",
-			oldPos.x, oldPos.y, oldPos.z, oldStackPos, newPos.x, newPos.y, newPos.z
-		);
+		spdlog::debug("[Extractor] MOVE_CREATURE: pos ({},{},{}) stackPos {} -> ({},{},{})", oldPos.x, oldPos.y, oldPos.z,
+		              oldStackPos, newPos.x, newPos.y, newPos.z);
 
 		// Busca criatura na posicao antiga
 		auto allCreatures = m_creatures.getAllCreatures();
 		for (auto* creature : allCreatures) {
 			if (creature && creature->position == oldPos) {
 				creature->position = newPos;
-				spdlog::debug("[Extractor] Creature {} moved to ({},{},{})",
-							 creature->id, newPos.x, newPos.y, newPos.z);
+				spdlog::debug("[Extractor] Creature {} moved to ({},{},{})", creature->id, newPos.x, newPos.y, newPos.z);
 				break;
 			}
 		}
@@ -1158,8 +1076,7 @@ void Extractor::extractServerSendMoveCreature(NetworkMessage& msg) {
 		const uint32_t creatureId = msg.getU32();
 		const Position newPos = msg.getPosition();
 
-		spdlog::debug("[Extractor] MOVE_CREATURE: ID {} -> ({},{},{})",
-					 creatureId, newPos.x, newPos.y, newPos.z);
+		spdlog::debug("[Extractor] MOVE_CREATURE: ID {} -> ({},{},{})", creatureId, newPos.x, newPos.y, newPos.z);
 
 		Creature* creature = m_creatures.getCreature(creatureId);
 		if (creature) {
@@ -1193,8 +1110,8 @@ void Extractor::extractServerSendKillTracker(NetworkMessage& msg) {
 			}
 		}
 
-		spdlog::debug("[Extractor] KILL_TRACKER: monster='{}', lookType={}, lookTypeEx={}, loot items={}",
-					 monsterName, outfit.lookType, outfit.lookTypeEx, corpseSize);
+		spdlog::debug("[Extractor] KILL_TRACKER: monster='{}', lookType={}, lookTypeEx={}, loot items={}", monsterName,
+		              outfit.lookType, outfit.lookTypeEx, corpseSize);
 
 		// Registra loot no extrator de dados de monstros
 		m_monsterDataExtractor.registerLoot(monsterName, outfit.lookType, outfit.lookTypeEx, lootItems);
@@ -1227,8 +1144,8 @@ void Extractor::extractServerTalk(NetworkMessage& msg) {
 			// Registra como voz de NPC
 			m_npcDataExtractor.registerVoice(speakerName, text);
 
-			spdlog::debug("[Extractor] NPC_VOICE: '{}' at ({},{},{}) - '{}'",
-						 speakerName, pos.x, pos.y, pos.z, text.substr(0, 50));
+			spdlog::debug("[Extractor] NPC_VOICE: '{}' at ({},{},{}) - '{}'", speakerName, pos.x, pos.y, pos.z,
+			              text.substr(0, 50));
 		}
 
 	} catch (const std::exception& e) {
@@ -1350,75 +1267,73 @@ void Extractor::processServerPacket(const std::vector<uint8_t>& data) {
 		// ====================================================================
 
 		switch (static_cast<ServerOpcode>(opcode)) {
-			// ============================================================
-			// DESCRICAO COMPLETA DO MAPA (enviado no login)
-			// ============================================================
-			case ServerOpcode::SERVER_MAP_DESCRIPTION:
-				spdlog::info("[Extractor] SERVER_MAP_DESCRIPTION (0x{:02X})", opcode);
-				spdlog::info("[Extractor]   Frame size: {} bytes", frameSize);
+		// ============================================================
+		// DESCRICAO COMPLETA DO MAPA (enviado no login)
+		// ============================================================
+		case ServerOpcode::SERVER_MAP_DESCRIPTION:
+			spdlog::info("[Extractor] SERVER_MAP_DESCRIPTION (0x{:02X})", opcode);
+			spdlog::info("[Extractor]   Frame size: {} bytes", frameSize);
 
-				extractServerSendMapDescription(msg);
+			extractServerSendMapDescription(msg);
 
-				// Verifica se o frame contem apenas um pacote
-				if (msg.remaining() > 0) {
-					spdlog::error(
-						"[Extractor] ERROR: {} bytes left after parsing! "
-						"Frame should contain EXACTLY one packet!",
-						msg.remaining()
-					);
-					spdlog::error("[Extractor]   Next bytes: {:#06x}", msg.peekU16());
-				} else {
-					spdlog::info("[Extractor]   Frame parsed correctly (0 bytes remaining)");
-				}
-				break;
+			// Verifica se o frame contem apenas um pacote
+			if (msg.remaining() > 0) {
+				spdlog::error("[Extractor] ERROR: {} bytes left after parsing! "
+				              "Frame should contain EXACTLY one packet!",
+				              msg.remaining());
+				spdlog::error("[Extractor]   Next bytes: {:#06x}", msg.peekU16());
+			} else {
+				spdlog::info("[Extractor]   Frame parsed correctly (0 bytes remaining)");
+			}
+			break;
 
-			// ============================================================
-			// MOVIMENTO DO JOGADOR (envia novos tiles)
-			// ============================================================
-			case ServerOpcode::SERVER_MAP_MOVE_NORTH:
-				extractGetMapMoveNorth(msg);
-				if (msg.remaining() > 0) {
-					spdlog::warn("[Extractor] MAP_MOVE_NORTH: {} bytes left unread", msg.remaining());
-				}
-				break;
+		// ============================================================
+		// MOVIMENTO DO JOGADOR (envia novos tiles)
+		// ============================================================
+		case ServerOpcode::SERVER_MAP_MOVE_NORTH:
+			extractGetMapMoveNorth(msg);
+			if (msg.remaining() > 0) {
+				spdlog::warn("[Extractor] MAP_MOVE_NORTH: {} bytes left unread", msg.remaining());
+			}
+			break;
 
-			case ServerOpcode::SERVER_MAP_MOVE_SOUTH:
-				extractGetMapMoveSouth(msg);
-				if (msg.remaining() > 0) {
-					spdlog::warn("[Extractor] MAP_MOVE_SOUTH: {} bytes left unread", msg.remaining());
-				}
-				break;
+		case ServerOpcode::SERVER_MAP_MOVE_SOUTH:
+			extractGetMapMoveSouth(msg);
+			if (msg.remaining() > 0) {
+				spdlog::warn("[Extractor] MAP_MOVE_SOUTH: {} bytes left unread", msg.remaining());
+			}
+			break;
 
-			case ServerOpcode::SERVER_MAP_MOVE_EAST:
-				extractGetMapMoveEast(msg);
-				if (msg.remaining() > 0) {
-					spdlog::warn("[Extractor] MAP_MOVE_EAST: {} bytes left unread", msg.remaining());
-				}
-				break;
+		case ServerOpcode::SERVER_MAP_MOVE_EAST:
+			extractGetMapMoveEast(msg);
+			if (msg.remaining() > 0) {
+				spdlog::warn("[Extractor] MAP_MOVE_EAST: {} bytes left unread", msg.remaining());
+			}
+			break;
 
-			case ServerOpcode::SERVER_MAP_MOVE_WEST:
-				extractGetMapMoveWest(msg);
-				if (msg.remaining() > 0) {
-					spdlog::warn("[Extractor] MAP_MOVE_WEST: {} bytes left unread", msg.remaining());
-				}
-				break;
+		case ServerOpcode::SERVER_MAP_MOVE_WEST:
+			extractGetMapMoveWest(msg);
+			if (msg.remaining() > 0) {
+				spdlog::warn("[Extractor] MAP_MOVE_WEST: {} bytes left unread", msg.remaining());
+			}
+			break;
 
-			// ============================================================
-			// MUDANCA DE ANDAR (subir/descer escadas)
-			// ============================================================
-			case ServerOpcode::SERVER_FLOOR_CHANGE_UP:
-				extractGetFloorChangeUp(msg);
-				if (msg.remaining() > 0) {
-					spdlog::warn("[Extractor] FLOOR_CHANGE_UP: {} bytes left unread", msg.remaining());
-				}
-				break;
+		// ============================================================
+		// MUDANCA DE ANDAR (subir/descer escadas)
+		// ============================================================
+		case ServerOpcode::SERVER_FLOOR_CHANGE_UP:
+			extractGetFloorChangeUp(msg);
+			if (msg.remaining() > 0) {
+				spdlog::warn("[Extractor] FLOOR_CHANGE_UP: {} bytes left unread", msg.remaining());
+			}
+			break;
 
-			case ServerOpcode::SERVER_FLOOR_CHANGE_DOWN:
-				extractGetFloorChangeDown(msg);
-				if (msg.remaining() > 0) {
-					spdlog::warn("[Extractor] FLOOR_CHANGE_DOWN: {} bytes left unread", msg.remaining());
-				}
-				break;
+		case ServerOpcode::SERVER_FLOOR_CHANGE_DOWN:
+			extractGetFloorChangeDown(msg);
+			if (msg.remaining() > 0) {
+				spdlog::warn("[Extractor] FLOOR_CHANGE_DOWN: {} bytes left unread", msg.remaining());
+			}
+			break;
 
 			// ============================================================
 			// PACOTES DE ATUALIZACAO DE TILE
@@ -1427,79 +1342,76 @@ void Extractor::processServerPacket(const std::vector<uint8_t>& data) {
 			// A correcao esta em extractGetTileUpdateThing()
 			// ============================================================
 
-			case ServerOpcode::SERVER_TILE_ADD_THING:
-				// ADICIONA um novo objeto no mapa
-				extractGetTileAddThing(msg);
-				if (msg.remaining() > 0) {
-					spdlog::warn("[Extractor] CREATE_ON_MAP: {} bytes left unread", msg.remaining());
-				}
-				break;
+		case ServerOpcode::SERVER_TILE_ADD_THING:
+			// ADICIONA um novo objeto no mapa
+			extractGetTileAddThing(msg);
+			if (msg.remaining() > 0) {
+				spdlog::warn("[Extractor] CREATE_ON_MAP: {} bytes left unread", msg.remaining());
+			}
+			break;
 
-			case ServerOpcode::SERVER_TILE_UPDATE_THING:
-				// SUBSTITUI um objeto existente (FIX: agora usa replaceObject!)
-				extractGetTileUpdateThing(msg);
-				if (msg.remaining() > 0) {
-					spdlog::warn("[Extractor] TILE_UPDATE_THING: {} bytes left unread", msg.remaining());
-				}
-				break;
+		case ServerOpcode::SERVER_TILE_UPDATE_THING:
+			// SUBSTITUI um objeto existente (FIX: agora usa replaceObject!)
+			extractGetTileUpdateThing(msg);
+			if (msg.remaining() > 0) {
+				spdlog::warn("[Extractor] TILE_UPDATE_THING: {} bytes left unread", msg.remaining());
+			}
+			break;
 
-			case ServerOpcode::SERVER_TILE_REMOVE_THING:
-				// REMOVE um objeto do mapa
-				extractGetTileRemoveThing(msg);
-				if (msg.remaining() > 0) {
-					spdlog::warn("[Extractor] TILE_REMOVE_THING: {} bytes left unread", msg.remaining());
-				}
-				break;
+		case ServerOpcode::SERVER_TILE_REMOVE_THING:
+			// REMOVE um objeto do mapa
+			extractGetTileRemoveThing(msg);
+			if (msg.remaining() > 0) {
+				spdlog::warn("[Extractor] TILE_REMOVE_THING: {} bytes left unread", msg.remaining());
+			}
+			break;
 
-			case ServerOpcode::SERVER_MOVE_CREATURE:
-				// Move uma criatura de uma posicao para outra
-				extractServerSendMoveCreature(msg);
-				if (msg.remaining() > 0) {
-					spdlog::warn("[Extractor] MOVE_CREATURE: {} bytes left unread", msg.remaining());
-				}
-				break;
+		case ServerOpcode::SERVER_MOVE_CREATURE:
+			// Move uma criatura de uma posicao para outra
+			extractServerSendMoveCreature(msg);
+			if (msg.remaining() > 0) {
+				spdlog::warn("[Extractor] MOVE_CREATURE: {} bytes left unread", msg.remaining());
+			}
+			break;
 
-			// ============================================================
-			// RASTREADOR DE KILLS (loot dos monstros mortos)
-			// ============================================================
-			case ServerOpcode::SERVER_KILL_TRACKER:
-				extractServerSendKillTracker(msg);
-				break;
+		// ============================================================
+		// RASTREADOR DE KILLS (loot dos monstros mortos)
+		// ============================================================
+		case ServerOpcode::SERVER_KILL_TRACKER:
+			extractServerSendKillTracker(msg);
+			break;
 
-			// ============================================================
-			// FALA (falas de NPCs e criaturas)
-			// ============================================================
-			case ServerOpcode::SERVER_TALK:
-				extractServerTalk(msg);
-				break;
+		// ============================================================
+		// FALA (falas de NPCs e criaturas)
+		// ============================================================
+		case ServerOpcode::SERVER_TALK:
+			extractServerTalk(msg);
+			break;
 
-			// ============================================================
-			// QUESTS (quest log, missoes e tracker)
-			// ============================================================
-			case ServerOpcode::SERVER_QUEST_LIST:
-				extractServerSendQuestList(msg);
-				break;
+		// ============================================================
+		// QUESTS (quest log, missoes e tracker)
+		// ============================================================
+		case ServerOpcode::SERVER_QUEST_LIST:
+			extractServerSendQuestList(msg);
+			break;
 
-			case ServerOpcode::SERVER_QUEST_LINE:
-				extractServerSendQuestLine(msg);
-				break;
+		case ServerOpcode::SERVER_QUEST_LINE:
+			extractServerSendQuestLine(msg);
+			break;
 
-			case ServerOpcode::SERVER_QUEST_TRACKER:
-				extractServerSendQuestTracker(msg);
-				break;
+		case ServerOpcode::SERVER_QUEST_TRACKER:
+			extractServerSendQuestTracker(msg);
+			break;
 
-			// ============================================================
-			// OUTROS OPCODES (nao processados no momento)
-			// ============================================================
-			default:
-				// Log apenas das primeiras ocorrencias para reduzir ruido
-				if (m_opcodeCount[opcode] <= 3) {
-					spdlog::debug(
-						"[Extractor] Unhandled opcode: 0x{:02X} ({})",
-						opcode, static_cast<int>(opcode)
-					);
-				}
-				break;
+		// ============================================================
+		// OUTROS OPCODES (nao processados no momento)
+		// ============================================================
+		default:
+			// Log apenas das primeiras ocorrencias para reduzir ruido
+			if (m_opcodeCount[opcode] <= 3) {
+				spdlog::debug("[Extractor] Unhandled opcode: 0x{:02X} ({})", opcode, static_cast<int>(opcode));
+			}
+			break;
 		}
 
 	} catch (const std::exception& e) {
@@ -1533,7 +1445,7 @@ void Extractor::processServerPacket(const std::vector<uint8_t>& data) {
  */
 void Extractor::processClientPacket(const std::vector<uint8_t>& data) {
 	// Cliente -> Servidor: nao processado no momento
-	(void)data; // Evita aviso de parametro nao usado
+	(void)data;  // Evita aviso de parametro nao usado
 }
 
-} // namespace ttrace::extractor
+}  // namespace ttrace::extractor
