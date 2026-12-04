@@ -24,7 +24,7 @@ BEGIN
             VALUE "FileDescription",  "TibiaTrace - Packet Analyzer & Protocol Inspector"
             VALUE "FileVersion",      "1.0.8.0"
             VALUE "InternalName",     "TibiaTrace"
-            VALUE "LegalCopyright",   "Copyright (c) 2026 luanluciano93. All rights reserved."
+            VALUE "LegalCopyright",   "Copyright (c) 2026 luanluciano93. Licensed under the GNU GPL v3.0."
             VALUE "OriginalFilename", "TibiaTrace.exe"
             VALUE "ProductName",      "TibiaTrace"
             VALUE "ProductVersion",   "1.0.8.0"
