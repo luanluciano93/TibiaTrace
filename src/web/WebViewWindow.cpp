@@ -11,10 +11,12 @@
 
 #include <shellapi.h>
 
-// WebView2 + WIL
-#include <WebView2.h>
+// WebView2 + WIL (a ordem importa: WebView2.h precisa vir depois de wrl.h)
+// clang-format off
 #include <wil/com.h>
 #include <wrl.h>
+#include <WebView2.h>
+// clang-format on
 
 namespace ttrace::web {
 
