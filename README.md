@@ -8,6 +8,15 @@ Ferramenta de análise de protocolo do Tibia escrita em C++23. Funciona como pro
 
 ---
 
+## Download
+
+Baixe a versão pronta na [página de Releases](https://github.com/luanluciano93/TibiaTrace/releases/latest):
+
+- **Windows x64**: `TibiaTrace-vX.Y.Z-windows-x64.zip` - extraia e execute `TibiaTrace.exe`. Requer o WebView2 Runtime (já vem no Windows 11).
+- **Linux x64**: `TibiaTrace-vX.Y.Z-linux-x64.tar.gz` - compilado no Ubuntu 24.04 (requer glibc 2.39 ou mais nova). Extraia, execute `./TibiaTrace` e abra `http://127.0.0.1:8090` no navegador.
+
+Para compilar a partir do código, veja [Compilação](#compilação).
+
 ## Como Funciona
 
 ```
@@ -147,7 +156,7 @@ set VCPKG_ROOT=%cd%\vcpkg
 cmake --preset x64-release
 cmake --build --preset x64-release
 
-# Executável: build/x64-release/TibiaTrace.exe
+# Executável: out/build/x64-release/TibiaTrace.exe
 ```
 
 #### Linux (Ubuntu 24.04+ / Debian)

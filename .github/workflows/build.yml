@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -58,10 +59,12 @@ jobs:
             os: ubuntu-24.04
             preset: linux-release
             out: build/linux-release
+            exe: ''
           - name: Windows (MSVC, Release)
             os: windows-2025
             preset: x64-release
             out: out/build/x64-release
+            exe: .exe
 
     steps:
       - name: Checkout
@@ -108,14 +111,53 @@ jobs:
           cmake --build --preset ${{ matrix.preset }} || exit /b 1
           ctest --preset ${{ matrix.preset }} || exit /b 1
 
-      - name: Publicar binário como artefato
+      # Pacote pronto para uso: executável + frontend/ + data/ (é o que vai para a release)
+      - name: Montar pacote
+        shell: bash
+        run: |
+          mkdir -p dist/TibiaTrace
+          cp "${{ matrix.out }}/TibiaTrace${{ matrix.exe }}" dist/TibiaTrace/
+          cp -r "${{ matrix.out }}/frontend" dist/TibiaTrace/frontend
+          cp -r data dist/TibiaTrace/data
+          cp LICENSE README.md dist/TibiaTrace/
+
+      - name: Publicar pacote como artefato
         uses: actions/upload-artifact@v7
         with:
           name: TibiaTrace-${{ runner.os }}
-          path: |
-            ${{ matrix.out }}/TibiaTrace
-            ${{ matrix.out }}/TibiaTrace.exe
-            ${{ matrix.out }}/frontend
-            ${{ matrix.out }}/data
+          path: dist/TibiaTrace
           if-no-files-found: error
           retention-days: 14
+
+  # Só roda em tags vX.Y.Z: junta os pacotes das duas plataformas e publica a release
+  release:
+    name: Publicar release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [format, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Baixar pacotes
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+
+      - name: Compactar
+        working-directory: dist
+        run: |
+          tag="$GITHUB_REF_NAME"
+          mv TibiaTrace-Linux "TibiaTrace-$tag-linux-x64"
+          mv TibiaTrace-Windows "TibiaTrace-$tag-windows-x64"
+          # O artefato não preserva a permissão de execução
+          chmod +x "TibiaTrace-$tag-linux-x64/TibiaTrace"
+          tar -czf "TibiaTrace-$tag-linux-x64.tar.gz" "TibiaTrace-$tag-linux-x64"
+          zip -qr "TibiaTrace-$tag-windows-x64.zip" "TibiaTrace-$tag-windows-x64"
+          sha256sum TibiaTrace-*.tar.gz TibiaTrace-*.zip > SHA256SUMS.txt
+          ls -la
+
+      - name: Criar release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "TibiaTrace $GITHUB_REF_NAME" --generate-notes TibiaTrace-*.tar.gz TibiaTrace-*.zip SHA256SUMS.txt
