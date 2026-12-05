@@ -371,6 +371,8 @@ Esta ferramenta é destinada **exclusivamente para fins educacionais e de pesqui
 
 O uso indevido pode resultar em banimentos permanentes ou consequências legais.
 
+O TibiaTrace é um projeto independente, sem qualquer afiliação, patrocínio ou aprovação da CipSoft GmbH. Tibia é marca registrada da CipSoft GmbH; o nome é usado aqui apenas para identificar o jogo com o qual a ferramenta é compatível.
+
 ## Licença
 
 Distribuído sob a licença [GNU GPL v3.0](LICENSE).
