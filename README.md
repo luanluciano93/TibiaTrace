@@ -44,7 +44,7 @@ Cliente Tibia ──TCP──> TibiaTrace:proxy ──TCP──> Servidor de Jog
 | Categoria | Descrição |
 |-----------|-----------|
 | **Proxy** | Login HTTP + TCP bidirecional, RSA 1024-bit, XTEA 32 rounds, zlib |
-| **Parsing** | ~195 opcodes servidor, ~177 opcodes cliente, parseamento binário completo |
+| **Parsing** | Pacotes do servidor e do cliente interpretados campo a campo, parseamento binário completo |
 | **Dashboard** | GUI nativa (WebView2), streaming SSE, filtros, hex dump, log do sistema |
 | **Packet Sender** | Injeção de pacotes customizados com construtor visual de campos |
 | **Gravação** | Formato binário `.oxr` com replay de sessão |
