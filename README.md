@@ -257,10 +257,20 @@ O script cria `client.preTrace` antes da primeira aplicação.
 — reaplique o patch após cada update. **Não abra pelo launcher** durante o uso do
 TibiaTrace; execute o binário `client` diretamente.
 
-**OTClient** (alternativa) — basta editar `config.lua` ou `init.lua`, sem patch:
+**OTClient** (alternativa) — não precisa de patch. Use o login HTTP apontando para o
+TibiaTrace na porta 8888, pela tela de login (host `127.0.0.1`, porta `8888`, opção de
+login HTTP marcada) ou pelo `Servers_init` do `init.lua` (OTClient Redemption):
 ```lua
-loginServerUrl = "http://127.0.0.1:8888/login.php"
+["http://127.0.0.1/login.php"] = {
+    port = 8888,
+    protocol = 1412, -- versão do seu cliente
+    httpLogin = true,
+    useAuthenticator = false
+},
 ```
+Com `httpLogin = true`, o OTClient tenta HTTPS e, se falhar, usa HTTP, que é o que o
+proxy atende. Só o login HTTP é suportado: servidores que usam apenas o login TCP
+antigo (porta 7171) não funcionam com o TibiaTrace.
 
 ### 2. Executar
 
