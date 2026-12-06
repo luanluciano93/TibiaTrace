@@ -44,13 +44,13 @@ Cliente Tibia ──TCP──> TibiaTrace:proxy ──TCP──> Servidor de Jog
 | Categoria | Descrição |
 |-----------|-----------|
 | **Proxy** | Login HTTP + TCP bidirecional, RSA 1024-bit, XTEA 32 rounds, zlib |
-| **Parsing** | ~195 opcodes servidor, ~177 opcodes cliente, parseamento binário completo |
+| **Parsing** | Pacotes do servidor e do cliente interpretados campo a campo, parseamento binário completo |
 | **Dashboard** | GUI nativa (WebView2), streaming SSE, filtros, hex dump, log do sistema |
 | **Packet Sender** | Injeção de pacotes customizados com construtor visual de campos |
 | **Gravação** | Formato binário `.oxr` com replay de sessão |
 | **Extração** | Items, monstros, NPCs, mapa OTBM, quests, sons, definições protobuf |
 | **Assets** | Parse de `appearances.dat`, `staticdata.dat`, `sounds.dat`, `map.dat` |
-| **Compatibilidade** | Parsers auditados para Canary/TFS; chaves RSA da CipSoft (Real Tibia) e custom suportadas para descriptografia |
+| **Compatibilidade** | Cliente 14.05 ou mais novo; parsers auditados para Canary/TFS; chaves RSA da CipSoft (Real Tibia) e custom suportadas para descriptografia |
 
 ## Ferramentas
 
@@ -257,10 +257,20 @@ O script cria `client.preTrace` antes da primeira aplicação.
 — reaplique o patch após cada update. **Não abra pelo launcher** durante o uso do
 TibiaTrace; execute o binário `client` diretamente.
 
-**OTClient** (alternativa) — basta editar `config.lua` ou `init.lua`, sem patch:
+**OTClient** (alternativa) — não precisa de patch. Use o login HTTP apontando para o
+TibiaTrace na porta 8888, pela tela de login (host `127.0.0.1`, porta `8888`, opção de
+login HTTP marcada) ou pelo `Servers_init` do `init.lua` (OTClient Redemption):
 ```lua
-loginServerUrl = "http://127.0.0.1:8888/login.php"
+["http://127.0.0.1/login.php"] = {
+    port = 8888,
+    protocol = 1524, -- versão do seu cliente (14.05 ou mais nova)
+    httpLogin = true,
+    useAuthenticator = false
+},
 ```
+Com `httpLogin = true`, o OTClient tenta HTTPS e, se falhar, usa HTTP, que é o que o
+proxy atende. Só o login HTTP é suportado: servidores que usam apenas o login TCP
+antigo (porta 7171) não funcionam com o TibiaTrace.
 
 ### 2. Executar
 
