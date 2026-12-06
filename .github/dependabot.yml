@@ -1,10 +1,13 @@
 version: 2
 updates:
-  # Actions usadas nos workflows
+  # Actions usadas nos workflows (todas as atualizações da semana num PR só)
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
 
   # Dependências C++ declaradas no vcpkg.json (atualiza o builtin-baseline)
   - package-ecosystem: vcpkg
