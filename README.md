@@ -1,5 +1,13 @@
 # TibiaTrace 1.0.8
 
+[![Build](https://github.com/luanluciano93/TibiaTrace/actions/workflows/build.yml/badge.svg)](https://github.com/luanluciano93/TibiaTrace/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/luanluciano93/TibiaTrace?sort=semver)](https://github.com/luanluciano93/TibiaTrace/releases/latest)
+[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue.svg)](LICENSE)
+[![C++23](https://img.shields.io/badge/C%2B%2B-23-00599C.svg)](https://en.cppreference.com/w/cpp/23)
+[![Downloads](https://img.shields.io/github/downloads/luanluciano93/TibiaTrace/total)](https://github.com/luanluciano93/TibiaTrace/releases)
+
+**Português** | [English](README.en.md)
+
 Ferramenta de análise de protocolo do Tibia escrita em C++23. Funciona como proxy transparente entre o cliente Tibia (CipSoft Real Tibia ou OTClient) e o servidor, interceptando e descriptografando toda a comunicação em tempo real.
 
 > **Documentação completa do projeto:**
