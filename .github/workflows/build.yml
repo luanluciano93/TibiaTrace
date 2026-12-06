@@ -16,6 +16,23 @@ permissions:
   contents: read
 
 jobs:
+  # A versão aparece em vários arquivos (CMake, vcpkg, READMEs, .rc): todos têm que
+  # bater entre si e, numa release, com a tag.
+  version:
+    name: Versão consistente
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Conferir versão
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            python3 scripts/check_version.py --tag "$GITHUB_REF_NAME"
+          else
+            python3 scripts/check_version.py
+          fi
+
   format:
     name: Formatação (clang-format)
     runs-on: ubuntu-24.04
@@ -119,7 +136,7 @@ jobs:
           cp "${{ matrix.out }}/TibiaTrace${{ matrix.exe }}" dist/TibiaTrace/
           cp -r "${{ matrix.out }}/frontend" dist/TibiaTrace/frontend
           cp -r data dist/TibiaTrace/data
-          cp LICENSE README.md dist/TibiaTrace/
+          cp LICENSE README.md README.en.md dist/TibiaTrace/
 
       - name: Publicar pacote como artefato
         uses: actions/upload-artifact@v7
@@ -133,7 +150,7 @@ jobs:
   release:
     name: Publicar release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [format, build]
+    needs: [version, format, build]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

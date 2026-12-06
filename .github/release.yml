@@ -1,0 +1,24 @@
+# Organiza as notas geradas automaticamente na release (--generate-notes)
+# em seções, pelas labels dos PRs. PR sem label cai em "Outras mudanças".
+changelog:
+  exclude:
+    labels:
+      - duplicate
+      - invalid
+      - wontfix
+  categories:
+    - title: Novidades
+      labels:
+        - enhancement
+    - title: Correções
+      labels:
+        - bug
+    - title: Documentação
+      labels:
+        - documentation
+    - title: Dependências
+      labels:
+        - dependencies
+    - title: Outras mudanças
+      labels:
+        - '*'
