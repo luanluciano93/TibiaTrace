@@ -50,7 +50,7 @@ Cliente Tibia ──TCP──> TibiaTrace:proxy ──TCP──> Servidor de Jog
 | **Gravação** | Formato binário `.oxr` com replay de sessão |
 | **Extração** | Items, monstros, NPCs, mapa OTBM, quests, sons, definições protobuf |
 | **Assets** | Parse de `appearances.dat`, `staticdata.dat`, `sounds.dat`, `map.dat` |
-| **Compatibilidade** | Parsers auditados para Canary/TFS; chaves RSA da CipSoft (Real Tibia) e custom suportadas para descriptografia |
+| **Compatibilidade** | Cliente 14.05 ou mais novo; parsers auditados para Canary/TFS; chaves RSA da CipSoft (Real Tibia) e custom suportadas para descriptografia |
 
 ## Ferramentas
 
@@ -263,7 +263,7 @@ login HTTP marcada) ou pelo `Servers_init` do `init.lua` (OTClient Redemption):
 ```lua
 ["http://127.0.0.1/login.php"] = {
     port = 8888,
-    protocol = 1412, -- versão do seu cliente
+    protocol = 1524, -- versão do seu cliente (14.05 ou mais nova)
     httpLogin = true,
     useAuthenticator = false
 },
