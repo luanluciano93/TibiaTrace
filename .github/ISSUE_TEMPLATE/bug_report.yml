@@ -11,7 +11,7 @@ body:
     id: versao
     attributes:
       label: Versão do TibiaTrace
-      placeholder: "1.0.8"
+      placeholder: "X.Y.Z (aparece no topo do dashboard)"
     validations:
       required: true
   - type: dropdown

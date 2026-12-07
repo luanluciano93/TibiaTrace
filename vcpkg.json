@@ -1,6 +1,6 @@
 {
   "name": "tibiatrace",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "builtin-baseline": "20cea6e1fcc975e6c3cc4dc406b8030e12bcbe31",
   "dependencies": [
     {
