@@ -230,8 +230,8 @@ void WebServer::readRequest(std::shared_ptr<asio::ip::tcp::socket> socket, std::
 				                       size_t toRead = contentLength - bodyData->size();
 				                       auto extraBuf = std::make_shared<std::vector<char>>(toRead);
 				                       asio::async_read(*socket, asio::buffer(*extraBuf),
-				                                        [this, socket, method, path, headers, bodyData,
-				                                         extraBuf](const std::error_code& ec2, size_t /*bytes*/) {
+															                  [this, socket, method, path, headers, bodyData,
+															                   extraBuf](const std::error_code& ec2, size_t /*bytes*/) {
 					                                        if (ec2)
 						                                        return;
 					                                        bodyData->append(extraBuf->begin(), extraBuf->end());

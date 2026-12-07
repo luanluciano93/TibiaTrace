@@ -20,7 +20,7 @@ jobs:
   # bater entre si e, numa release, com a tag.
   version:
     name: Versão consistente
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -35,14 +35,14 @@ jobs:
 
   format:
     name: Formatação (clang-format)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
       # Versão fixa: versões diferentes do clang-format formatam de jeitos diferentes
       - name: Instalar clang-format
-        run: pipx install clang-format==19.1.7
+        run: pipx install clang-format==23.1.5
 
       # Formata e compara: se algo mudar, mostra o diff e publica o patch como artefato
       - name: Verificar formatação
@@ -73,6 +73,8 @@ jobs:
       matrix:
         include:
           - name: Linux (GCC, Release)
+            # Fica no 24.04 de propósito: o binário da release herda a glibc do runner,
+            # e o README promete que ele roda com glibc 2.39 (Ubuntu 24.04) ou mais nova.
             os: ubuntu-24.04
             preset: linux-release
             out: build/linux-release
@@ -101,6 +103,21 @@ jobs:
           echo "VCPKG_ROOT=$VCPKG_INSTALLATION_ROOT" >> "$GITHUB_ENV"
           echo "VCPKG_DEFAULT_BINARY_CACHE=$RUNNER_TEMP/vcpkg-cache" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/vcpkg-cache"
+
+      # O vcpkg do runner costuma estar atrás da baseline do vcpkg.json. Coloca ele
+      # exatamente na baseline (scripts e ports da mesma versão) e recompila a ferramenta.
+      - name: Alinhar vcpkg com a baseline
+        shell: bash
+        run: |
+          baseline=$(sed -nE 's/.*"builtin-baseline": *"([0-9a-f]+)".*/\1/p' vcpkg.json)
+          git -C "$VCPKG_ROOT" fetch --quiet origin
+          git -C "$VCPKG_ROOT" -c advice.detachedHead=false checkout --quiet "$baseline"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            "$VCPKG_ROOT/bootstrap-vcpkg.bat" -disableMetrics
+          else
+            "$VCPKG_ROOT/bootstrap-vcpkg.sh" -disableMetrics
+          fi
+          "$VCPKG_ROOT/vcpkg" version | head -n 1
 
       - name: Cache das dependências do vcpkg
         uses: actions/cache@v6
@@ -151,7 +168,7 @@ jobs:
     name: Publicar release
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [version, format, build]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     steps:

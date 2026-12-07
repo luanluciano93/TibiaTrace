@@ -1685,7 +1685,7 @@ std::string startSnifferFromGUI(asio::io_context& io, ttrace::web::WebServer& we
 	// 7) Conectar callback dos parsers ao painel web
 	ttrace::web::g_packetNotifier =
 	    [&webServer](const std::string& direction, uint8_t opcode, const std::string& opcodeName, size_t packetSize,
-	                 const uint8_t* payloadData, size_t payloadLen, const std::string& summary) {
+			             const uint8_t* payloadData, size_t payloadLen, const std::string& summary) {
 		    ttrace::web::PacketInfo info;
 		    info.direction = direction;
 		    info.opcode = opcode;
@@ -1733,15 +1733,15 @@ std::string startSnifferFromGUI(asio::io_context& io, ttrace::web::WebServer& we
 
 		    // Encaminhar eventos de tracker capturados para agregacao no WebServer
 		    if (!ttrace::web::g_capturedExpEvents.empty() || !ttrace::web::g_capturedKillEvents.empty() ||
-		        !ttrace::web::g_capturedImpactEvents.empty() || !ttrace::web::g_capturedSupplyEvents.empty() ||
-		        !ttrace::web::g_capturedLootEvents.empty() || !ttrace::web::g_capturedPartyEvents.empty() ||
-		        !ttrace::web::g_capturedBestiaryEvents.empty() || !ttrace::web::g_capturedPreyEvents.empty() ||
-		        !ttrace::web::g_capturedMarketEvents.empty()) {
+				    !ttrace::web::g_capturedImpactEvents.empty() || !ttrace::web::g_capturedSupplyEvents.empty() ||
+				    !ttrace::web::g_capturedLootEvents.empty() || !ttrace::web::g_capturedPartyEvents.empty() ||
+				    !ttrace::web::g_capturedBestiaryEvents.empty() || !ttrace::web::g_capturedPreyEvents.empty() ||
+				    !ttrace::web::g_capturedMarketEvents.empty()) {
 			    webServer.processTrackerEvents(ttrace::web::g_capturedExpEvents, ttrace::web::g_capturedKillEvents,
-			                                   ttrace::web::g_capturedImpactEvents, ttrace::web::g_capturedSupplyEvents,
-			                                   ttrace::web::g_capturedLootEvents, ttrace::web::g_capturedPartyEvents,
-			                                   ttrace::web::g_capturedBestiaryEvents, ttrace::web::g_capturedPreyEvents,
-			                                   ttrace::web::g_capturedMarketEvents);
+					                               ttrace::web::g_capturedImpactEvents, ttrace::web::g_capturedSupplyEvents,
+					                               ttrace::web::g_capturedLootEvents, ttrace::web::g_capturedPartyEvents,
+					                               ttrace::web::g_capturedBestiaryEvents, ttrace::web::g_capturedPreyEvents,
+					                               ttrace::web::g_capturedMarketEvents);
 			    ttrace::web::clearTrackerCaptures();
 		    }
 
@@ -1766,7 +1766,7 @@ std::string startSnifferFromGUI(asio::io_context& io, ttrace::web::WebServer& we
 		    localtime_r(&timeT, &tm);
 #endif
 		    info.timestamp = std::format("{:02d}:{:02d}:{:02d}.{:03d}", tm.tm_hour, tm.tm_min, tm.tm_sec,
-		                                 static_cast<int>(ms.count()));
+				                             static_cast<int>(ms.count()));
 
 		    webServer.pushPacket(info);
 	    };

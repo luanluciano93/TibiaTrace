@@ -27,7 +27,7 @@
 
 // Nota: o range do magic_enum (0-255) e configurado em pch.hpp antes de incluir magic_enum.hpp
 // Isso permite que o magic_enum reconheca todos os opcodes do Tibia (0x00 - 0xFF)
-#include <magic_enum.hpp>
+#include <magic_enum/magic_enum.hpp>
 
 #include "web/PacketNotifier.hpp"
 
@@ -1879,7 +1879,7 @@ void clientSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 		} else {
 			throw std::runtime_error(
 			    std::format("Unknown CLIENT_SEND_TASK_BOARD taskBoardType: {} (0x{:02X}) - cannot determine packet length",
-			                static_cast<unsigned>(taskBoardType), taskBoardType));
+					            static_cast<unsigned>(taskBoardType), taskBoardType));
 		}
 
 	} catch (const std::exception& e) {

@@ -13,7 +13,7 @@
 #endif
 #include <filesystem>
 #include <fstream>
-#include <magic_enum.hpp>
+#include <magic_enum/magic_enum.hpp>
 #include <set>
 #include <spdlog/spdlog.h>
 #include <vector>

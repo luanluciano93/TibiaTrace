@@ -143,12 +143,13 @@ Analisa o executável do cliente Tibia para extrair definições `.proto` embuti
 | nlohmann-json | Serialização JSON |
 | protobuf | Protocol Buffers |
 | tinyxml2 | Parsing XML |
+| magic-enum | Reflexão de enums (nomes de opcodes nos logs e no dashboard) |
 | catch2 | Testes unitários |
 | abseil | Utilitários Google |
-| webview2 | GUI embutida (apenas Windows) |
+| webview2-sdk | GUI embutida (apenas Windows) |
 | wil | Windows Implementation Library (apenas Windows) |
 
-> No Linux, `webview2` e `wil` não são instalados (declarados como `"platform": "windows"` em `vcpkg.json`). O dashboard é acessado via navegador local em `http://127.0.0.1:8090`.
+> No Linux, `webview2-sdk` e `wil` não são instalados (declarados como `"platform": "windows"` em `vcpkg.json`). O dashboard é acessado via navegador local em `http://127.0.0.1:8090`.
 
 ### Build Rápido
 
@@ -217,7 +218,7 @@ Para compilar sem os testes, configure com `-DTIBIATRACE_BUILD_TESTS=OFF`.
 ### Formatação
 
 O código segue o `.clang-format` da raiz, e o CI recusa código fora do padrão.
-Use o clang-format 19.1.7 (a mesma versão do CI) antes de enviar um PR:
+Use o clang-format na mesma versão do CI (a fixada em `.github/workflows/build.yml`) antes de enviar um PR:
 
 ```bash
 git ls-files 'src/*.cpp' 'src/*.hpp' 'tests/*.cpp' | xargs clang-format -i
@@ -356,7 +357,6 @@ data/
 ├── filters/                    # ItemsIgnore.xml, ItemsReplace.xml
 └── items/                      # items.xml (~86K linhas)
 docs/                           # ARCHITECTURE.md, LOGIN_SEQUENCE.md
-external/magic_enum/            # Reflexão de enums (header-only)
 scripts/                        # patch_cipsoft_client.py
 tests/                          # Testes unitários (Catch2)
 ```

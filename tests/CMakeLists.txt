@@ -17,7 +17,6 @@ add_executable(TibiaTraceTests
 target_include_directories(TibiaTraceTests
   PRIVATE
     ${CMAKE_SOURCE_DIR}/src
-    ${CMAKE_SOURCE_DIR}/external/magic_enum
 )
 
 target_precompile_headers(TibiaTraceTests
@@ -34,6 +33,7 @@ target_link_libraries(TibiaTraceTests
     ZLIB::ZLIB
     nlohmann_json::nlohmann_json
     Threads::Threads
+    magic_enum::magic_enum
 )
 
 if(WIN32)

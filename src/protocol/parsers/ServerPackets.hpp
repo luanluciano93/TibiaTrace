@@ -28,7 +28,7 @@
 
 // Nota: o range do magic_enum (0-255) e configurado em pch.hpp antes de incluir magic_enum.hpp
 // Isso permite que o magic_enum reconheca todos os opcodes do Tibia (0x00 - 0xFF)
-#include <magic_enum.hpp>
+#include <magic_enum/magic_enum.hpp>
 
 #include "web/PacketNotifier.hpp"
 #include "web/TrackerData.hpp"
@@ -2091,7 +2091,7 @@ void serverSendTaskBoard(NetworkMessage& msg, bool printLog = true) {
 		} else {
 			throw std::runtime_error(
 			    std::format("Unknown SERVER_TASK_BOARD taskBoardType: {} (0x{:02X}) - cannot determine packet length",
-			                static_cast<unsigned>(taskBoardType), taskBoardType));
+					            static_cast<unsigned>(taskBoardType), taskBoardType));
 		}
 
 	} catch (const std::exception& e) {
@@ -5299,7 +5299,7 @@ void serverSendTalk(NetworkMessage& msg, bool printLog = true) {
 			// historico, e o caller (parseServerPacket) consuma o resto da mensagem.
 			throw std::runtime_error(
 			    std::format("Unknown SERVER_TALK messageModeByte: 0x{:02X} ({}) - cannot determine packet length",
-			                messageModeByte, static_cast<unsigned>(messageModeByte)));
+					            messageModeByte, static_cast<unsigned>(messageModeByte)));
 		}
 		}
 
@@ -6025,7 +6025,7 @@ void serverSendTaskHuntingData(NetworkMessage& msg, bool printLog = true) {
 		default:
 			throw std::runtime_error(
 			    std::format("Unknown prey/hunting slot state: {} (0x{:02X}) for slot {} - cannot determine packet length",
-			                static_cast<unsigned>(state), state, slotId));
+					            static_cast<unsigned>(state), state, slotId));
 		}
 
 		const uint32_t nextFreeRoll = msg.getU32();

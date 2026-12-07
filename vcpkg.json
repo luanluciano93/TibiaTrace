@@ -1,7 +1,7 @@
 {
   "name": "tibiatrace",
   "version": "1.0.8",
-  "builtin-baseline": "9eec002df1cd109f8f104cd966a763daf9751489",
+  "builtin-baseline": "20cea6e1fcc975e6c3cc4dc406b8030e12bcbe31",
   "dependencies": [
     {
       "name": "asio",
@@ -15,9 +15,10 @@
     "abseil",
     "protobuf",
     "tinyxml2",
+    "magic-enum",
     "catch2",
     {
-      "name": "webview2",
+      "name": "webview2-sdk",
       "platform": "windows"
     },
     {
