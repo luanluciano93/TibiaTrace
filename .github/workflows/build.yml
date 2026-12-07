@@ -106,12 +106,15 @@ jobs:
 
       # O vcpkg do runner costuma estar atrás da baseline do vcpkg.json. Coloca ele
       # exatamente na baseline (scripts e ports da mesma versão) e recompila a ferramenta.
+      # No Linux a imagem do runner muda as permissões dos arquivos do vcpkg, e o git vê
+      # isso como alteração local: por isso o checkout ignora permissões e é forçado
+      # (é uma cópia descartável do vcpkg, nada do projeto).
       - name: Alinhar vcpkg com a baseline
         shell: bash
         run: |
           baseline=$(sed -nE 's/.*"builtin-baseline": *"([0-9a-f]+)".*/\1/p' vcpkg.json)
           git -C "$VCPKG_ROOT" fetch --quiet origin
-          git -C "$VCPKG_ROOT" -c advice.detachedHead=false checkout --quiet "$baseline"
+          git -C "$VCPKG_ROOT" -c core.fileMode=false -c advice.detachedHead=false checkout --quiet --force "$baseline"
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             "$VCPKG_ROOT/bootstrap-vcpkg.bat" -disableMetrics
           else
