@@ -8,7 +8,7 @@ if(NOT DEFINED CMAKE_TOOLCHAIN_FILE AND DEFINED ENV{VCPKG_ROOT})
   message(STATUS "Configurando vcpkg toolchain automaticamente de VCPKG_ROOT")
 endif()
 
-project(TibiaTrace VERSION 1.0.8 LANGUAGES CXX)
+project(TibiaTrace VERSION 1.0.9 LANGUAGES CXX)
 
 # Otimizações de build para compilação mais rápida
 set(CMAKE_UNITY_BUILD OFF)  # Desabilitado por padrão, pode ser ativado se necessário

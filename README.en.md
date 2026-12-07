@@ -1,4 +1,4 @@
-# TibiaTrace 1.0.8
+# TibiaTrace 1.0.9
 
 [![Build](https://github.com/luanluciano93/TibiaTrace/actions/workflows/build.yml/badge.svg)](https://github.com/luanluciano93/TibiaTrace/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/luanluciano93/TibiaTrace?sort=semver)](https://github.com/luanluciano93/TibiaTrace/releases/latest)
@@ -395,4 +395,4 @@ TibiaTrace is an independent project, not affiliated with, sponsored or endorsed
 
 Distributed under the [GNU GPL v3.0](LICENSE) license.
 
-**Version:** 1.0.8
+**Version:** 1.0.9

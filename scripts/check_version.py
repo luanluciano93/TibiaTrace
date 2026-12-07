@@ -6,6 +6,7 @@ A referencia e o CMakeLists.txt; os outros arquivos precisam bater com ele:
   - vcpkg.json                 "version"
   - README.md / README.en.md   titulo e rodape
   - resources/tibiatrace.rc    FILEVERSION, PRODUCTVERSION e as strings
+  - frontend/index.html        selo do topo e tela de configuracao do dashboard
 
 Com --tag, confere tambem se a tag (vX.Y.Z) bate com a versao do codigo.
 
@@ -34,6 +35,8 @@ CHECKS = [
     ("resources/tibiatrace.rc", "PRODUCTVERSION", r"^\s*PRODUCTVERSION\s+(\d+),(\d+),(\d+),0\s*$"),
     ("resources/tibiatrace.rc", "FileVersion", r'"FileVersion",\s*"(\d+)\.(\d+)\.(\d+)\.0"'),
     ("resources/tibiatrace.rc", "ProductVersion", r'"ProductVersion",\s*"(\d+)\.(\d+)\.(\d+)\.0"'),
+    ("frontend/index.html", "selo do topo", r'<span class="version-badge">v(\d+)\.(\d+)\.(\d+)</span>'),
+    ("frontend/index.html", "tela de configuracao", r'<div class="setup-version">TibiaTrace v(\d+)\.(\d+)\.(\d+)</div>'),
 ]
 
 
