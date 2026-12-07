@@ -3,6 +3,9 @@
 #include <cstdint>
 #include <string>
 
+// As faixas globais do magic_enum (MAGIC_ENUM_RANGE_MIN/MAX) vêm do pch.hpp
+#include <magic_enum/magic_enum.hpp>
+
 namespace ttrace::protocol::enums {
 
 enum CreatureInstanceType : uint8_t {
@@ -454,3 +457,13 @@ enum TaskBoardEnums : uint8_t {
 };
 
 }  // namespace ttrace::protocol::enums
+
+// SKILL_NONE (-1) fica fora da faixa global do magic_enum (0 a 255, ver pch.hpp),
+// e a partir da magic_enum 0.10 isso não compila mais: SkillsEnums ganha uma faixa própria.
+namespace magic_enum::customize {
+template <>
+struct enum_range<ttrace::protocol::enums::SkillsEnums> {
+	static constexpr int min = ttrace::protocol::enums::SKILL_NONE;
+	static constexpr int max = ttrace::protocol::enums::SKILL_LEVEL;
+};
+}  // namespace magic_enum::customize

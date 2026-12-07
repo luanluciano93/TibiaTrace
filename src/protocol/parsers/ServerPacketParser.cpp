@@ -333,8 +333,8 @@ size_t parseServerEncryptionXteaPackets(std::vector<uint8_t>& bufferMessage,
 		// o numero correto de bytes.
 		ttrace::utils::common::recordParsedPacket(
 		    {packetIndex + 1, totalOffset, bytesConsumed, opcode,
-		     std::string(magic_enum::enum_name(static_cast<ttrace::protocol::enums::ServerOpcode>(opcode))),
-		     std::vector<uint8_t>(bufferMessage.data() + totalOffset, bufferMessage.data() + totalOffset + bytesConsumed)});
+				 std::string(magic_enum::enum_name(static_cast<ttrace::protocol::enums::ServerOpcode>(opcode))),
+				 std::vector<uint8_t>(bufferMessage.data() + totalOffset, bufferMessage.data() + totalOffset + bytesConsumed)});
 
 		lastSuccessOffset = totalOffset;
 		lastSuccessOpcode = opcode;

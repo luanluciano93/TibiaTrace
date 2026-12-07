@@ -41,7 +41,7 @@
 #define MAGIC_ENUM_RANGE_MAX 255
 #endif
 
-#include <magic_enum.hpp>
+#include <magic_enum/magic_enum.hpp>
 
 // Cabecalhos OpenSSL
 #include <openssl/evp.h>

@@ -52,6 +52,7 @@ find_package(nlohmann_json CONFIG REQUIRED)
 find_package(Threads REQUIRED)
 find_package(absl CONFIG REQUIRED)
 find_package(Protobuf REQUIRED)
+find_package(magic_enum CONFIG REQUIRED)
 
 # WebView2 embedded browser (Windows only)
 if(WIN32)
@@ -159,7 +160,6 @@ endif()
 target_include_directories(${PROJECT_NAME}
   PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_SOURCE_DIR}/external/magic_enum
 )
 
 target_include_directories(${PROJECT_NAME}
@@ -249,6 +249,7 @@ target_link_libraries(${PROJECT_NAME}
     absl::synchronization
     absl::time
     protobuf::libprotobuf
+    magic_enum::magic_enum
 )
 
 if(WIN32)

@@ -569,7 +569,7 @@ size_t parseClientEncryptionXteaPackets(const std::vector<uint8_t>& bufferMessag
 		// Registra este pacote no historico (para diagnostico em caso de falha posterior)
 		ttrace::utils::common::recordParsedPacket(
 		    {packetIndex + 1, totalOffset, bytesConsumed, opcode,
-		     std::string(magic_enum::enum_name(static_cast<ttrace::protocol::enums::ClientOpcode>(opcode)))});
+				 std::string(magic_enum::enum_name(static_cast<ttrace::protocol::enums::ClientOpcode>(opcode)))});
 
 		packetIndex++;
 		totalOffset += bytesConsumed;

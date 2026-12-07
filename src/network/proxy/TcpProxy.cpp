@@ -140,10 +140,10 @@ void TcpProxy::connectClientToGameServer(std::shared_ptr<tcp::socket> clientSock
 	resolver->async_resolve(
 	    serverHost, std::to_string(serverPort),
 	    [this, clientSocket, serverSocket, resolver, clientReadBuffer, serverReadBuffer, session, serverHost,
-	     serverPort](const std::error_code& resolveError, tcp::resolver::results_type results) {
+			 serverPort](const std::error_code& resolveError, tcp::resolver::results_type results) {
 		    if (resolveError) {
 			    spdlog::warn("[TcpProxy::connectClientToGameServer] Failed to resolve {}:{}: {}", serverHost, serverPort,
-			                 resolveError.message());
+					             resolveError.message());
 			    std::error_code error;
 			    clientSocket->shutdown(tcp::socket::shutdown_both, error);
 			    clientSocket->close(error);
@@ -152,11 +152,11 @@ void TcpProxy::connectClientToGameServer(std::shared_ptr<tcp::socket> clientSock
 
 		    // Conecta ao servidor de jogo
 		    asio::async_connect(*serverSocket, results,
-		                        [this, clientSocket, serverSocket, clientReadBuffer, serverReadBuffer,
-		                         session](const std::error_code& connectError, const tcp::endpoint&) {
+				                    [this, clientSocket, serverSocket, clientReadBuffer, serverReadBuffer,
+				                     session](const std::error_code& connectError, const tcp::endpoint&) {
 			                        if (connectError) {
 				                        spdlog::warn("[TcpProxy::connectClientToGameServer] Failed to connect to server: {}",
-				                                     connectError.message());
+																             connectError.message());
 				                        std::error_code error;
 				                        clientSocket->shutdown(tcp::socket::shutdown_both, error);
 				                        clientSocket->close(error);
@@ -261,10 +261,10 @@ void TcpProxy::onClientRead(std::shared_ptr<tcp::socket> clientSocket, std::shar
 			                  [packetToSend](const std::error_code& writeError, size_t bytesWritten) {
 				                  if (writeError) {
 					                  spdlog::warn("[{}] Failed to forward ClientToServer packet: {}", __FUNCTION__,
-					                               writeError.message());
+														             writeError.message());
 				                  } else {
 					                  spdlog::debug("[{}] ClientToServer {} bytes forwarded (MODIFIED - RSA re-encrypted)\n",
-					                                __FUNCTION__, bytesWritten);
+														              __FUNCTION__, bytesWritten);
 				                  }
 			                  });
 		} else if (!session->firstMessageClientToServer) {
@@ -321,7 +321,7 @@ void TcpProxy::onClientRead(std::shared_ptr<tcp::socket> clientSocket, std::shar
 			                  [packetToSend](const std::error_code& writeError, size_t bytesWritten) {
 				                  if (writeError) {
 					                  spdlog::warn("[{}] Failed to forward ClientToServer packet: {}", __FUNCTION__,
-					                               writeError.message());
+														             writeError.message());
 				                  } else {
 					                  spdlog::debug("[{}] ClientToServer {} bytes forwarded (raw)\n", __FUNCTION__, bytesWritten);
 				                  }
@@ -607,7 +607,7 @@ bool TcpProxy::sendRawPacket(const std::string& direction, const std::vector<uin
 					                  spdlog::warn("[TcpProxy::sendRawPacket] Failed to send to {}: {}", direction, ec.message());
 				                  } else {
 					                  spdlog::info("[TcpProxy::sendRawPacket] Successfully sent {} bytes to {}", bytesWritten,
-					                               direction);
+														             direction);
 				                  }
 			                  });
 		});

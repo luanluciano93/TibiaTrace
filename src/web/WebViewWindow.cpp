@@ -86,7 +86,7 @@ static bool initWebView2(HWND hwnd) {
 		                      [hwnd, wUrl](HRESULT result, ICoreWebView2Controller* controller) -> HRESULT {
 			                      if (FAILED(result) || !controller) {
 				                      spdlog::error("[WebView2] Failed to create controller: 0x{:08X}",
-				                                    static_cast<unsigned>(result));
+															              static_cast<unsigned>(result));
 				                      PostMessageW(hwnd, WM_CLOSE, 0, 0);
 				                      return result;
 			                      }
@@ -113,7 +113,7 @@ static bool initWebView2(HWND hwnd) {
 			                      g_webview->add_NavigationCompleted(
 			                          Microsoft::WRL::Callback<ICoreWebView2NavigationCompletedEventHandler>(
 			                              [wUrl](ICoreWebView2* /*sender*/,
-			                                     ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
+																		       ICoreWebView2NavigationCompletedEventArgs* args) -> HRESULT {
 				                              BOOL success = FALSE;
 				                              args->get_IsSuccess(&success);
 				                              if (!success) {

@@ -13,7 +13,7 @@
 #ifndef MAGIC_ENUM_RANGE_MAX
 #define MAGIC_ENUM_RANGE_MAX 255
 #endif
-#include <magic_enum.hpp>
+#include <magic_enum/magic_enum.hpp>
 
 namespace ttrace::protocol::enums {
 

@@ -114,7 +114,7 @@ public:
 	/// Recebe loginUrl, tibiaDir, rsaKeyType, rsaCustomModulus e serverType, retorna string vazia em caso de sucesso ou mensagem de erro.
 	using StartCallback =
 	    std::function<std::string(const std::string& loginUrl, const std::string& tibiaDir, int rsaKeyType,
-	                              const std::string& rsaCustomModulus, const std::string& serverType)>;
+			                          const std::string& rsaCustomModulus, const std::string& serverType)>;
 
 	/// Tipo de callback para execucao de ferramentas.
 	/// Recebe um objeto JSON de configuracao, retorna string vazia em caso de sucesso ou mensagem de erro.
