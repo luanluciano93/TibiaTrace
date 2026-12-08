@@ -7,10 +7,12 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Cancela execuções antigas do mesmo branch/PR quando chega um push novo
+# Em PR, um push novo cancela a execução antiga do mesmo PR (só o último importa).
+# Na main e nas tags cada commit roda até o fim: o grupo inclui o SHA, então uma
+# execução não espera nem cancela outra (antes, um merge cancelava o build do anterior).
 concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: true
+  group: build-${{ github.event_name == 'pull_request' && github.ref || format('{0}-{1}', github.ref, github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
