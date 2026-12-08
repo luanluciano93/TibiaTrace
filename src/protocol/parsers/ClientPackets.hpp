@@ -434,7 +434,7 @@ void clientSendStartOfflineTraining(NetworkMessage& msg, bool printLog = true) {
 }
 
 // CLIENT_CLIENT_VERIFICATION // 0x44 // 68
-// TFS paulistinha: parseClientVerification - usado quando o servidor exige um identificador customizado
+// Usado quando o servidor exige um identificador customizado
 // do client (proteção contra clients não-oficiais). O servidor responde com o identificador customizado
 // do servidor (msg.addByte(0x44); msg.addString(...))
 void clientSendClientVerification(NetworkMessage& msg, bool printLog = true) {
@@ -455,7 +455,7 @@ void clientSendClientVerification(NetworkMessage& msg, bool printLog = true) {
 }
 
 // CLIENT_CONTAINER_FILTERS // 0x75 // 117
-// TFS paulistinha: parseContainerFilters - ordenacao/filtros de containers abertos
+// Ordenacao/filtros de containers abertos
 // Layout: cid(u8) + moveToObtainContainers(u8) + index(u8) + containersFirst(u8)
 //         nestedContainers: condicional - se moveToObtainContainers==1 e index==1, vale 1 (sem byte)
 //         caso contrario, le um u8.
@@ -963,7 +963,6 @@ void clientSendLookCreature(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendQuickLoot(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Referencia: otclient/src/client/protocolgamesend.cpp:1639 (sendQuickLoot)
 		// Layout:
 		//   U8 variant (SOMENTE se version >= 1332)
 		//   Position clickedPos
@@ -1281,7 +1280,6 @@ void clientSendSetTactics(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendAttack(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Referencia: otclient/src/client/protocolgamesend.cpp:638 (sendAttack)
 		// seq so e enviado quando GameAttackSeq esta ativa (version >= 860).
 		const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
 
@@ -1306,7 +1304,6 @@ void clientSendAttack(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendFollow(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Referencia: otclient/src/client/protocolgamesend.cpp:648 (sendFollow)
 		// seq so e enviado quando GameAttackSeq esta ativa (version >= 860).
 		const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
 
@@ -1348,7 +1345,6 @@ void clientSendPartyU32Only(NetworkMessage& msg, bool printLog = true) {
 // CLIENT_SHARE_EXPERIENCE // 0xA8 // 168
 void clientSendShareExperience(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Referencia: otclient/src/client/protocolgamesend.cpp:697 (sendShareExperience)
 		// Layout: U8 active + (se version < 910) U8 extra zero
 		const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
 
@@ -1979,7 +1975,6 @@ void clientSendSaveWheel(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		// 36 slots (WheelSlots_t enum values 1-36)
-		// Ref: Canary player_wheel.cpp:1574 saveSlotPointsOnPressSaveButton
 		static constexpr uint8_t WHEEL_SLOT_COUNT = 36;
 		for (uint8_t slot = 0; slot < WHEEL_SLOT_COUNT; ++slot) {
 			uint16_t slotPoints = msg.getU16();
@@ -1990,7 +1985,6 @@ void clientSendSaveWheel(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		// 4 gem affinities (Green=0, Red=1, Blue=2, Purple=3)
-		// Ref: Canary player_wheel.cpp:1641 WheelGemAffinity_t loop
 		static constexpr const char* GEM_AFFINITY_NAMES[] = {"Green", "Red", "Blue", "Purple"};
 		for (uint8_t i = 0; i < 4; ++i) {
 			uint8_t hasGem = msg.getU8();
@@ -2356,7 +2350,6 @@ void clientSendUpdateExivaOptions(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendApplyImbuement(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Referencia: otclient/src/client/protocolgamesend.cpp:1505 (sendApplyImbuement)
 		// protectionCharm so e enviado quando clientVersion < 1510 (removido no Canary 15.10+)
 		const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
 
@@ -3781,7 +3774,6 @@ void clientSendSubscribeToUpdates(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendTournamentLeaderboard(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Ref: source-beto protocolgame.cpp:1715 parseTournamentLeaderboard
 		uint8_t leaderboardType = msg.getU8();
 
 		if (leaderboardType == 0) {
@@ -3941,7 +3933,6 @@ void clientSendInspectObject(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendInspectPlayer(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Ref: tfs-paulistinha protocolgame.cpp:6713 parseInspectionPlayer
 		// InspectionParseFlag_t: NONE=0, INVITE=1, ASK=2, ALLOW=3, INSPECT=4, REVOKE=5, ALLOW_ALL_INSPECT=6, DISMISS_ALL_INSPECT=7
 		// Nota: tipos 6 (ALLOW_ALL_INSPECT) e 7 (DISMISS_ALL_INSPECT) sao acoes globais
 		// e o cliente NAO envia targetId para eles (payload = apenas 1 byte de type).
@@ -4030,7 +4021,7 @@ void clientSendGetObjectInfo(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendGetTransactionDetails(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Canary protocolgame.cpp:1381 -> case 0xC9: /* update tile */ break; (no-op, reads nothing)
+		// Pacote sem payload: nao ha nada para ler
 		if (printLog) {
 			CyanLog log;
 			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
@@ -4093,7 +4084,7 @@ void clientSendBugReport(NetworkMessage& msg, bool printLog = true) {
 //   u8 param   -> destroy/switch/lock: gemId; reveal: WheelGemQuality_t (Lesser/Regular/Greater); improveGrade: WheelFragmentType_t (Greater/Lesser)
 //   [if action == ImproveGrade] u8 pos
 //
-// Layout TFS paulistinha (data/lib/core/wheelofdestiny/protocol.lua) tem variantes condicionais
+// Servidores mais antigos usam variantes condicionais
 // para destroy/switch/lock baseadas em version >= 1340 (u16 ao inves de u8). Em protocolo Canary
 // moderno (>= 1410) o param e sempre u8 — adotamos a versao moderna.
 //
@@ -4197,7 +4188,7 @@ void clientSendStoreEvent(NetworkMessage& msg, bool printLog = true) {
 void clientSendFeatureEvent(NetworkMessage& msg, bool printLog = true) {
 	try {
 		// Opcode reused across versions:
-		// - source-beto: parseRequestCharmData() - no payload (just requests charm data)
+		// - legacy: no payload (just requests charm data)
 		// - CipSoft newer: CLIENT_FEATURE_EVENT with U8 eventType + event-specific data
 		if (msg.remaining() == 0) {
 			// No payload variant (charm data request)
@@ -4296,7 +4287,6 @@ void clientSendResourceBalance(NetworkMessage& msg, bool printLog = true) {
 void clientSendBlessingsDialog(NetworkMessage& msg, bool printLog = true) {
 	try {
 		// Pacote sem payload - apenas dispara envio da janela de blessings pelo servidor
-		// Ref: Canary protocolgame.cpp:1395 -> sendBlessingWindow() (sem parametros)
 		if (printLog) {
 			CyanLog log;
 			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {}"
@@ -4427,7 +4417,6 @@ void clientSendCharacterTradeConfigAction(NetworkMessage& msg, bool printLog = t
 
 void clientSendPurchaseSorting(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Ref: tfs-paulistinha protocolgame.cpp:1688 parseSortPurchase
 		// Reads 1 byte: boolean flag for sorting enabled/disabled
 		uint8_t enabled = msg.getU8();
 

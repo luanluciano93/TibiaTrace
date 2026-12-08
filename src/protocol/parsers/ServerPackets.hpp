@@ -1308,7 +1308,6 @@ void serverSendBugReport(NetworkMessage& msg, bool printLog = true) {
 // SERVER_LOGIN_CHALLENGE // 0x1F // 31 // REVISADO OTCLIENT E CANARY >=1405
 void serverSendLoginChallenge(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Referencia: otclient/src/client/protocolgameparse.cpp:1330 (parseLoginChallenge)
 		// Layout: u32 timestamp + u8 random + (if version >= 1405) skip 1 byte
 		const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
 
@@ -1334,7 +1333,6 @@ void serverSendLoginChallenge(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendDeath(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Referencia: otclient/src/client/protocolgameparse.cpp:1342 (parseDeath)
 		// Feature gates:
 		//   GameDeathType       >= 1055  (deathType U8)
 		//   GamePenalityOnDeath >= 862   (penalty U8; somente se deathType == DeathRegular == 0)
@@ -2841,7 +2839,6 @@ void serverSendMoveCreature(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_OPEN_CONTAINER // 0x6E // 110
-// Referencia: otclient/src/client/protocolgameparse.cpp:1522 (parseOpenContainer)
 // Feature gates:
 //   >= 1281                    showSearchIcon U8
 //   GameContainerPagination    >= 984   (4 fields: unlocked/hasPages/size/firstIndex)
@@ -3010,7 +3007,6 @@ void serverSendDeleteInContainer(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_BOSSTIARY_INFO // 0x73 // 115
-// Referencia: otclient/src/client/protocolgameparse.cpp:1615 (parseBosstiaryInfo)
 // Feature gates:
 //   GameBosstiary                >= 1290  (opcode so e recebido neste range)
 //   GameBosstiaryTracker         >= 1320  (isTracked U8 final por boss)
@@ -3327,7 +3323,6 @@ void serverSendInventoryDelete(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_OPEN_NPC_TRADE // 0x7A // 122
-// Referencia: otclient/src/client/protocolgameparse.cpp:1674 (parseOpenNpcTrade)
 // Feature gates:
 //   GameNameOnNpcTrade >= 910  (npcName string)
 //   >= 1281            currency U16 + currencyName string
@@ -3384,7 +3379,6 @@ void serverSendOpenNpcTrade(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_PLAYER_GOODS // 0x7B // 123
-// Referencia: otclient/src/client/protocolgameparse.cpp:1706 (parsePlayerGoods)
 // Feature gates:
 //   < 1281                        money U64 (GameDoublePlayerGoodsMoney >=972) ou U32
 //   (em >= 1281 nao ha campo money — usa resource balance)
@@ -3548,7 +3542,7 @@ void serverSendMagicEffect(NetworkMessage& msg, bool printLog = true) {
 
 		Position pos = msg.getPosition();
 
-		// Constantes de efeito magico (de canary server_definitions.hpp)
+		// Constantes de efeito magico
 		constexpr uint8_t MAGIC_EFFECTS_END_LOOP = 0;
 		constexpr uint8_t MAGIC_EFFECTS_DELTA = 1;
 		constexpr uint8_t MAGIC_EFFECTS_DELAY = 2;
@@ -4222,7 +4216,6 @@ void serverSendCreatureOutfit(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_CREATURE_SPEED // 0x8F // 143
-// Referencia: otclient/src/client/protocolgameparse.cpp:2297 (parseCreatureSpeed)
 // baseSpeed U16: somente se version >= 1059
 void serverSendCreatureSpeed(NetworkMessage& msg, bool printLog = true) {
 	try {
@@ -4303,8 +4296,7 @@ void serverSendCreatureWalkthrough(NetworkMessage& msg, bool printLog = true) {
 	}
 }
 
-// SERVER_CREATURE_SQUARE // 0x93 // 147 (parseCreaturesMark em otclient)
-// Referencia: otclient/src/client/protocolgameparse.cpp:3671 (parseCreaturesMark)
+// SERVER_CREATURE_SQUARE // 0x93 // 147
 // Layout:
 //   U32 creatureId
 //   U8  isPermanent (somente se version >= 1076; em legacy e sempre false/ausente)
@@ -4376,7 +4368,6 @@ void serverSendCreatureType(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_EDIT_TEXT // 0x96 // 150
-// Referencia: otclient/src/client/protocolgameparse.cpp:2357 (parseEditText)
 // Layout:
 //   U32 windowId
 //   itemId: getItem (version >= 1010) OU U16 itemId (legacy)
@@ -4657,7 +4648,6 @@ void serverSendPreset(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_PREMIUM_TRIGGER // 0x9E // 158
-// Referencia: otclient/src/client/protocolgameparse.cpp:2396 (parsePremiumTrigger)
 // Layout: U8 triggerCount + N x U8 triggers + (se version <= 1096) U8 extra
 void serverSendPremiumTrigger(NetworkMessage& msg, bool printLog = true) {
 	try {
@@ -4691,7 +4681,6 @@ void serverSendPremiumTrigger(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendPlayerDataBasic(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Referencia: otclient/src/client/protocolgameparse.cpp:2410 (parsePlayerInfo)
 		// Feature gates:
 		//   GamePremiumExpiration: version >= 1038 (expiration u32)
 		//   GamePrey:              version >= 1100 (preyEnabled u8)
@@ -4754,7 +4743,6 @@ void serverSendPlayerDataBasic(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_PLAYER_STATS // 0xA0 // 160
-// Referencia: otclient/src/client/protocolgameparse.cpp:2444 (parsePlayerStats)
 // Feature gates (enabled at version >=):
 //   GameDoubleHealth          >= 1300 (health/mana/manaShield U32 vs U16)
 //   GameDoubleFreeCapacity    >= 840  (freeCapacity U32 vs U16)
@@ -4872,7 +4860,6 @@ void serverSendPlayerStats(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_PLAYER_SKILLS // 0xA1 // 161
-// Referencia: otclient/src/client/protocolgameparse.cpp:2535 (parsePlayerSkills)
 // Feature gates:
 //   >= 1281           magic level block (u16 x3 + u16 percent /100)
 //   GameDoubleSkills  >= 1035  (skill level U16 vs U8)
@@ -5021,8 +5008,7 @@ void serverSendPlayerSkills(NetworkMessage& msg, bool printLog = true) {
 	}
 }
 
-// SERVER_PLAYER_FLAGS // 0xA2 // 162 (parsePlayerState em otclient)
-// Referencia: otclient/src/client/protocolgameparse.cpp:2663 (parsePlayerState)
+// SERVER_PLAYER_FLAGS // 0xA2 // 162
 // Feature gates (enabled at version >=):
 //   >= 1405: states como U64
 //   >= 1281 && < 1405: states como U32
@@ -5192,7 +5178,6 @@ void serverSendRestingAreaState(NetworkMessage& msg, bool printLog = true) {
 
 // SERVER_TALK // 0xAA // 170 // REVISADO VERSION 1511
 // SERVER_TALK // 0xAA // 170
-// Referencia: otclient/src/client/protocolgameparse.cpp:2716 (parseTalk)
 // Feature gates:
 //   GameMessageStatements >= 770  (statement U32)
 //   >= 1281 && statement > 0      (suffix U8, apos nome)
@@ -5242,7 +5227,7 @@ void serverSendTalk(NetworkMessage& msg, bool printLog = true) {
 		case SpeakClasses::TALKTYPE_MONSTER_SAY:
 		case SpeakClasses::TALKTYPE_MONSTER_YELL:
 		case SpeakClasses::TALKTYPE_MONSTER_LAST_OLDPROTOCOL:
-		// Modos customizados de OTs (PaulistinhaOT etc) que seguem o mesmo
+		// Modos customizados de OTs que seguem o mesmo
 		// layout Position + text. Adicionar aqui novos opcodes conforme
 		// aparecerem no log "Unknown SERVER_TALK messageModeByte: 0xXX".
 		case SpeakClasses::TALKTYPE_CUSTOM_52: {
@@ -5499,8 +5484,8 @@ void serverSendExperienceTracker(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_GOLDEN_OUTFIT_MEMORIAL // 0xB0 // 176
-// Custom (TFS paulistinha) — UI do "Golden/Royal Outfit Memorial" (lista de jogadores que pagaram outfit dourado/royal).
-// Layout (data/actions/scripts/Meus/goldenOutfitMemorial.lua):
+// Custom — UI do "Golden/Royal Outfit Memorial" (lista de jogadores que pagaram outfit dourado/royal).
+// Layout:
 //   addByte(0xB0)
 //   addU32 GOLDEN_OUTFIT_PRICE_ARMOR  (basic)
 //   addU32 GOLDEN_OUTFIT_PRICE_HELMET
@@ -5767,7 +5752,6 @@ void serverSendTextMessage(NetworkMessage& msg, bool printLog = true) {
 
 		case 26:  // MESSAGE_EXPERIENCE
 		case 29:  // MESSAGE_EXPERIENCE_OTHERS
-			// Referencia: otclient/src/client/protocolgameparse.cpp:2909 (parseTextMessage MessageExp)
 			// value: U64 em version >= 1332 (GameForgeConvergence era), U32 legacy
 			pos = msg.getPosition();
 			if (static_cast<uint16_t>(msg.getProtocolVersion()) >= 1332) {
@@ -6004,7 +5988,6 @@ void serverSendTaskHuntingData(NetworkMessage& msg, bool printLog = true) {
 			break;
 		}
 		case 5: {  // Completed
-			// Referencia: otclient/src/client/protocolgameparse.cpp:4388 (parseTaskHuntingData PREY_TASK_STATE_COMPLETED)
 			// Em version >= 1285 ha um byte extra 'rarity' apos currentKills
 			const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
 			const uint16_t raceId = msg.getU16();
@@ -6147,7 +6130,6 @@ void serverSendFloorChangeDown(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_LOOT_CONTAINERS // 0xC0 // 192
-// Referencia: otclient/src/client/protocolgameparse.cpp:4410 (parseLootContainers)
 // Layout:
 //   U8 quickLootFallbackToMainContainer
 //   U8 containersCount
@@ -6856,7 +6838,6 @@ void serverSendUpdateImpactTracker(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_SEND_ITEMS_PRICE // 0xCD // 205
-// Referencia: otclient/src/client/protocolgameparse.cpp:4772 (parseItemsPrice)
 // Layout:
 //   U16 priceCount
 //   por item:
@@ -8692,8 +8673,8 @@ void serverSendTutorial(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_TOURNAMENT_LEADERBOARD // 0xC5 // 197
-// Legacy (source beto / tfs paulistinha). Removido no Canary moderno.
-// Layout minimo conhecido (source beto sendTournamentLeaderboard):
+// Legacy. Removido no Canary moderno.
+// Layout minimo conhecido:
 //   addByte(0xC5)
 //   addByte(0)      -- unknown flag
 //   addByte(0x01)   -- "no data available"
@@ -8718,12 +8699,11 @@ void serverSendTournamentLeaderboard(NetworkMessage& msg, bool printLog = true) 
 }
 
 // SERVER_HIRELING_NAME_CHANGE // 0xDB // 219
-// Legacy (source beto / tfs paulistinha). Removido no Canary moderno.
-// Layout (source beto ProtocolGame::sendNameChangeWindow):
+// Legacy. Removido no Canary moderno.
+// Layout:
 //   addByte(0xDB)
-//   add<uint32_t> hirelingId (source beto usa creature->getHirelingID())
-//   add<uint32_t> creatureId (source beto usa creature->getID())
-// Paulistinha chama isso de "sendHirelingName(playerId, creatureId)" com o mesmo layout.
+//   add<uint32_t> hirelingId
+//   add<uint32_t> creatureId
 // Normalmente abre uma janela pro player trocar o nome do hireling.
 void serverSendHirelingNameChange(NetworkMessage& msg, bool printLog = true) {
 	try {
@@ -8964,7 +8944,6 @@ void serverSendDailyRewardCollectionState(NetworkMessage& msg, bool printLog = t
 }
 
 // SERVER_COIN_BALANCE // 0xDF // 223
-// Referencia: otclient/src/client/protocolgameparse.cpp:898 (parseCoinBalance)
 // Layout:
 //   U8 update
 //   se update != 0:
@@ -9669,7 +9648,6 @@ void serverSendQuestList(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_QUEST_LINE // 0xF1 // 241
-// Referencia: otclient/src/client/protocolgameparse.cpp:3506 (parseQuestLine)
 // Layout: U16 questId + U8 missionCount + [U16 missionId (>= 1200) + string name + string desc] loop
 void serverSendQuestLine(NetworkMessage& msg, bool printLog = true) {
 	try {
@@ -10162,7 +10140,6 @@ void serverSendModalDialog(NetworkMessage& msg, bool printLog = true) {
 			}
 		}
 
-		// Referencia: otclient/src/client/protocolgameparse.cpp:3629 (parseModalDialog)
 		// Ordem dos botoes: > 970 escapeButton,enterButton / <= 970 enterButton,escapeButton
 		const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
 		uint8_t escapeButton = 0;

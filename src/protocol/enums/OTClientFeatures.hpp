@@ -14,7 +14,6 @@ namespace ttrace::protocol::enums {
  * Estes IDs de funcionalidade sao enviados por servidores compativeis com OTClient no pacote
  * SERVER_FEATURES (0x43) para indicar quais funcionalidades customizadas opcionais estao habilitadas.
  *
- * Referencia: mehah/otclient src/client/const.h (linhas 438-566)
  * @see https://github.com/mehah/otclient
  */
 enum class OTClientFeature : uint16_t {
