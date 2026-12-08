@@ -24,7 +24,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_PACKET_UNKNOWN = 0x2E,              // 46
 	CLIENT_EXTENDED_OPCODE = 0x32,             // 50
 	CLIENT_PLAYER_TYPING = 0x38,               // 56
-	CLIENT_CLIENT_VERIFICATION = 0x44,         // 68 - Verificacao do client (TFS paulistinha)
+	CLIENT_CLIENT_VERIFICATION = 0x44,         // 68 - Verificacao do client (customizado)
 	CLIENT_TASK_BOARD = 0x5F,                  // 95
 	CLIENT_IMBUEMENT_DURATIONS = 0x60,         // 96 // REVISAO 1511
 	CLIENT_OPEN_WHEEL = 0x61,                  // 97
@@ -48,7 +48,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_TELEPORT = 0x73,                    // 115 - Teleporte de GM
 	CLIENT_START_OFFLINE_TRAINING =
 	    0x74,  // 116 - Iniciar offline training (Canary 15.24) - payload: u8 skillType (0=Fist,1=Club,2=Sword,3=Axe,4=Distance,5=Magic)
-	CLIENT_CONTAINER_FILTERS = 0x75,              // 117 - Filtros/ordenacao de container (TFS paulistinha)
+	CLIENT_CONTAINER_FILTERS = 0x75,              // 117 - Filtros/ordenacao de container (customizado)
 	CLIENT_CHARACTER_TRADE_CONFIG_ACTION = 0x76,  // 118 - Configuracao de troca de personagem
 	CLIENT_EQUIP_ITEM = 0x77,                     // 119 - Equipar item por hotkey
 	CLIENT_MOVE_ITEM = 0x78,                      // 120 - Mover/arremessar item
@@ -152,31 +152,31 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_CYCLOPEDIA_BUY_CHARM = 0xE4,       // 228 - Comprar runa de charm
 	CLIENT_CYCLOPEDIA_CHARACTER_INFO = 0xE5,  // 229 - Info do personagem
 	CLIENT_BUG_REPORT = 0xE6,                 // 230 - Relatorio de bug
-	CLIENT_WHEEL_GEM_ACTION = 0xE7,  // 231 - Acao de gem do Wheel of Destiny (Canary winter-update / TFS paulistinha)
-	CLIENT_GET_OFFER_DESCRIPTION = 0xE8,     // 232 - Obter descricao da oferta
-	CLIENT_STORE_EVENT = 0xE9,               // 233 - Evento da loja
-	CLIENT_FEATURE_EVENT = 0xEA,             // 234 - Evento de funcionalidade
-	CLIENT_PREY_ACTION = 0xEB,               // 235 - Acao de prey
-	CLIENT_SET_HIRELING_NAME = 0xEC,         // 236 - Definir nome do hireling
-	CLIENT_RESOURCE_BALANCE = 0xED,          // 237 - Saldo de todos os recursos
-	CLIENT_GREET = 0xEE,                     // 238 - Cumprimentar NPC
-	CLIENT_TRANSFER_CURRENCY = 0xEF,         // 239 - Transferir moeda
-	CLIENT_GET_QUEST_LOG = 0xF0,             // 240 - Obter registro de quests
-	CLIENT_GET_QUEST_LINE = 0xF1,            // 241 - Obter linha de quest
-	CLIENT_RULE_VIOLATION_REPORT = 0xF2,     // 242 - Relatorio de violacao de regras
-	CLIENT_GET_OBJECT_INFO = 0xF3,           // 243 - Obter info do objeto
-	CLIENT_MARKET_LEAVE = 0xF4,              // 244 - Sair do mercado
-	CLIENT_MARKET_BROWSE = 0xF5,             // 245 - Navegar no mercado
-	CLIENT_MARKET_CREATE = 0xF6,             // 246 - Criar oferta no mercado
-	CLIENT_MARKET_CANCEL = 0xF7,             // 247 - Cancelar oferta no mercado
-	CLIENT_MARKET_ACCEPT = 0xF8,             // 248 - Aceitar oferta no mercado
-	CLIENT_ANSWER_MODAL_DIALOG = 0xF9,       // 249 - Responder dialogo modal
-	CLIENT_OPEN_STORE = 0xFA,                // 250 - Abrir loja
-	CLIENT_REQUEST_STORE_OFFERS = 0xFB,      // 251 - Requisitar ofertas da loja
-	CLIENT_BUY_STORE_OFFER = 0xFC,           // 252 - Comprar oferta da loja
-	CLIENT_OPEN_TRANSACTION_HISTORY = 0xFD,  // 253 - Abrir historico de transacoes
-	CLIENT_GET_TRANSACTION_HISTORY = 0xFE,   // 254 - Obter historico de transacoes
-	CLIENT_COLLECT_ALL_REWARD = 0xFF,        // 255 - Coletar todas as recompensas
+	CLIENT_WHEEL_GEM_ACTION = 0xE7,           // 231 - Acao de gem do Wheel of Destiny (Canary winter-update)
+	CLIENT_GET_OFFER_DESCRIPTION = 0xE8,      // 232 - Obter descricao da oferta
+	CLIENT_STORE_EVENT = 0xE9,                // 233 - Evento da loja
+	CLIENT_FEATURE_EVENT = 0xEA,              // 234 - Evento de funcionalidade
+	CLIENT_PREY_ACTION = 0xEB,                // 235 - Acao de prey
+	CLIENT_SET_HIRELING_NAME = 0xEC,          // 236 - Definir nome do hireling
+	CLIENT_RESOURCE_BALANCE = 0xED,           // 237 - Saldo de todos os recursos
+	CLIENT_GREET = 0xEE,                      // 238 - Cumprimentar NPC
+	CLIENT_TRANSFER_CURRENCY = 0xEF,          // 239 - Transferir moeda
+	CLIENT_GET_QUEST_LOG = 0xF0,              // 240 - Obter registro de quests
+	CLIENT_GET_QUEST_LINE = 0xF1,             // 241 - Obter linha de quest
+	CLIENT_RULE_VIOLATION_REPORT = 0xF2,      // 242 - Relatorio de violacao de regras
+	CLIENT_GET_OBJECT_INFO = 0xF3,            // 243 - Obter info do objeto
+	CLIENT_MARKET_LEAVE = 0xF4,               // 244 - Sair do mercado
+	CLIENT_MARKET_BROWSE = 0xF5,              // 245 - Navegar no mercado
+	CLIENT_MARKET_CREATE = 0xF6,              // 246 - Criar oferta no mercado
+	CLIENT_MARKET_CANCEL = 0xF7,              // 247 - Cancelar oferta no mercado
+	CLIENT_MARKET_ACCEPT = 0xF8,              // 248 - Aceitar oferta no mercado
+	CLIENT_ANSWER_MODAL_DIALOG = 0xF9,        // 249 - Responder dialogo modal
+	CLIENT_OPEN_STORE = 0xFA,                 // 250 - Abrir loja
+	CLIENT_REQUEST_STORE_OFFERS = 0xFB,       // 251 - Requisitar ofertas da loja
+	CLIENT_BUY_STORE_OFFER = 0xFC,            // 252 - Comprar oferta da loja
+	CLIENT_OPEN_TRANSACTION_HISTORY = 0xFD,   // 253 - Abrir historico de transacoes
+	CLIENT_GET_TRANSACTION_HISTORY = 0xFE,    // 254 - Obter historico de transacoes
+	CLIENT_COLLECT_ALL_REWARD = 0xFF,         // 255 - Coletar todas as recompensas
 };
 
 }  // namespace ttrace::protocol::enums

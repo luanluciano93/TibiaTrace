@@ -47,7 +47,7 @@ enum GameStoreActionType : uint8_t {
 };
 
 // ============================================================================
-// CLASSES DE FALA (CHAT) - canary utils_definitions.hpp
+// CLASSES DE FALA (CHAT)
 // ============================================================================
 enum SpeakClasses : uint8_t {
 	TALKTYPE_NONE = 0,
@@ -70,7 +70,7 @@ enum SpeakClasses : uint8_t {
 	TALKTYPE_MONSTER_SAY = 36,
 	TALKTYPE_MONSTER_YELL = 37,
 	TALKTYPE_MONSTER_LAST_OLDPROTOCOL = 38,
-	// Adicao customizada (nao esta no canary oficial). Observado no PaulistinhaOT
+	// Adicao customizada de alguns servidores (nao esta no canary oficial),
 	// seguindo o mesmo layout de SAY/WHISPER/YELL: U8 type + Position + String.
 	TALKTYPE_CUSTOM_52 = 52,
 	TALKTYPE_CHANNEL_R2 = 0xFF
@@ -217,7 +217,7 @@ enum CyclopediaCharacterInfoTypeEnums : uint8_t {
 enum BestiaryType_t : uint8_t { BESTY_RACE_NONE = 0, BESTY_RACE_FIRST = 0, BESTY_RACE_LAST = 5 };
 
 // ============================================================================
-// REQUISICAO DE MERCADO (canary creatures_definitions.hpp)
+// REQUISICAO DE MERCADO
 // ============================================================================
 enum MarketRequest_t : uint8_t {
 	MARKETREQUEST_OWN_HISTORY = 1,
@@ -226,7 +226,7 @@ enum MarketRequest_t : uint8_t {
 };
 
 // ============================================================================
-// JANELA DE IMBUEMENT (canary server_definitions.hpp)
+// JANELA DE IMBUEMENT
 // ============================================================================
 enum Imbuement_Window_t : uint8_t {
 	IMBUEMENT_WINDOW_CHOICE = 0,

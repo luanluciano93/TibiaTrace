@@ -91,8 +91,7 @@ bool CompressionStream::decompress(const uint8_t* input, size_t inputSize, std::
 	}
 
 	// Para Stream mode, o servidor usa Z_SYNC_FLUSH por pacote e omite o marcador
-	// final de 4 bytes (00 00 FF FF). Re-anexamos antes do inflate (igual ao
-	// otclient: Protocol::addCompressionFooter).
+	// final de 4 bytes (00 00 FF FF). Re-anexamos antes do inflate.
 	std::vector<uint8_t> inputWithFooter;
 	const uint8_t* effectiveInput = input;
 	size_t effectiveInputSize = inputSize;
