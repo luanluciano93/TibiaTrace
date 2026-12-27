@@ -37,11 +37,11 @@ public:
 	// Registra uma posicao de spawn de NPC
 	void registerNPC(const Creature& creature);
 
-	// Exporta para o formato XML de NPCs do Canary
-	bool exportToCanaryXml(const std::string& filepath);
+	// Exporta para o formato XML de NPCs do Crystal Server
+	bool exportToCrystalXml(const std::string& filepath);
 
-	// Importa do formato XML de NPCs do Canary
-	bool loadFromCanaryXml(const std::string& filepath);
+	// Importa do formato XML de NPCs do Crystal Server
+	bool loadFromCrystalXml(const std::string& filepath);
 
 	// Estatisticas
 	size_t getNPCCount() const { return m_npcs.size(); }

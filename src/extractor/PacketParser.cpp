@@ -35,6 +35,7 @@ using ttrace::utils::constants::MAP_RANGE_RIGHT;
 using ttrace::utils::constants::MAP_RANGE_TOP;
 using ttrace::utils::constants::MAP_WIDTH;
 using ttrace::utils::constants::OPENTIBIASERVER_TYPE;
+using ttrace::utils::constants::PROTOCOL_VERSION_15_30;
 
 // [SYNC] getTileDescription em ServerPackets
 int Extractor::extractGetTileDescription(NetworkMessage& msg, const Position& position) {
@@ -199,15 +200,15 @@ ObjectInstance Extractor::extractGetItem(uint16_t itemId, NetworkMessage& msg) {
 
 	} else if (item.isContainer) {
 		bool containerActived = true;
-		if (OPENTIBIASERVER_TYPE == "CANARY") {
+		if (OPENTIBIASERVER_TYPE == "CRYSTAL") {
 			const uint8_t peekContainerType = msg.peekU8();
 			containerActived = false;
-			// enums cadastrados no canary
+			// enums cadastrados no Crystal Server
 			if (peekContainerType == 0 || peekContainerType == 2 || peekContainerType == 4 || peekContainerType == 9 ||
 			    peekContainerType == 11) {
 				containerActived = true;
 			} else {
-				spdlog::warn("[Extractor][extractGetItem] itemId: {}, no object container in Canary!", itemId);
+				spdlog::warn("[Extractor][extractGetItem] itemId: {}, no object container in Crystal Server!", itemId);
 			}
 		}
 
@@ -341,6 +342,9 @@ static void extractGetCreatureIcon(NetworkMessage& msg) {
 		msg.getU8();   // id do icone
 		msg.getU8();   // categoria
 		msg.getU16();  // contador
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			msg.getU8();  // byte extra por icone
+		}
 	}
 }
 
@@ -436,6 +440,9 @@ void Extractor::extractGetCreature(uint16_t creatureType, NetworkMessage& msg, c
 		creature.speed = msg.getU16();
 
 		extractGetCreatureIcon(msg);
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			extractGetCreatureIcon(msg);  // segunda lista de icones
+		}
 
 		creature.skull = msg.getU8();
 		creature.shield = msg.getU8();
@@ -609,6 +616,9 @@ CreatureIconData Extractor::extractGetCreatureIconData(NetworkMessage& msg) {
 		entry.icon = msg.getU8();
 		entry.iconCategory = msg.getU8();
 		entry.iconCount = msg.getU16();
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			msg.getU8();  // byte extra por icone
+		}
 		iconData.icons.push_back(entry);
 	}
 
@@ -658,7 +668,7 @@ ItemData Extractor::extractGetItemData(uint16_t itemId, NetworkMessage& msg) {
 		itemData.isContainer = true;
 		bool containerActived = true;
 
-		if (OPENTIBIASERVER_TYPE == "CANARY") {
+		if (OPENTIBIASERVER_TYPE == "CRYSTAL") {
 			const uint8_t peekContainerType = msg.peekU8();
 			containerActived = false;
 			if (peekContainerType == 0 || peekContainerType == 2 || peekContainerType == 4 || peekContainerType == 9 ||
@@ -785,6 +795,11 @@ CreatureData Extractor::extractGetCreatureData(uint16_t creatureType, NetworkMes
 
 		// Icones da criatura
 		data.icons = extractGetCreatureIconData(msg);
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			// Segunda lista de icones, no mesmo formato
+			const auto secondList = extractGetCreatureIconData(msg);
+			data.icons.icons.insert(data.icons.icons.end(), secondList.icons.begin(), secondList.icons.end());
+		}
 
 		// Indicadores de status
 		data.skull = msg.getU8();

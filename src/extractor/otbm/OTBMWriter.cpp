@@ -67,7 +67,7 @@ void OTBMWriter::writeRawU32(uint32_t value) {
 void OTBMWriter::writeString(const std::string& str) {
 	// O comprimento é lido com getU16() (com escape), então deve ser escapado
 	writeU16(static_cast<uint16_t>(str.size()));
-	// O conteúdo da string é lido RAW pelo Canary padrão (m_pos += len, sem escape).
+	// O conteúdo da string é lido RAW pelo Crystal Server (m_pos += len, sem escape).
 	// Portanto NÃO deve ser escapado para manter compatibilidade.
 	// Nota: strings normais de OTBM (descriptions, filenames) nunca contêm
 	// bytes 0xFD/0xFE/0xFF, então não há risco prático.
@@ -118,7 +118,7 @@ void OTBMWriter::writeHeader(const std::string& /*description*/, uint16_t width,
 	writeRawByte(0x00);
 	writeRawByte(0x00);
 
-	// Root node (tipo 0 - compatível com RME e Canary padrão)
+	// Root node (tipo 0 - compatível com RME e Crystal Server)
 	startNode(OTBMNodeType::ROOT);
 
 	// Todos os dados DENTRO de um node devem ser escapados!

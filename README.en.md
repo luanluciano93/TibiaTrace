@@ -58,7 +58,7 @@ Tibia client ──TCP──> TibiaTrace:proxy ──TCP──> Game server
 | **Recording** | Binary `.oxr` format with session replay |
 | **Extraction** | Items, monsters, NPCs, OTBM map, quests, sounds, protobuf definitions |
 | **Assets** | Parsing of `appearances.dat`, `staticdata.dat`, `sounds.dat`, `map.dat` |
-| **Compatibility** | Client 14.05 or newer; parsers audited for Canary/TFS; CipSoft (Real Tibia) and custom RSA keys supported for decryption |
+| **Compatibility** | Client 14.05 or newer, with packet layouts up to 15.30; parsing modes for [Crystal Server](https://github.com/zimbadev/crystalserver) and TFS; CipSoft (Real Tibia) and custom RSA keys supported for decryption |
 
 ## Tools
 
@@ -294,8 +294,8 @@ TCP login (port 7171) don't work with TibiaTrace.
 
 1. **Login URL**: pick a preset (`OTServ local`, `CipSoft Real Tibia`) or `Outro...` (Other) to type it in
 2. **Packages Directory**: pick the CipSoft client preset or `Outro...` (Other) to point to another path
-3. **Server Type**: `TFS` or `CANARY` (affects packet parsing)
-4. **RSA Public Key**: `OpenTibiaServer (Canary/OTServ)`, `CipSoft (Real Tibia)` or `Custom` (hex modulus)
+3. **Server Type**: `TFS` or `CRYSTAL` ([Crystal Server](https://github.com/zimbadev/crystalserver)) (affects packet parsing)
+4. **RSA Public Key**: `OpenTibiaServer (Crystal Server/OTServ)`, `CipSoft (Real Tibia)` or `Custom` (hex modulus)
 5. Click **Start Sniffer**
 6. Log in with the client - packets show up in real time
 

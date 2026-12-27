@@ -38,7 +38,7 @@ struct SessionState {
 	ttrace::crypto::CompressionStream compressionServerToClient;
 
 	// Modo de compressao auto-detectado por direcao na primeira vez que um
-	// pacote comprimido aparece. Canary/OTServ usam PerPacket; CipSoft Real
+	// pacote comprimido aparece. Crystal Server/OTServ usam PerPacket; CipSoft Real
 	// Tibia 15.x usa Stream. O parser tenta PerPacket primeiro e cai para
 	// Stream se falhar, fixando o modo a partir dali.
 	ttrace::crypto::CompressionMode compressionModeClientToServer = ttrace::crypto::CompressionMode::Unknown;

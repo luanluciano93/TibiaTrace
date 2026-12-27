@@ -352,7 +352,7 @@ bool Extractor::exportItemsDatabase(const std::string& outputDir) {
 
 	std::string itemsPath = outputDir + "/items.xml";
 
-	if (m_itemsDatabase.exportToCanaryXml(itemsPath)) {
+	if (m_itemsDatabase.exportToCrystalXml(itemsPath)) {
 		spdlog::info("[Extractor] Items database exportado para: {}", itemsPath);
 		return true;
 	}
@@ -381,7 +381,7 @@ void Extractor::loadExistingData(const std::string& outputDir) {
 	fs::path monstersPath = fs::path(outputDir) / "map-monster.xml";
 	if (fs::exists(monstersPath)) {
 		spdlog::info("[Extractor] Loading existing monsters from: {}", monstersPath.string());
-		if (m_monstersDatabase.loadFromCanaryXml(monstersPath.string())) {
+		if (m_monstersDatabase.loadFromCrystalXml(monstersPath.string())) {
 			spdlog::info("[Extractor] Successfully loaded existing monsters");
 		} else {
 			spdlog::warn("[Extractor] Failed to load existing monsters file");
@@ -392,7 +392,7 @@ void Extractor::loadExistingData(const std::string& outputDir) {
 	fs::path npcsPath = fs::path(outputDir) / "map-npc.xml";
 	if (fs::exists(npcsPath)) {
 		spdlog::info("[Extractor] Loading existing NPCs from: {}", npcsPath.string());
-		if (m_npcsDatabase.loadFromCanaryXml(npcsPath.string())) {
+		if (m_npcsDatabase.loadFromCrystalXml(npcsPath.string())) {
 			spdlog::info("[Extractor] Successfully loaded existing NPCs");
 		} else {
 			spdlog::warn("[Extractor] Failed to load existing NPCs file");
@@ -426,7 +426,7 @@ bool Extractor::exportMonstersDatabase(const std::string& outputDir) {
 	// Nome baseado no mapa: map.otbm -> map-monster.xml
 	std::string monstersPath = outputDir + "/map-monster.xml";
 
-	if (m_monstersDatabase.exportToCanaryXml(monstersPath)) {
+	if (m_monstersDatabase.exportToCrystalXml(monstersPath)) {
 		spdlog::info("[Extractor] Monsters database exportado para: {}", monstersPath);
 		return true;
 	}
@@ -449,7 +449,7 @@ bool Extractor::exportNPCsDatabase(const std::string& outputDir) {
 	// Nome baseado no mapa: map.otbm -> map-npc.xml
 	std::string npcsPath = outputDir + "/map-npc.xml";
 
-	if (m_npcsDatabase.exportToCanaryXml(npcsPath)) {
+	if (m_npcsDatabase.exportToCrystalXml(npcsPath)) {
 		spdlog::info("[Extractor] NPCs database exportado para: {}", npcsPath);
 		return true;
 	}
@@ -469,7 +469,7 @@ bool Extractor::exportMonstersData(const std::string& outputDir) {
 		}
 	}
 
-	// Exportar para arquivos Lua individuais (um por monstro, no padrao Canary)
+	// Exportar para arquivos Lua individuais (um por monstro, no padrao Crystal Server)
 	std::string monstersDir = outputDir + "/monsters";
 	if (m_monsterDataExtractor.exportToLuaFiles(monstersDir)) {
 		spdlog::info("[Extractor] Arquivos de monstros exportados para: {}", monstersDir);
@@ -491,7 +491,7 @@ bool Extractor::exportNPCsData(const std::string& outputDir) {
 		}
 	}
 
-	// Exportar para arquivos Lua individuais (um por NPC, no padrao Canary)
+	// Exportar para arquivos Lua individuais (um por NPC, no padrao Crystal Server)
 	std::string npcsDir = outputDir + "/npcs";
 	if (m_npcDataExtractor.exportToLuaFiles(npcsDir)) {
 		spdlog::info("[Extractor] Arquivos de NPCs exportados para: {}", npcsDir);

@@ -4,11 +4,11 @@ Patch do binario do cliente CipSoft (Real Tibia) para uso com TibiaTrace.
 
 Substitui in-place (preservando o tamanho do arquivo):
   1. URL do loginWebService -> http://127.0.0.1:8888/login.php (HttpLoginProxy)
-  2. Modulo RSA publico embutido: CipSoft -> OpenTibiaServer (Canary/OTServ)
+  2. Modulo RSA publico embutido: CipSoft -> OpenTibiaServer (Crystal Server/OTServ)
 
 A chave publica RSA e armazenada como string ASCII hex uppercase de 256 chars
 (128 bytes), compativel com o que o TibiaTrace re-criptografa apos extrair a
-chave XTEA via primos p,q (Constants.hpp:CANARY_RSA_P/Q).
+chave XTEA via primos p,q (Constants.hpp:CRYSTAL_RSA_P/Q).
 
 Uso:
     python3 scripts/patch_cipsoft_client.py [<caminho-do-binario-client>]

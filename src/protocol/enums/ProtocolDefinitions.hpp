@@ -70,7 +70,7 @@ enum SpeakClasses : uint8_t {
 	TALKTYPE_MONSTER_SAY = 36,
 	TALKTYPE_MONSTER_YELL = 37,
 	TALKTYPE_MONSTER_LAST_OLDPROTOCOL = 38,
-	// Adicao customizada de alguns servidores (nao esta no canary oficial),
+	// Adicao customizada de alguns servidores (nao esta no Crystal Server),
 	// seguindo o mesmo layout de SAY/WHISPER/YELL: U8 type + Position + String.
 	TALKTYPE_CUSTOM_52 = 52,
 	TALKTYPE_CHANNEL_R2 = 0xFF
@@ -241,7 +241,14 @@ enum WeaponProficiency_t : uint8_t {
 	WEAPON_PROFICIENCY_ITEM_INFO = 0,
 	WEAPON_PROFICIENCY_LIST_INFO = 1,
 	WEAPON_PROFICIENCY_RESET_PERKS = 2,
-	WEAPON_PROFICIENCY_APPLY_PERKS = 3
+	WEAPON_PROFICIENCY_APPLY_PERKS = 3,
+	// 15.30+
+	WEAPON_PROFICIENCY_MODIFY_SLOT = 4,
+	WEAPON_PROFICIENCY_REFINE_SLOT = 5,
+	WEAPON_PROFICIENCY_MAXIMISE_SLOT = 6,
+	WEAPON_PROFICIENCY_RESHAPE_SLOT = 7,
+	WEAPON_PROFICIENCY_PICK_OFFER = 8,
+	WEAPON_PROFICIENCY_CLEAR_SLOT = 9
 };
 
 // ============================================================================
@@ -291,7 +298,7 @@ enum ResourceTypes : uint8_t {
 	RESOURCE_FORGE_CORES = 72,
 
 	// Tibia 15.20+: tipo novo, nome ainda nao identificado.
-	// Decodificacao da wire (log Canary 2026-05-03): 1 byte op + 1 byte type
+	// Decodificacao da wire (log de 2026-05-03): 1 byte op + 1 byte type
 	// + 4 bytes u32 = 6 bytes total (mesmo formato de BOUNTY/SOULSEALS).
 	RESOURCE_UNKNOWN_80 = 80,
 
@@ -315,7 +322,11 @@ enum ScreenshotAndBannerTypes : uint8_t {
 	SCREENSHOT_AND_BANNER_TYPE_BOSSTIARY_PROGRESS = 7,
 	SCREENSHOT_AND_BANNER_TYPE_QUEST = 8,
 	SCREENSHOT_AND_BANNER_TYPE_COSMETIC = 9,
-	SCREENSHOT_AND_BANNER_TYPE_PROFICIENCY = 10
+	SCREENSHOT_AND_BANNER_TYPE_PROFICIENCY = 10,
+	SCREENSHOT_AND_BANNER_TYPE_BOUNTY_TASK = 11,
+	SCREENSHOT_AND_BANNER_TYPE_WEEKLY_TASK_SPECIFIC = 12,
+	SCREENSHOT_AND_BANNER_TYPE_SPELL = 13,
+	SCREENSHOT_AND_BANNER_TYPE_LEADER_MONSTER = 14
 };
 
 enum BannerTypes : uint8_t {
@@ -350,6 +361,20 @@ enum CyclopediaMapDataTypes : uint8_t {
 	MONSTER_BESTIARY = 8,
 	DONATIONS = 9,
 	SET_CURRENT_AREA = 10,
+	SET_EXPLORING_AREA = 11,
+};
+
+// Subtipos do pacote SERVER_FRIEND_SYSTEM_DATA (0x74)
+enum FriendSystemDataTypes : uint8_t {
+	FRIEND_SYSTEM_DATA_ERROR = 0,
+	FRIEND_SYSTEM_DATA_NEW_INVITATION = 1,
+	FRIEND_SYSTEM_DATA_LIST = 2,
+	FRIEND_SYSTEM_DATA_INVITATIONS = 3,
+	FRIEND_SYSTEM_DATA_BLACKLIST = 4,
+	FRIEND_SYSTEM_DATA_PROFILE = 5,
+	FRIEND_SYSTEM_DATA_BADGES = 6,
+	FRIEND_SYSTEM_DATA_NEW_FRIEND = 7,
+	FRIEND_SYSTEM_DATA_SETTINGS = 8,
 };
 
 enum SkillsEnums : int8_t {

@@ -23,10 +23,10 @@ Block makeBlock() {
 }
 
 // Usa o modulo publico do OpenTibia como "servidor oficial": ele e o par dos
-// primos CANARY_RSA_P/Q, entao o que encryptForOfficialServer criptografa
+// primos CRYSTAL_RSA_P/Q, entao o que encryptForOfficialServer criptografa
 // precisa ser recuperado por decryptClientBlock.
 bool initWithOpenTibiaKeys(RsaContext& rsa) {
-	return rsa.initialize(CANARY_RSA_P, CANARY_RSA_Q, OPENTIBIA_RSA_PUBLIC_KEY_MODULUS_HEX,
+	return rsa.initialize(CRYSTAL_RSA_P, CRYSTAL_RSA_Q, OPENTIBIA_RSA_PUBLIC_KEY_MODULUS_HEX,
 	                      TIBIA_RSA_PUBLIC_KEY_EXPONENT);
 }
 
@@ -43,16 +43,16 @@ TEST_CASE("RsaContext nao inicializado recusa operacoes", "[rsa]") {
 }
 
 TEST_CASE("RsaContext inicializa com as chaves do projeto", "[rsa]") {
-	SECTION("primos do Canary + modulo do OpenTibia") {
+	SECTION("primos do Crystal Server + modulo do OpenTibia") {
 		RsaContext rsa;
 		REQUIRE(initWithOpenTibiaKeys(rsa));
 		CHECK(rsa.isInitialized());
 	}
 
-	SECTION("primos do Canary + modulo da CipSoft") {
+	SECTION("primos do Crystal Server + modulo da CipSoft") {
 		RsaContext rsa;
-		REQUIRE(
-		    rsa.initialize(CANARY_RSA_P, CANARY_RSA_Q, CIPSOFT_RSA_PUBLIC_KEY_MODULUS_HEX, TIBIA_RSA_PUBLIC_KEY_EXPONENT));
+		REQUIRE(rsa.initialize(CRYSTAL_RSA_P, CRYSTAL_RSA_Q, CIPSOFT_RSA_PUBLIC_KEY_MODULUS_HEX,
+		                       TIBIA_RSA_PUBLIC_KEY_EXPONENT));
 		CHECK(rsa.isInitialized());
 	}
 }
@@ -60,7 +60,7 @@ TEST_CASE("RsaContext inicializa com as chaves do projeto", "[rsa]") {
 TEST_CASE("RsaContext rejeita primos invalidos", "[rsa]") {
 	RsaContext rsa;
 
-	CHECK_FALSE(rsa.initialize("nao-e-numero", CANARY_RSA_Q, OPENTIBIA_RSA_PUBLIC_KEY_MODULUS_HEX));
+	CHECK_FALSE(rsa.initialize("nao-e-numero", CRYSTAL_RSA_Q, OPENTIBIA_RSA_PUBLIC_KEY_MODULUS_HEX));
 	CHECK_FALSE(rsa.isInitialized());
 }
 

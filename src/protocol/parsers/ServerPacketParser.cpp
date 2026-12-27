@@ -122,14 +122,14 @@ bool extractCleanMessageFromServer(std::vector<uint8_t>& bufferMessage,
 		bool decompressOk = false;
 		if (detectedMode == ttrace::crypto::CompressionMode::Unknown) {
 			// Auto-deteccao no primeiro pacote comprimido da sessao:
-			// tenta PerPacket (Canary/OTServ) primeiro, depois Stream (CipSoft 15.x).
+			// tenta PerPacket (Crystal Server/OTServ) primeiro, depois Stream (CipSoft 15.x).
 			// Em caso de falha, decompress() ja faz inflateReset, entao a segunda
 			// tentativa parte de um stream limpo.
 			decompressOk = comp.decompress(plainStart, payloadSize, cleanBufferMessage,
 			                               ttrace::crypto::CompressionMode::PerPacket);
 			if (decompressOk) {
 				detectedMode = ttrace::crypto::CompressionMode::PerPacket;
-				spdlog::info("[{}] Compression mode auto-detected: PerPacket (Canary/OTServ)", __FUNCTION__);
+				spdlog::info("[{}] Compression mode auto-detected: PerPacket (Crystal Server/OTServ)", __FUNCTION__);
 			} else {
 				decompressOk = comp.decompress(plainStart, payloadSize, cleanBufferMessage,
 				                               ttrace::crypto::CompressionMode::Stream);
@@ -163,7 +163,7 @@ bool extractCleanMessageFromServer(std::vector<uint8_t>& bufferMessage,
 	// IMPORTANTE: O payload apos descomprimir pode conter MuLTIPLAS mensagens concatenadas
 	// Cada mensagem interna tem a estrutura: [opcode 1 byte][dados...]
 	//
-	// No Canary, o servidor usa OutputMessage::append() para concatenar multiplas
+	// No Crystal Server, o servidor usa OutputMessage::append() para concatenar multiplas
 	// NetworkMessage objects. O append() pula os primeiros 7 bytes (INITIAL_BUFFER_POSITION)
 	// de cada mensagem, copiando apenas o payload.
 	//

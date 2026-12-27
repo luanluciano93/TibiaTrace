@@ -8,7 +8,7 @@ namespace ttrace::extractor::combat {
 
 /**
  * Tipos de elementos de combate correspondentes aos tipos de dano do Tibia
- * Baseado nas constantes COMBAT_* do servidor Canary
+ * Baseado nas constantes COMBAT_* do Crystal Server
  */
 enum class CombatType : uint8_t {
 	PHYSICAL = 0,   // Dano fisico (corpo a corpo, distancia)

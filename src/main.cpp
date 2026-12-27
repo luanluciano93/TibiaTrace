@@ -359,20 +359,20 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 	outFile << "</map>\n";
 	outFile.close();
 
-	// === Exportar formatos adicionais para Canary/OTServer ===
+	// === Exportar formatos adicionais para Crystal Server/OTServer ===
 
 	// Extrair diretorio de saida do path original (reutiliza filePath ja definido)
 	std::string outputDir = filePath.parent_path().string();
 	if (outputDir.empty())
 		outputDir = ".";
 
-	// 1. Exportar NPCs em formato Canary (npcs.xml com posicoes para spawn)
+	// 1. Exportar NPCs em formato Crystal Server (npcs.xml com posicoes para spawn)
 	if (mapData.npcs_size() > 0) {
 		std::string npcsPath = outputDir + "/npcs-spawn.xml";
 		std::ofstream npcsFile(npcsPath);
 		if (npcsFile.is_open()) {
 			npcsFile << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
-			npcsFile << "<!-- NPCs com posições para spawn - formato Canary/OTServer -->\n";
+			npcsFile << "<!-- NPCs com posições para spawn - formato Crystal Server/OTServer -->\n";
 			npcsFile << "<!-- Copie estas entradas para seu arquivo world-npc.xml ou map-npc.xml -->\n";
 			npcsFile << "<npcs>\n";
 
@@ -392,7 +392,7 @@ bool exportMapToFile(const std::string& mapFilePath, const std::string& outputPa
 
 			npcsFile << "</npcs>\n";
 			npcsFile.close();
-			spdlog::info("       -> npcs-spawn.xml (formato Canary spawn)");
+			spdlog::info("       -> npcs-spawn.xml (formato Crystal Server spawn)");
 		}
 	}
 
@@ -1027,13 +1027,13 @@ bool exportStaticDataToFile(const std::string& staticDataFilePath, const std::st
 			success = true;
 		}
 
-		// Exportar em formato Canary/OTServer
-		std::string canaryHousesPath = outputDir + "/houses-canary.xml";
-		std::ofstream canaryHousesFile(canaryHousesPath);
-		if (canaryHousesFile.is_open()) {
-			canaryHousesFile << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
-			canaryHousesFile << "<!-- Formato Canary/OTServer - Requer townid mapeado e entry x,y,z do mapa -->\n";
-			canaryHousesFile << "<houses>\n";
+		// Exportar em formato Crystal Server/OTServer
+		std::string crystalHousesPath = outputDir + "/houses-crystal.xml";
+		std::ofstream crystalHousesFile(crystalHousesPath);
+		if (crystalHousesFile.is_open()) {
+			crystalHousesFile << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+			crystalHousesFile << "<!-- Formato Crystal Server/OTServer - Requer townid mapeado e entry x,y,z do mapa -->\n";
+			crystalHousesFile << "<houses>\n";
 
 			// Mapeamento de cidades para townid (baseado no nome da cidade)
 			std::map<std::string, int> cityToTownId;
@@ -1046,35 +1046,35 @@ bool exportStaticDataToFile(const std::string& staticDataFilePath, const std::st
 					cityToTownId[cityName] = nextTownId++;
 				}
 
-				canaryHousesFile << "\t<house name=\"" << escapeXmlText(house.has_name() ? house.name() : "Unnamed House")
-				                 << "\"";
-				canaryHousesFile << " houseid=\"" << (house.has_house_id() ? house.house_id() : 0) << "\"";
-				canaryHousesFile << " size=\"" << (house.has_size_sqm() ? house.size_sqm() : 0) << "\"";
-				canaryHousesFile << " townid=\"" << cityToTownId[cityName] << "\"";
-				canaryHousesFile << " rent=\"" << (house.has_price() ? house.price() : 0) << "\"";
-				canaryHousesFile << " beds=\"" << (house.has_beds() ? house.beds() : 0) << "\"";
-				canaryHousesFile << " guildhall=\"" << (house.has_guildhall() && house.guildhall() ? "1" : "0") << "\"";
+				crystalHousesFile << "\t<house name=\"" << escapeXmlText(house.has_name() ? house.name() : "Unnamed House")
+				                  << "\"";
+				crystalHousesFile << " houseid=\"" << (house.has_house_id() ? house.house_id() : 0) << "\"";
+				crystalHousesFile << " size=\"" << (house.has_size_sqm() ? house.size_sqm() : 0) << "\"";
+				crystalHousesFile << " townid=\"" << cityToTownId[cityName] << "\"";
+				crystalHousesFile << " rent=\"" << (house.has_price() ? house.price() : 0) << "\"";
+				crystalHousesFile << " beds=\"" << (house.has_beds() ? house.beds() : 0) << "\"";
+				crystalHousesFile << " guildhall=\"" << (house.has_guildhall() && house.guildhall() ? "1" : "0") << "\"";
 				if (house.has_shop() && house.shop()) {
-					canaryHousesFile << " shop=\"1\"";
+					crystalHousesFile << " shop=\"1\"";
 				}
 				// Posicao de entrada (a partir de housePosition se disponivel)
 				if (house.has_houseposition()) {
 					const auto& pos = house.houseposition();
-					canaryHousesFile << " entryx=\"" << pos.pos_x() << "\"";
-					canaryHousesFile << " entryy=\"" << pos.pos_y() << "\"";
-					canaryHousesFile << " entryz=\"" << pos.pos_z() << "\"";
+					crystalHousesFile << " entryx=\"" << pos.pos_x() << "\"";
+					crystalHousesFile << " entryy=\"" << pos.pos_y() << "\"";
+					crystalHousesFile << " entryz=\"" << pos.pos_z() << "\"";
 				}
-				canaryHousesFile << " />\n";
+				crystalHousesFile << " />\n";
 			}
 
-			canaryHousesFile << "</houses>\n";
-			canaryHousesFile << "\n<!-- Town ID mapping:\n";
+			crystalHousesFile << "</houses>\n";
+			crystalHousesFile << "\n<!-- Town ID mapping:\n";
 			for (const auto& [city, id] : cityToTownId) {
-				canaryHousesFile << "     townid=" << id << " -> " << city << "\n";
+				crystalHousesFile << "     townid=" << id << " -> " << city << "\n";
 			}
-			canaryHousesFile << "-->\n";
-			canaryHousesFile.close();
-			spdlog::info("       -> houses-canary.xml (formato Canary/OTServer)");
+			crystalHousesFile << "-->\n";
+			crystalHousesFile.close();
+			spdlog::info("       -> houses-crystal.xml (formato Crystal Server/OTServer)");
 		}
 	}
 

@@ -18,7 +18,7 @@ using Position = ttrace::protocol::Position;
 
 // Tipos de noh OTBM
 enum class OTBMNodeType : uint8_t {
-	ROOT = 0,  // Noh raiz - compativel com RME (Canary pula o byte de tipo)
+	ROOT = 0,  // Noh raiz - compativel com RME (Crystal Server pula o byte de tipo)
 	MAP_DATA = 2,
 	TILE_AREA = 4,
 	TILE = 5,
@@ -132,7 +132,7 @@ private:
 	const filters::ItemFilters* m_itemFilters = nullptr;
 
 	// Constantes OTBM
-	static constexpr uint32_t OTBM_VERSION = 4;  // MAP_OTBM_4 - compatível com Canary padrão e RME
+	static constexpr uint32_t OTBM_VERSION = 4;  // MAP_OTBM_4 - compatível com Crystal Server e RME
 	static constexpr uint8_t OTBM_NODE_START = 0xFE;
 	static constexpr uint8_t OTBM_NODE_END = 0xFF;
 	static constexpr uint8_t OTBM_ESCAPE = 0xFD;

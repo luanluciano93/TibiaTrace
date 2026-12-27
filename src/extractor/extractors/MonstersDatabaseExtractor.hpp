@@ -38,11 +38,11 @@ public:
 	// Registra uma posicao de spawn de monstro
 	void registerMonster(const Creature& creature);
 
-	// Exporta para o formato XML de monstros do Canary
-	bool exportToCanaryXml(const std::string& filepath);
+	// Exporta para o formato XML de monstros do Crystal Server
+	bool exportToCrystalXml(const std::string& filepath);
 
-	// Importa do formato XML de monstros do Canary
-	bool loadFromCanaryXml(const std::string& filepath);
+	// Importa do formato XML de monstros do Crystal Server
+	bool loadFromCrystalXml(const std::string& filepath);
 
 	// Estatisticas
 	size_t getMonsterCount() const { return m_monsters.size(); }

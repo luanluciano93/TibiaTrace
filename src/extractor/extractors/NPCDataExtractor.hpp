@@ -73,7 +73,7 @@ public:
 	// text: o texto da fala
 	void registerVoice(const std::string& speakerName, const std::string& text);
 
-	// Exportar para arquivos Lua individuais (formato NPC do servidor Canary)
+	// Exportar para arquivos Lua individuais (formato NPC do Crystal Server)
 	// Cria um arquivo por NPC no diretorio especificado
 	bool exportToLuaFiles(const std::string& directory);
 

@@ -70,7 +70,7 @@ struct ItemInfo {
 	std::string type;
 
 	// == Dados extraidos de descricoes "look" e bytes de pacotes ==
-	// Estes sao atributos suportados pelo Canary extraidos de observacoes em tempo de execucao
+	// Estes sao atributos suportados pelo Crystal Server extraidos de observacoes em tempo de execucao
 	uint16_t weight = 0;         // Peso em 1/100 oz (para weight="X")
 	int16_t armor = 0;           // Valor de armadura (para armor="X")
 	int16_t attack = 0;          // Valor de ataque (para attack="X")
@@ -124,12 +124,12 @@ public:
 	void parseItemDescription(const std::string& description);
 
 	/**
-	 * Exporta para o formato items.xml do Canary
+	 * Exporta para o formato items.xml do Crystal Server
 	 * Mescla XML base + dados protobuf + observacoes em tempo de execucao
 	 * @param filepath Caminho do arquivo de saida
 	 * @return true se a exportacao foi bem-sucedida
 	 */
-	bool exportToCanaryXml(const std::string& filepath);
+	bool exportToCrystalXml(const std::string& filepath);
 
 	/**
 	 * Obtem referencia para um item (cria se nao existir)

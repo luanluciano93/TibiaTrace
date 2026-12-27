@@ -76,7 +76,7 @@ personagem, prey, recursos, daily rewards, bestiary e forja.
 | 22 | 0xB9 | `SERVER_BESTIARY_REFRESH_TRACKER` | 3 | OK | isBoss=true,  trackerSize=0 |
 | 23 | 0x86 | `SERVER_FORGING_DATA` | 372 | OK | 4 classificações + tiers/multiplicadores |
 | 24 | 0x1A | `SERVER_BUG_REPORT` | 2 | OK | bug report: desativado |
-| 25 | 0xC6 | `SERVER_CYCLOPEDIA_HOUSES_INFO` | varia | OPCIONAL | só é enviado para personagem com casa; em CANARY/CIPSOFT, `houseClientId2` só é enviado quando `hasOwnedHouseData != 0` |
+| 25 | 0xC6 | `SERVER_CYCLOPEDIA_HOUSES_INFO` | varia | OPCIONAL | só é enviado para personagem com casa; em CRYSTAL/CIPSOFT, `houseClientId2` só é enviado quando `hasOwnedHouseData != 0` |
 | 26 | 0x0B | `SERVER_GM_ACTIONS` (UUID da sessão) | 39 | OK | A CipSoft 15.24+ reaproveitou o opcode 0x0B para enviar um UUID via `getString()` (ex.: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`). Nos outros tipos de servidor, o parser legado de GM_ACTIONS continua valendo |
 
 > **Personagem sem casa**: o pacote #25 (`0xC6`) é omitido — fluxo observado nesta captura
@@ -181,6 +181,39 @@ não é drift; é comportamento intencional do servidor.
 - Correção: type=80 deve ser u32 em >=1520.
 
 ---
+
+## Formatos que mudam depois da 15.24
+
+As tabelas acima vêm de uma captura 15.24. Os formatos abaixo vêm do código do
+[Crystal Server](https://github.com/zimbadev/crystalserver) e **ainda não foram
+conferidos com uma captura real**. O Crystal rotula parte das mudanças da 15.30 como
+15.25, mas o suporte dele à 15.25 (julho de 2026) não as enviava; se uma captura
+15.25 desalinhar em um pacote da segunda tabela, o corte de versão é o primeiro suspeito
+(`PROTOCOL_VERSION_15_30` em `src/utils/Constants.hpp`).
+
+A partir da **15.25**:
+
+| Opcode | Pacote | Mudança |
+|---|---|---|
+| 0xA7 | `SERVER_FIGHT_MODES` | sem o byte do modo de luta (idem no 0xA0 do cliente) |
+| 0xC1 | `SERVER_MONK_STATUS` | tipo 2: lista de posturas ativas (u8 quantidade, u16 cada) |
+| 0xDA | `SERVER_CYCLOPEDIA_CHARACTER_INFO_DATA` | defesa sem os dois bônus de táticas de combate |
+| 0x96 | fala (cliente) | modo de mira e posição opcionais no fim |
+
+A partir da **15.30**:
+
+| Opcode | Pacote | Mudança |
+|---|---|---|
+| — | descrição de criatura | um byte extra por ícone e uma segunda lista de ícones |
+| 0x86 / 0x87 | forja | limite de pó em um byte; 0x86 sem os custos fixos |
+| 0xA3 | `SERVER_CANCEL_ATTACK` | segundo u32 |
+| 0xAE | edição da mensagem da guild | opcode reaproveitado |
+| 0xBB | ofertas de Reshape da proficiência | opcode reaproveitado |
+| 0xC4 | `SERVER_WEAPON_PROFICIENCY_INFO` | lista de perks modificados no fim |
+| 0xC5 | gema revelada | opcode reaproveitado (u16) |
+| 0xD6 / 0xD7 | bestiário | campos do Echo Warden; 0xD7 sem detalhes quando não há progresso |
+| 0xDD | `SERVER_CYCLOPEDIA_MAP_DATA` | tipo 5 com um bool a mais; tipo 11 novo |
+| 0x2F / 0x60 | dificuldade do boss / modificações de magias | pacotes novos |
 
 ## Pendências / próximos pacotes a documentar
 

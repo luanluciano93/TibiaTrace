@@ -21,7 +21,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_PARTY_ANALYZER_ACTION = 0x2B,       // 43
 	CLIENT_TEAM_FINDER_ASSEMBLE = 0x2C,        // 44
 	CLIENT_TEAM_FINDER_JOIN = 0x2D,            // 45
-	CLIENT_PACKET_UNKNOWN = 0x2E,              // 46
+	CLIENT_SET_CLIENT_OPTIONS = 0x2E,          // 46
 	CLIENT_EXTENDED_OPCODE = 0x32,             // 50
 	CLIENT_PLAYER_TYPING = 0x38,               // 56
 	CLIENT_CLIENT_VERIFICATION = 0x44,         // 68 - Verificacao do client (customizado)
@@ -47,7 +47,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_TURN_WEST = 0x72,                   // 114 - Virar para oeste
 	CLIENT_TELEPORT = 0x73,                    // 115 - Teleporte de GM
 	CLIENT_START_OFFLINE_TRAINING =
-	    0x74,  // 116 - Iniciar offline training (Canary 15.24) - payload: u8 skillType (0=Fist,1=Club,2=Sword,3=Axe,4=Distance,5=Magic)
+	    0x74,  // 116 - Iniciar offline training (Crystal Server) - payload: u8 skillType (1=Club,2=Sword,3=Axe,4=Distance,5=Magic,6=Fist)
 	CLIENT_CONTAINER_FILTERS = 0x75,              // 117 - Filtros/ordenacao de container (customizado)
 	CLIENT_CHARACTER_TRADE_CONFIG_ACTION = 0x76,  // 118 - Configuracao de troca de personagem
 	CLIENT_EQUIP_ITEM = 0x77,                     // 119 - Equipar item por hotkey
@@ -88,6 +88,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_PRIVATE_CHANNEL = 0x9A,                // 154 - Abrir canal privado
 	CLIENT_GUILD_MESSAGE = 0x9B,                  // 155 - Mensagem de guild
 	CLIENT_EDIT_GUILD_MESSAGE = 0x9C,             // 156 - Editar mensagem de guild
+	CLIENT_GET_TEXT_FOR_REPORT = 0x9D,            // 157 - Pedir o texto de um item para denuncia
 	CLIENT_CLOSE_NPC_CHANNEL = 0x9E,              // 158 - Fechar canal de NPC
 	CLIENT_SET_MONSTER_PODIUM = 0x9F,             // 159 - Definir podio de monstro
 	CLIENT_SET_TACTICS = 0xA0,                    // 160 - Modos/taticas de combate
@@ -116,6 +117,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_FORGE_ENTER = 0xBF,                    // 191 - Entrar na forge
 	CLIENT_FORGE_BROWSE_HISTORY = 0xC0,           // 192 - Navegar historico da forge
 	CLIENT_OPERATION_SYSTEM_INFO = 0xC1,          // 193
+	CLIENT_BOSS_DIFFICULTY_SELECTION = 0xC2,      // 194 - Escolha da dificuldade do boss (15.30+)
 	CLIENT_CLAIM_TOURNAMENT_REWARD = 0xC3,        // 195 - Reivindicar recompensa de torneio
 	CLIENT_TOURNAMENT_INFORMATION = 0xC4,         // 196
 	CLIENT_SUBSCRIBE_TO_UPDATES = 0xC6,           // 198
@@ -152,7 +154,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_CYCLOPEDIA_BUY_CHARM = 0xE4,       // 228 - Comprar runa de charm
 	CLIENT_CYCLOPEDIA_CHARACTER_INFO = 0xE5,  // 229 - Info do personagem
 	CLIENT_BUG_REPORT = 0xE6,                 // 230 - Relatorio de bug
-	CLIENT_WHEEL_GEM_ACTION = 0xE7,           // 231 - Acao de gem do Wheel of Destiny (Canary winter-update)
+	CLIENT_WHEEL_GEM_ACTION = 0xE7,           // 231 - Acao de gem do Wheel of Destiny (Crystal Server)
 	CLIENT_GET_OFFER_DESCRIPTION = 0xE8,      // 232 - Obter descricao da oferta
 	CLIENT_STORE_EVENT = 0xE9,                // 233 - Evento da loja
 	CLIENT_FEATURE_EVENT = 0xEA,              // 234 - Evento de funcionalidade

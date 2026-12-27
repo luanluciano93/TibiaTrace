@@ -130,7 +130,7 @@ std::string ItemsDatabaseExtractor::clothSlotToString(uint32_t slot) const {
 }
 
 std::string ItemsDatabaseExtractor::marketCategoryToString(int category) const {
-	// Categorias do mercado mapeadas para valores primarytype do Canary
+	// Categorias do mercado mapeadas para valores primarytype do Crystal Server
 	switch (category) {
 	case 1:
 		return "armors";
@@ -356,7 +356,7 @@ void ItemsDatabaseExtractor::extractFromProtobuf(ItemInfo& item, uint16_t itemId
 		}
 	}
 
-	// Processar flags - extrair apenas o que o Canary suporta
+	// Processar flags - extrair apenas o que o Crystal Server suporta
 	if (!appearance->has_flags()) {
 		return;
 	}
@@ -784,7 +784,7 @@ void ItemsDatabaseExtractor::buildMergedAttributes(ItemInfo& item, const BaseIte
 		}
 	};
 
-	// 3. Entao, adicionar/sobrescrever APENAS com dados protobuf que correspondem a atributos do Canary
+	// 3. Entao, adicionar/sobrescrever APENAS com dados protobuf que correspondem a atributos do Crystal Server
 	if (item.fromProtobuf) {
 		if (!item.description.empty()) {
 			checkAndSetAttr("description", item.description, "description");
@@ -895,7 +895,7 @@ void ItemsDatabaseExtractor::buildMergedAttributes(ItemInfo& item, const BaseIte
 	item.attributes = std::move(orderedAttrs);
 }
 
-bool ItemsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
+bool ItemsDatabaseExtractor::exportToCrystalXml(const std::string& filepath) {
 	try {
 		std::ofstream file(filepath);
 		if (!file) {
@@ -1096,7 +1096,7 @@ bool ItemsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 		file << "</items>\n";
 		file.close();
 
-		spdlog::info("[ItemsExtractor] Exported {} items to Canary format: {}", exportedCount, filepath);
+		spdlog::info("[ItemsExtractor] Exported {} items to Crystal Server format: {}", exportedCount, filepath);
 
 		if (m_baseXmlLoader.isLoaded()) {
 			spdlog::info("[ItemsExtractor] Merged with {} base items from {}", m_baseXmlLoader.getItemCount(),

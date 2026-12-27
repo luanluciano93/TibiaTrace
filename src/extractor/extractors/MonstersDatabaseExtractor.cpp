@@ -135,7 +135,7 @@ size_t MonstersDatabaseExtractor::getSpawnGroupCount() const {
 	return m_spawnGroups.size();
 }
 
-bool MonstersDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
+bool MonstersDatabaseExtractor::exportToCrystalXml(const std::string& filepath) {
 	try {
 		// Agrupar monstros antes de exportar
 		groupMonstersByProximity();
@@ -176,7 +176,7 @@ bool MonstersDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 	}
 }
 
-bool MonstersDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
+bool MonstersDatabaseExtractor::loadFromCrystalXml(const std::string& filepath) {
 	try {
 		spdlog::info("[MonstersExtractor] Loading monsters from: {}", filepath);
 
