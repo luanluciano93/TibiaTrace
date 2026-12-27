@@ -58,7 +58,7 @@ Cliente Tibia ──TCP──> TibiaTrace:proxy ──TCP──> Servidor de Jog
 | **Gravação** | Formato binário `.oxr` com replay de sessão |
 | **Extração** | Items, monstros, NPCs, mapa OTBM, quests, sons, definições protobuf |
 | **Assets** | Parse de `appearances.dat`, `staticdata.dat`, `sounds.dat`, `map.dat` |
-| **Compatibilidade** | Cliente 14.05 ou mais novo; modos de parsing para [Crystal Server](https://github.com/zimbadev/crystalserver) e TFS; chaves RSA da CipSoft (Real Tibia) e custom suportadas para descriptografia |
+| **Compatibilidade** | Cliente 14.05 ou mais novo, com os formatos de pacote até a 15.30; modos de parsing para [Crystal Server](https://github.com/zimbadev/crystalserver) e TFS; chaves RSA da CipSoft (Real Tibia) e custom suportadas para descriptografia |
 
 ## Ferramentas
 

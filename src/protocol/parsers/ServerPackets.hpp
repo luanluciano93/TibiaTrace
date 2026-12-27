@@ -149,6 +149,7 @@ using ttrace::protocol::enums::CreatureTypeEnums;
 using ttrace::protocol::enums::CyclopediaCharacterInfoTypeEnums;
 using ttrace::protocol::enums::CyclopediaMapDataTypes;
 using ttrace::protocol::enums::CyclopediaSkillsEnums;
+using ttrace::protocol::enums::FriendSystemDataTypes;
 using ttrace::protocol::enums::ImpactAnalyzerType;
 using ttrace::protocol::enums::ResourceTypes;
 using ttrace::protocol::enums::ScreenshotAndBannerTypes;
@@ -234,6 +235,12 @@ void logException(NetworkMessage& msg, const std::exception& exception) {
 	throw;
 }
 
+// Cabecalho padrao das linhas de log de um pacote do servidor
+static std::string packetHeader(const NetworkMessage& msg) {
+	return std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()),
+	                   msg.getOpcodeName());
+}
+
 static std::string joinQuoted(const std::vector<std::string>& v) {
 	if (v.empty())
 		return "[]";
@@ -285,6 +292,8 @@ using ttrace::utils::constants::MAP_RANGE_RIGHT;
 using ttrace::utils::constants::MAP_RANGE_TOP;
 using ttrace::utils::constants::MAP_WIDTH;
 using ttrace::utils::constants::OPENTIBIASERVER_TYPE;
+using ttrace::utils::constants::PROTOCOL_VERSION_15_25;
+using ttrace::utils::constants::PROTOCOL_VERSION_15_30;
 
 // Estado global para rastrear a posicao do jogador para protocolo 14.05+ (onde a posicao nao e enviada nos pacotes de movimento)
 // Isso e necessario para consumir corretamente todos os bytes ao parsear multiplos pacotes concatenados
@@ -712,6 +721,9 @@ void getCreatureIcon(NetworkMessage& msg, bool printLog = false) {
 			uint8_t icon = msg.getU8();
 			uint8_t iconCategory = msg.getU8();
 			uint16_t iconCount = msg.getU16();
+			if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+				msg.getU8();  // byte extra por icone (o Crystal Server envia 0)
+			}
 
 			if (printLog) {
 				GreyLog log;
@@ -770,6 +782,9 @@ void getCreature(uint16_t type, NetworkMessage& msg, bool printLog = false) {
 			uint16_t stepSpeed = msg.getU16();
 
 			getCreatureIcon(msg);
+			if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+				getCreatureIcon(msg);  // segunda lista de icones, so na descricao completa da criatura
+			}
 
 			uint8_t skullClient = msg.getU8();
 			uint8_t partyShield = msg.getU8();
@@ -905,8 +920,8 @@ void skipDailyRewardDay(NetworkMessage& msg, bool printLog = true) {
 			}
 			case 3: {  // XP Boost
 				const uint16_t boostMinutes = msg.getU16();
-				if (OPENTIBIASERVER_TYPE == "CIPSOFT") {
-					// CipSoft Real Tibia 15.24+: payload e apenas u16 minutes.
+				if (OPENTIBIASERVER_TYPE == "CIPSOFT" || OPENTIBIASERVER_TYPE == "CRYSTAL") {
+					// CipSoft Real Tibia 15.24+ e Crystal Server: payload e apenas u16 minutes.
 					// Ver docs/LOGIN_SEQUENCE.md / pacote #20 (DAILY_REWARD).
 					if (printLog) {
 						GreenLog log;
@@ -914,7 +929,6 @@ void skipDailyRewardDay(NetworkMessage& msg, bool printLog = true) {
 					}
 				} else {
 					// TFS / servidores mais antigos: ainda leem name + count.
-					// O Crystal Server atual envia apenas u16 minutes, como a CipSoft.
 					const std::string boostName = msg.getString();
 					const uint8_t boostCount = msg.getU8();
 					if (printLog) {
@@ -3182,16 +3196,32 @@ void serverSendScreenshotAndBanner(NetworkMessage& msg, bool printLog = true) {
 				                       itemNameDatabase, proficiencyMessage);
 			}
 
-		} else if (screenshotAndBannerType == 11) {
-			// SCREENSHOT_AND_BANNER_TYPE_FINISH_BOUNTY_TASK = 11
-			// Estrutura: u16 raceId
-			// No Crystal Server: SCREENSHOT_AND_BANNER_TYPE_BOUNTY_TASK.
+		} else if (screenshotAndBannerType == ScreenshotAndBannerTypes::SCREENSHOT_AND_BANNER_TYPE_BOUNTY_TASK ||
+		           screenshotAndBannerType == ScreenshotAndBannerTypes::SCREENSHOT_AND_BANNER_TYPE_WEEKLY_TASK_SPECIFIC) {
 			const uint16_t raceId = msg.getU16();
 
 			if (printLog) {
 				std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
 				GreenLog log;
-				log.out << std::format("--- [finishBountyTask] raceId: {} ({})", raceId, creatureName);
+				log.out << std::format("--- raceId: {} ({})", raceId, creatureName);
+			}
+
+		} else if (screenshotAndBannerType == ScreenshotAndBannerTypes::SCREENSHOT_AND_BANNER_TYPE_SPELL) {
+			const uint32_t spellId = msg.getU32();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- spellId: {}", spellId);
+			}
+
+		} else if (screenshotAndBannerType == ScreenshotAndBannerTypes::SCREENSHOT_AND_BANNER_TYPE_LEADER_MONSTER) {
+			const uint16_t raceId = msg.getU16();
+			const uint32_t charmPoints = msg.getU32();
+
+			if (printLog) {
+				std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
+				GreenLog log;
+				log.out << std::format("--- raceId: {} ({}), charmPoints: {}", raceId, creatureName, charmPoints);
 			}
 
 		} else {
@@ -3875,6 +3905,17 @@ void serverSendForgingData(NetworkMessage& msg, bool printLog = true) {
 			}
 		}
 
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			// 15.30+: os custos fixos sairam do pacote; resta o limite de po, em passos de 20 acima de 100
+			const uint8_t dustLevel = msg.getU8();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("--- dustLevel: {} (limite de po: {})", dustLevel, 100 + dustLevel * 20);
+			}
+			return;
+		}
+
 		uint8_t sliversDustCost = msg.getU8();
 		uint8_t sliversPerConversion = msg.getU8();
 		uint8_t coreSliversCost = msg.getU8();
@@ -3996,7 +4037,10 @@ void serverSendTrappers(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		// Secao 5: Nivel de po do jogador
-		const uint16_t dustLevel = msg.getU16();  // limite atual de armazenamento de po
+		// 15.30+: um byte, em passos de 20 acima de 100. Antes: o proprio limite em u16.
+		const uint16_t dustLevel = msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30
+		                               ? static_cast<uint16_t>(100 + msg.getU8() * 20)
+		                               : msg.getU16();
 
 		if (printLog) {
 			GreenLog log;
@@ -5054,13 +5098,12 @@ void serverSendPlayerFlags(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendCancelAttack(NetworkMessage& msg, bool printLog = true) {
 	try {
-		uint32_t unknown = msg.getU32();
+		const uint32_t unknown = msg.getU32();
+		const uint32_t unknown2 = msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30 ? msg.getU32() : 0;
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
-			                       "\n--- unknown: {}",
-			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), unknown);
+			log.out << std::format("{}\n--- unknown: {}, unknown2: {}", packetHeader(msg), unknown, unknown2);
 		}
 
 	} catch (const std::exception& e) {
@@ -5122,7 +5165,8 @@ void serverSendMultiUseDelay(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendFightModes(NetworkMessage& msg, bool printLog = true) {
 	try {
-		uint8_t fightMode = msg.getU8();
+		// 15.25+: o modo de luta (ataque/equilibrado/defesa) deixou de existir
+		uint8_t fightMode = msg.getProtocolVersion() >= PROTOCOL_VERSION_15_25 ? 0 : msg.getU8();
 		uint8_t chaseMode = msg.getU8();
 		uint8_t safeMode = msg.getU8();
 		uint8_t pvpMode = msg.getU8();
@@ -5450,6 +5494,18 @@ void serverSendOpenPrivateChannel(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendRuleViolationChannel(NetworkMessage& msg, bool printLog = true) {
 	try {
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			// 15.30+: o opcode traz a mensagem da guild para o editor do lider
+			msg.setOpcodeName("SERVER_EDIT_GUILD_MESSAGE");
+			const std::string message = msg.getString();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("{}\n--- message: '{}'", packetHeader(msg), message);
+			}
+			return;
+		}
+
 		uint16_t channelId = msg.getU16();
 
 		if (printLog) {
@@ -5940,6 +5996,29 @@ void serverSendSoulSealsWindow(NetworkMessage& msg, bool printLog = true) {
 
 void serverSendTaskHuntingData(NetworkMessage& msg, bool printLog = true) {
 	try {
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			// 15.30+: perks oferecidos pelo Reshape da proficiencia de arma
+			msg.setOpcodeName("SERVER_WEAPON_PROFICIENCY_RESHAPE_OFFERS");
+			const uint16_t itemId = msg.getU16();
+			const uint8_t perkLevel = msg.getU8();
+			const uint8_t perkPosition = msg.getU8();
+			const uint8_t offerCount = msg.getU8();
+			std::string offers;
+			for (uint8_t i = 0; i < offerCount; ++i) {
+				const uint16_t perkType = msg.getU16();
+				const uint8_t value = msg.getU8();
+				offers += std::format("\n--- [{}] perkType: {}, value: {}", i + 1, perkType, value);
+			}
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format(
+				    "{}\n--- itemId: {} (itemNameDatabase: '{}'), perkLevel: {}, perkPosition: {}{}", packetHeader(msg), itemId,
+				    ttrace::protocol::items::ItemDatabase::getInstance().getItemName(itemId), perkLevel, perkPosition, offers);
+			}
+			return;
+		}
+
 		const uint8_t slotId = msg.getU8();
 		const uint8_t state = msg.getU8();
 
@@ -6176,14 +6255,29 @@ void serverSendLootContainers(NetworkMessage& msg, bool printLog = true) {
 void serverSendMonkStatus(NetworkMessage& msg, bool printLog = true) {
 	try {
 		uint8_t action = msg.getU8();
+
+		if (action == 2 && msg.getProtocolVersion() >= PROTOCOL_VERSION_15_25) {
+			// 15.25+: lista completa das posturas ativas, que o cliente destaca na barra de acoes
+			const uint8_t count = msg.getU8();
+			std::string spellIds;
+			for (uint8_t i = 0; i < count; ++i) {
+				spellIds += std::format("{}{}", i ? ", " : "", msg.getU16());
+			}
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("{}\n--- ACTIVE STANCES, spellIds: [{}]", packetHeader(msg), spellIds);
+			}
+			return;
+		}
+
 		uint8_t value = msg.getU8();
 		if (action == 0) {  // Harmony
 			if (printLog) {
 				GreenLog log;
 				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
 				                       "\n--- HARMONY ACTION, value: {}",
-				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), action,
-				                       value);
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), value);
 			}
 
 		} else if (action == 1) {  // Serene
@@ -6191,8 +6285,7 @@ void serverSendMonkStatus(NetworkMessage& msg, bool printLog = true) {
 				GreenLog log;
 				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
 				                       "\n--- SERENE ACTION, value: {}",
-				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), action,
-				                       value);
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), value);
 			}
 
 		} else if (action == 2) {  // Virtue
@@ -6200,15 +6293,14 @@ void serverSendMonkStatus(NetworkMessage& msg, bool printLog = true) {
 				GreenLog log;
 				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
 				                       "\n--- VIRTUE ACTION, value: {}",
-				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), action,
-				                       value);
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), value);
 			}
 
 		} else {
 			if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 				YellowLog log;
 				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				                       "\n--- UNKNOWN ACTION, value: {}",
+				                       "\n--- UNKNOWN ACTION {}, value: {}",
 				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), action,
 				                       value);
 			}
@@ -6400,6 +6492,23 @@ void serverSendWeaponProficiencyInfo(NetworkMessage& msg, bool printLog = true) 
 			if (printLog) {
 				GreenLog log;
 				log.out << std::format("--- [{}] perkLevel: {}, perkPosition: {}", i + 1, perkLevel, perkPosition);
+			}
+		}
+
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			// 15.30+: perks trocados pelo jogador, com o tipo e o nivel de cada um
+			const uint8_t modifiedSlots = msg.getU8();
+			for (auto i = 0; i < modifiedSlots; ++i) {
+				const uint8_t perkLevel = msg.getU8();
+				const uint8_t perkPosition = msg.getU8();
+				const uint16_t perkType = msg.getU16();
+				const uint8_t value = msg.getU8();
+
+				if (printLog) {
+					GreenLog log;
+					log.out << std::format("--- [modified {}] perkLevel: {}, perkPosition: {}, perkType: {}, value: {}", i + 1,
+					                       perkLevel, perkPosition, perkType, value);
+				}
 			}
 		}
 
@@ -7137,12 +7246,17 @@ void serverSendBestiaryOverview(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		for (auto i = 0; i < raceSize; ++i) {
+			const bool isVersion1530 = msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30;
 			uint16_t raceId = msg.getU16();
+			const uint8_t isLeaderKilled = isVersion1530 ? msg.getU8() : 0;  // Echo Warden ja derrotado
 			uint8_t progress = msg.getU8();
 			uint8_t occurrence = 0;
 
 			if (progress > 0) {
 				occurrence = msg.getU8();
+				if (isVersion1530) {
+					msg.getU8();  // byte de significado desconhecido (o Crystal Server envia 0)
+				}
 			}
 
 			uint16_t animusMasteryBonus = msg.getU16();
@@ -7150,8 +7264,9 @@ void serverSendBestiaryOverview(NetworkMessage& msg, bool printLog = true) {
 			if (printLog) {
 				std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
 				GreenLog log;
-				log.out << std::format("- [{}] raceId: {} ({}), progress: {}, occurrence: {}, animusMasteryBonus: {}", i + 1,
-				                       raceId, creatureName, progress, occurrence, animusMasteryBonus);
+				log.out << std::format(
+				    "- [{}] raceId: {} ({}), isLeaderKilled: {}, progress: {}, occurrence: {}, animusMasteryBonus: {}", i + 1,
+				    raceId, creatureName, isLeaderKilled, progress, occurrence, animusMasteryBonus);
 			}
 		}
 
@@ -7180,10 +7295,14 @@ void serverSendBestiaryMonsterData(NetworkMessage& msg, bool printLog = true) {
 		const uint16_t bestiaryFirstUnlock = msg.getU16();
 		const uint16_t bestiarySecondUnlock = msg.getU16();
 		const uint16_t bestiaryToUnlock = msg.getU16();
+		// 15.30+: pontos de charm recebidos do Echo Warden, e nada depois das estrelas se nao ha progresso
+		const bool isVersion1530 = msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30;
+		const uint8_t leaderCharmPoints = isVersion1530 ? msg.getU8() : 0;
 		const uint8_t bestiaryStars = msg.getU8();
-		const uint8_t bestiaryOccurrence = msg.getU8();
+		const bool hasDetails = !isVersion1530 || currentProgress > 0;
+		const uint8_t bestiaryOccurrence = hasDetails ? msg.getU8() : 0;
 
-		uint8_t lootList = msg.getU8();
+		uint8_t lootList = hasDetails ? msg.getU8() : 0;
 
 		if (printLog) {
 			std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
@@ -7192,11 +7311,11 @@ void serverSendBestiaryMonsterData(NetworkMessage& msg, bool printLog = true) {
 			                       "\n--- raceId: {} ({}), className: '{}', currentProgress: {}"
 			                       "\n--- animusMasteryBonus: {}, animusMasteryPoints: {}, killCounter: {}"
 			                       "\n--- bestiaryFirstUnlock: {}, bestiarySecondUnlock: {}, bestiaryToUnlock: {}"
-			                       "\n--- bestiaryStars: {}, bestiaryOccurrence: {}, lootList: {}",
+			                       "\n--- leaderCharmPoints: {}, bestiaryStars: {}, bestiaryOccurrence: {}, lootList: {}",
 			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), raceId,
 			                       creatureName, className, currentProgress, animusMasteryBonus, animusMasteryPoints,
-			                       killCounter, bestiaryFirstUnlock, bestiarySecondUnlock, bestiaryToUnlock, bestiaryStars,
-			                       bestiaryOccurrence, lootList);
+			                       killCounter, bestiaryFirstUnlock, bestiarySecondUnlock, bestiaryToUnlock,
+			                       leaderCharmPoints, bestiaryStars, bestiaryOccurrence, lootList);
 		}
 
 		for (int i = 0; i < lootList; ++i) {
@@ -7363,32 +7482,19 @@ void serverSendBestiaryCharmsData(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		for (int i = 0; i < selectableCreaturesList; ++i) {
-			if (OPENTIBIASERVER_TYPE == "CRYSTAL") {
-				uint32_t tmpRaceId = msg.getU32();
+			// O Crystal Server envia um u32 por criatura ao OTClient/OTCR (e enviava a todos ate novembro de 2026).
+			// Como o id cabe em 16 bits, esse u32 equivale a este formato com os dois estados zerados.
+			const uint16_t raceId = msg.getU16();
+			const uint8_t onlyMinorCharms = msg.getU8();
+			const uint8_t hasAssignedCharm = msg.getU8();
+			const uint8_t assignedCharmType = hasAssignedCharm == 1 ? msg.getU8() : 0;  // 0 = major, 2 = minor
 
-				if (printLog) {
-					std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(
-					    tmpRaceId);
-					GreenLog log;
-					log.out << std::format("- [{}] tmpRaceId: {} ({})", i + 1, tmpRaceId, creatureName);
-				}
-
-			} else if (OPENTIBIASERVER_TYPE == "TFS") {
-				uint16_t raceId = msg.getU16();
-				uint8_t showInMajorListState = msg.getU8();
-				uint8_t showInMinorListState = msg.getU8();
-				uint8_t monsterMinorState = 0;
-				if (showInMinorListState == 1) {
-					monsterMinorState = msg.getU8();
-				}
-
-				if (printLog) {
-					std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
-					GreenLog log;
-					log.out << std::format(
-					    "- [{}] raceId: {} ({}), showInMajorListState: {}, showInMinorListState: {}, monsterMinorState: {}",
-					    i + 1, raceId, creatureName, showInMajorListState, showInMinorListState, monsterMinorState);
-				}
+			if (printLog) {
+				std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
+				GreenLog log;
+				log.out << std::format(
+				    "- [{}] raceId: {} ({}), onlyMinorCharms: {}, hasAssignedCharm: {}, assignedCharmType: {}", i + 1, raceId,
+				    creatureName, onlyMinorCharms, hasAssignedCharm, assignedCharmType);
 			}
 		}
 
@@ -8452,7 +8558,9 @@ void serverSendCyclopediaCharacterInfo(NetworkMessage& msg, bool printLog = true
 
 			const uint16_t shieldingSkill = msg.getU16();
 			const uint16_t defenseWheel = msg.getU16();
-			const uint16_t combatTacticsDefense = msg.getU16();
+			// 15.25+: sem os bonus das taticas de combate, junto com o fim dos modos de luta
+			const bool hasCombatTactics = msg.getProtocolVersion() < PROTOCOL_VERSION_15_25;
+			const uint16_t combatTacticsDefense = hasCombatTactics ? msg.getU16() : 0;
 
 			if (printLog) {
 				GreenLog log;
@@ -8472,7 +8580,7 @@ void serverSendCyclopediaCharacterInfo(NetworkMessage& msg, bool printLog = true
 
 			const double mitigationShield = msg.getDouble();
 			const double mitigationWheel = msg.getDouble();
-			const double combatTacticsMitigation = msg.getDouble();
+			const double combatTacticsMitigation = hasCombatTactics ? msg.getDouble() : 0.0;
 
 			if (printLog) {
 				GreenLog log;
@@ -8674,7 +8782,7 @@ void serverSendTutorial(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_TOURNAMENT_LEADERBOARD // 0xC5 // 197
-// Legacy. No Crystal Server este opcode e outro pacote (gem revelada do Gem Atelier: U16 gemIndex).
+// Legacy. A partir da 15.30 este opcode e outro pacote (gem revelada do Gem Atelier: U16 gemIndex).
 // Layout minimo conhecido:
 //   addByte(0xC5)
 //   addByte(0)      -- unknown flag
@@ -8683,6 +8791,17 @@ void serverSendTutorial(NetworkMessage& msg, bool printLog = true) {
 // dos 2 bytes fixos e sinalizamos bytes extras como payload nao mapeado.
 void serverSendTournamentLeaderboard(NetworkMessage& msg, bool printLog = true) {
 	try {
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			msg.setOpcodeName("SERVER_GEM_ATELIER_GEM_REVEALED");
+			const uint16_t gemIndex = msg.getU16();
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("{}\n--- gemIndex: {}", packetHeader(msg), gemIndex);
+			}
+			return;
+		}
+
 		const uint8_t unknown = msg.getU8();
 		const uint8_t noData = msg.getU8();
 
@@ -8692,6 +8811,257 @@ void serverSendTournamentLeaderboard(NetworkMessage& msg, bool printLog = true) 
 			                       "\n--- unknown: {} noData: {}",
 			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), unknown,
 			                       noData);
+		}
+
+	} catch (const std::exception& e) {
+		logException(msg, e);
+	}
+}
+
+// SERVER_BOSS_DIFFICULTY_SELECTION // 0x2F // 47 // 15.30+
+void serverSendBossDifficultySelection(NetworkMessage& msg, bool printLog = true) {
+	try {
+		const uint8_t action = msg.getU8();
+		if (action == 1) {
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("{}\n--- fechar janela", packetHeader(msg));
+			}
+			return;
+		}
+
+		const uint32_t unknown1 = msg.getU32();
+		const uint8_t unknown2 = msg.getU8();
+		const uint16_t raceId = msg.getU16();
+		const uint16_t unknown4 = msg.getU16();
+		const uint16_t highestInGroup = msg.getU16();
+		const uint16_t personalHighest = msg.getU16();
+		const uint32_t badLuck = msg.getU32();  // percentual x 1000
+
+		std::vector<std::string> banners;
+		for (int i = 0; i < 5; ++i) {
+			banners.push_back(msg.getString());
+		}
+
+		const uint16_t unknown8 = msg.getU16();
+		const auto readStrings = [&msg] {
+			std::vector<std::string> values;
+			const uint8_t count = msg.getU8();
+			for (uint8_t i = 0; i < count; ++i) {
+				values.push_back(msg.getString());
+			}
+			return values;
+		};
+		const auto negativeModifiers = readStrings();
+		const auto positiveModifiers = readStrings();
+
+		if (printLog) {
+			std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
+			GreenLog log;
+			log.out << std::format("{}\n--- action: {}, raceId: {} ({}), highestInGroup: {}, personalHighest: {}, badLuck: {}"
+			                       "\n--- unknown1: {}, unknown2: {}, unknown4: {}, unknown8: {}"
+			                       "\n--- banners: {}\n--- negativeModifiers: {}\n--- positiveModifiers: {}",
+			                       packetHeader(msg), action, raceId, creatureName, highestInGroup, personalHighest, badLuck,
+			                       unknown1, unknown2, unknown4, unknown8, joinQuoted(banners), joinQuoted(negativeModifiers),
+			                       joinQuoted(positiveModifiers));
+		}
+
+	} catch (const std::exception& e) {
+		logException(msg, e);
+	}
+}
+
+// SERVER_SPELL_DATA_MODIFICATION // 0x60 // 96 // 15.30+
+void serverSendSpellDataModification(NetworkMessage& msg, bool printLog = true) {
+	try {
+		const uint16_t count = msg.getU16();
+		std::string entries;
+		for (uint16_t i = 0; i < count; ++i) {
+			const uint16_t spellId = msg.getU16();
+			const uint8_t modification = msg.getU8();
+			const uint32_t value = msg.getU32();
+			entries += std::format("\n- [{}] spellId: {}, modification: {}, value: {}", i + 1, spellId, modification, value);
+		}
+
+		if (printLog) {
+			GreenLog log;
+			log.out << std::format("{}\n--- count: {}{}", packetHeader(msg), count, entries);
+		}
+
+	} catch (const std::exception& e) {
+		logException(msg, e);
+	}
+}
+
+// SERVER_FRIEND_SYSTEM_DATA // 0x74 // 116
+void serverSendFriendSystemData(NetworkMessage& msg, bool printLog = true) {
+	try {
+		const uint8_t type = msg.getU8();
+		std::string details;
+
+		// Outfit sem montaria; quando lookType e zero vem apenas o id de um item
+		const auto readOutfit = [&msg] {
+			const uint16_t lookType = msg.getU16();
+			if (lookType == 0) {
+				return std::format("item {}", msg.getU16());
+			}
+			msg.skipBytes(5);  // cabeca, corpo, pernas, pes, addons
+			return std::format("{}", lookType);
+		};
+
+		switch (type) {
+		case FriendSystemDataTypes::FRIEND_SYSTEM_DATA_ERROR: {
+			const uint8_t code = msg.getU8();
+			const std::string message = msg.getString();
+			details = std::format("\n--- code: {}, message: '{}'", code, message);
+			break;
+		}
+
+		case FriendSystemDataTypes::FRIEND_SYSTEM_DATA_NEW_INVITATION:
+		case FriendSystemDataTypes::FRIEND_SYSTEM_DATA_NEW_FRIEND:
+			break;  // sem dados adicionais
+
+		case FriendSystemDataTypes::FRIEND_SYSTEM_DATA_LIST: {
+			const uint16_t count = msg.getU16();
+			for (uint16_t i = 0; i < count; ++i) {
+				const uint32_t accountId = msg.getU32();
+				const uint32_t characterId = msg.getU32();
+				const std::string name = msg.getString();
+				const std::string title = msg.getString();
+				const std::string world = msg.getString();
+				const std::string vocation = msg.getString();
+				const uint16_t level = msg.getU16();
+				const std::string outfit = readOutfit();
+				const uint8_t group = msg.getU8();
+				msg.getU32();  // id da conta repetido
+				details += std::format("\n- [{}] accountId: {}, characterId: {}, name: '{}', title: '{}', world: '{}', "
+				                       "vocation: '{}', level: {}, outfit: {}, group: {}",
+				                       i + 1, accountId, characterId, name, title, world, vocation, level, outfit, group);
+			}
+			break;
+		}
+
+		case FriendSystemDataTypes::FRIEND_SYSTEM_DATA_INVITATIONS: {
+			const uint16_t count = msg.getU16();
+			for (uint16_t i = 0; i < count; ++i) {
+				const bool sentByPlayer = msg.getBool();
+				const uint32_t accountId = msg.getU32();
+				const std::string name = msg.getString();
+				const std::string title = msg.getString();
+				const std::string inviterName = msg.getString();
+				const uint32_t date = msg.getU32();
+				details += std::format(
+				    "\n- [{}] sentByPlayer: {}, accountId: {}, name: '{}', title: '{}', inviterName: '{}', date: {}", i + 1,
+				    sentByPlayer, accountId, name, title, inviterName, date);
+			}
+			break;
+		}
+
+		case FriendSystemDataTypes::FRIEND_SYSTEM_DATA_BLACKLIST: {
+			const uint16_t count = msg.getU16();
+			for (uint16_t i = 0; i < count; ++i) {
+				const uint32_t accountId = msg.getU32();
+				const std::string name = msg.getString();
+				const uint32_t date = msg.getU32();
+				details += std::format("\n- [{}] accountId: {}, name: '{}', date: {}", i + 1, accountId, name, date);
+			}
+			break;
+		}
+
+		case FriendSystemDataTypes::FRIEND_SYSTEM_DATA_PROFILE: {
+			const uint32_t accountId = msg.getU32();
+			const bool isKnown = msg.getBool();
+			const bool isBlocked = msg.getBool();
+			const bool showAccount = msg.getBool();
+			details = std::format("\n--- accountId: {}, isKnown: {}, isBlocked: {}, showAccount: {}", accountId, isKnown,
+			                      isBlocked, showAccount);
+
+			if (showAccount) {
+				const bool isOnline = msg.getBool();
+				const uint32_t lastLogin = msg.getU32();
+				const bool isPremium = msg.getBool();
+				const std::string loyaltyTitle = msg.getString();
+				const uint8_t badgeCount = msg.getU8();
+				details += std::format("\n--- isOnline: {}, lastLogin: {}, isPremium: {}, loyaltyTitle: '{}', badges: {}",
+				                       isOnline, lastLogin, isPremium, loyaltyTitle, badgeCount);
+				if (badgeCount > 0) {
+					// O Crystal Server sempre envia zero, entao o formato de cada badge e desconhecido
+					throw std::runtime_error("SERVER_FRIEND_SYSTEM_DATA profile badges - cannot determine packet length");
+				}
+			}
+
+			const uint8_t characterCount = msg.getU8();
+			for (uint8_t i = 0; i < characterCount; ++i) {
+				const uint32_t characterId = msg.getU32();
+				const std::string name = msg.getString();
+				const bool isMain = msg.getBool();
+				const std::string title = msg.getString();
+				const std::string world = msg.getString();
+				const std::string vocation = msg.getString();
+				const uint16_t level = msg.getU16();
+				const bool isOnline = msg.getBool();
+				const std::string outfit = readOutfit();
+				details += std::format("\n- [{}] characterId: {}, name: '{}', isMain: {}, title: '{}', world: '{}', "
+				                       "vocation: '{}', level: {}, isOnline: {}, outfit: {}",
+				                       i + 1, characterId, name, isMain, title, world, vocation, level, isOnline, outfit);
+			}
+			break;
+		}
+
+		case FriendSystemDataTypes::FRIEND_SYSTEM_DATA_BADGES: {
+			const uint8_t count = msg.getU8();
+			for (uint8_t i = 0; i < count; ++i) {
+				const uint32_t badgeId = msg.getU32();
+				const std::string name = msg.getString();
+				const std::string description = msg.getString();
+				const bool isUnlocked = msg.getBool();
+				const bool isVisible = msg.getBool();
+				details += std::format("\n- [{}] badgeId: {}, name: '{}', description: '{}', isUnlocked: {}, isVisible: {}",
+				                       i + 1, badgeId, name, description, isUnlocked, isVisible);
+			}
+			break;
+		}
+
+		case FriendSystemDataTypes::FRIEND_SYSTEM_DATA_SETTINGS: {
+			const uint8_t count = msg.getU8();
+			for (uint8_t i = 0; i < count; ++i) {
+				const uint8_t group = msg.getU8();
+				const bool showCharacter = msg.getBool();
+				const bool showAccount = msg.getBool();
+				const bool allowInspect = msg.getBool();
+				details += std::format("\n- group: {}, showCharacter: {}, showAccount: {}, allowInspect: {}", group,
+				                       showCharacter, showAccount, allowInspect);
+			}
+			break;
+		}
+
+		default:
+			throw std::runtime_error(
+			    std::format("Unknown SERVER_FRIEND_SYSTEM_DATA type: {} - cannot determine packet length", type));
+		}
+
+		if (printLog) {
+			const auto typeEnum = magic_enum::enum_cast<FriendSystemDataTypes>(type);
+			GreenLog log;
+			log.out << std::format("{}\n--- type: {} ({}){}", packetHeader(msg), type,
+			                       typeEnum ? magic_enum::enum_name(*typeEnum) : "UNKNOWN", details);
+		}
+
+	} catch (const std::exception& e) {
+		logException(msg, e);
+	}
+}
+
+// SERVER_TEXT_FOR_REPORT // 0x81 // 129
+void serverSendTextForReport(NetworkMessage& msg, bool printLog = true) {
+	try {
+		const uint32_t textId = msg.getU32();
+		const std::string text = msg.getString();
+		const std::string author = msg.getString();
+
+		if (printLog) {
+			GreenLog log;
+			log.out << std::format("{}\n--- textId: {}, author: '{}', text: '{}'", packetHeader(msg), textId, author, text);
 		}
 
 	} catch (const std::exception& e) {
@@ -8812,6 +9182,8 @@ void serverSendCyclopediaMapData(NetworkMessage& msg, bool printLog = true) {
 		}
 		case CyclopediaMapDataTypes::SET_DISCOVERY_AREA: {
 			uint16_t areaId = msg.getU16();
+			// 15.30+: indica se a descoberta da area esta em andamento
+			const bool isActive = msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30 ? msg.getBool() : true;
 			uint8_t numToDiscover = msg.getU8();
 			uint8_t poiCount = msg.getU8();
 			std::string poiStr;
@@ -8824,10 +9196,10 @@ void serverSendCyclopediaMapData(NetworkMessage& msg, bool printLog = true) {
 			if (printLog) {
 				GreenLog log;
 				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
-				                       "\n--- [CIPSOFT 0xDD] {} - areaId={}, toDiscover={}, pois={}"
+				                       "\n--- [CIPSOFT 0xDD] {} - areaId={}, active={}, toDiscover={}, pois={}"
 				                       "\n    {}{}",
 				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), typeName,
-				                       areaId, numToDiscover, poiCount, poiStr, poiCount > 3 ? "..." : "");
+				                       areaId, isActive, numToDiscover, poiCount, poiStr, poiCount > 3 ? "..." : "");
 			}
 			break;
 		}
@@ -8899,7 +9271,8 @@ void serverSendCyclopediaMapData(NetworkMessage& msg, bool printLog = true) {
 			}
 			break;
 		}
-		case CyclopediaMapDataTypes::SET_CURRENT_AREA: {
+		case CyclopediaMapDataTypes::SET_CURRENT_AREA:
+		case CyclopediaMapDataTypes::SET_EXPLORING_AREA: {
 			uint16_t areaId = msg.getU16();
 			if (printLog) {
 				GreenLog log;
@@ -10679,6 +11052,22 @@ uint32_t readServerPacket(uint16_t protocolVersion, std::span<const uint8_t> pay
 
 	case static_cast<uint8_t>(ServerOpcode::SERVER_BOSSTIARY_INFO):
 		serverSendBosstiaryInfo(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_BOSS_DIFFICULTY_SELECTION):
+		serverSendBossDifficultySelection(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_SPELL_DATA_MODIFICATION):
+		serverSendSpellDataModification(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_FRIEND_SYSTEM_DATA):
+		serverSendFriendSystemData(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ServerOpcode::SERVER_TEXT_FOR_REPORT):
+		serverSendTextForReport(msg, printLog);
 		break;
 
 	case static_cast<uint8_t>(ServerOpcode::SERVER_SCREENSHOT_AND_BANNER):

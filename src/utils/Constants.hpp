@@ -92,6 +92,12 @@ inline const char* getRsaModulusForKeyType(RsaKeyType type) {
 // Constantes do Protocolo de Rede
 // ============================================================================
 
+// Versoes do protocolo que mudaram o formato de pacotes. Os formatos vem do
+// Crystal Server. Parte dos comentarios de la atribui a 15.25 mudancas que so
+// entraram com o suporte a 15.30; aqui elas valem a partir da 15.30.
+constexpr uint16_t PROTOCOL_VERSION_15_25 = 1525;
+constexpr uint16_t PROTOCOL_VERSION_15_30 = 1530;
+
 // Tamanho do bloco RSA em bytes
 constexpr size_t RSA_BLOCK_SIZE = 128;
 

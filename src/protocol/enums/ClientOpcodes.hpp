@@ -21,7 +21,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_PARTY_ANALYZER_ACTION = 0x2B,       // 43
 	CLIENT_TEAM_FINDER_ASSEMBLE = 0x2C,        // 44
 	CLIENT_TEAM_FINDER_JOIN = 0x2D,            // 45
-	CLIENT_PACKET_UNKNOWN = 0x2E,              // 46
+	CLIENT_SET_CLIENT_OPTIONS = 0x2E,          // 46
 	CLIENT_EXTENDED_OPCODE = 0x32,             // 50
 	CLIENT_PLAYER_TYPING = 0x38,               // 56
 	CLIENT_CLIENT_VERIFICATION = 0x44,         // 68 - Verificacao do client (customizado)
@@ -88,6 +88,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_PRIVATE_CHANNEL = 0x9A,                // 154 - Abrir canal privado
 	CLIENT_GUILD_MESSAGE = 0x9B,                  // 155 - Mensagem de guild
 	CLIENT_EDIT_GUILD_MESSAGE = 0x9C,             // 156 - Editar mensagem de guild
+	CLIENT_GET_TEXT_FOR_REPORT = 0x9D,            // 157 - Pedir o texto de um item para denuncia
 	CLIENT_CLOSE_NPC_CHANNEL = 0x9E,              // 158 - Fechar canal de NPC
 	CLIENT_SET_MONSTER_PODIUM = 0x9F,             // 159 - Definir podio de monstro
 	CLIENT_SET_TACTICS = 0xA0,                    // 160 - Modos/taticas de combate
@@ -116,6 +117,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_FORGE_ENTER = 0xBF,                    // 191 - Entrar na forge
 	CLIENT_FORGE_BROWSE_HISTORY = 0xC0,           // 192 - Navegar historico da forge
 	CLIENT_OPERATION_SYSTEM_INFO = 0xC1,          // 193
+	CLIENT_BOSS_DIFFICULTY_SELECTION = 0xC2,      // 194 - Escolha da dificuldade do boss (15.30+)
 	CLIENT_CLAIM_TOURNAMENT_REWARD = 0xC3,        // 195 - Reivindicar recompensa de torneio
 	CLIENT_TOURNAMENT_INFORMATION = 0xC4,         // 196
 	CLIENT_SUBSCRIBE_TO_UPDATES = 0xC6,           // 198

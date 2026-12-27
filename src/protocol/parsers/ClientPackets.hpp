@@ -127,6 +127,8 @@ using ttrace::protocol::enums::SpeakClasses;
 using ttrace::protocol::enums::TaskBoardEnums;
 using ttrace::protocol::enums::WeaponProficiency_t;
 using ttrace::protocol::parsers::NetworkMessage;
+using ttrace::utils::constants::PROTOCOL_VERSION_15_25;
+using ttrace::utils::constants::PROTOCOL_VERSION_15_30;
 
 namespace enums = ttrace::protocol::enums;
 
@@ -202,6 +204,23 @@ inline void parseNoPayload(NetworkMessage& msg, bool printLog = true) {
 // PARSERS
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+// Alguns clientes Linux enviam duas strings entre a session key e o nome do personagem; o cliente da
+// CipSoft nao envia. So assume que elas existem se houver tres strings de texto seguidas. Nao avanca a posicao.
+static bool hasLinuxLoginStrings(NetworkMessage& msg) {
+	const size_t start = msg.getBufferPosition();
+	bool isValid = true;
+	for (int i = 0; i < 3 && isValid; ++i) {
+		isValid = msg.canRead(2) && msg.canRead(2 + static_cast<size_t>(msg.peekU16()));
+		if (isValid) {
+			const std::string value = msg.getString();
+			const bool isText = std::ranges::all_of(value, [](unsigned char ch) { return ch >= 0x20 && ch != 0x7F; });
+			isValid = isText && (i < 2 || !value.empty());  // a terceira e o nome do personagem
+		}
+	}
+	msg.seek(start);
+	return isValid;
+}
+
 void clientSendPendingGame(NetworkMessage& msg, bool printLog = true,
                            ttrace::protocol::codec::SessionState* session = nullptr) {
 	try {
@@ -232,7 +251,7 @@ void clientSendPendingGame(NetworkMessage& msg, bool printLog = true,
 		std::string sessionKey = msg.getString();
 
 		std::string linuxString1, linuxString2;
-		if (operatingSystem == 4) {  // CLIENTOS_NEW_LINUX
+		if (operatingSystem == 4 && hasLinuxLoginStrings(msg)) {  // CLIENTOS_NEW_LINUX
 			linuxString1 = msg.getString();
 			linuxString2 = msg.getString();
 		}
@@ -419,6 +438,7 @@ void clientSendStartOfflineTraining(NetworkMessage& msg, bool printLog = true) {
 			                        : skillType == 3 ? "Axe"
 			                        : skillType == 4 ? "Distance"
 			                        : skillType == 5 ? "Magic"
+			                        : skillType == 6 ? "Fist"
 			                                         : "Unknown";
 
 			CyanLog log;
@@ -702,14 +722,57 @@ void clientSendFriendSystemAction(NetworkMessage& msg, bool printLog = true) {
 			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), state);
 		}
 
-		// Campo condicional para o estado 0x0E (definir titulo)
-		if (state == 0x0E) {
-			uint8_t titleId = msg.getU8();
-
-			if (printLog) {
-				CyanLog log;
-				log.out << std::format("--- titleId {}", titleId);
+		// 0-2 = listas, 12 = badges e 15 = configuracoes: sem dados adicionais
+		std::string details;
+		switch (state) {
+		case 3:  // convidar
+		case 5:  // recusar
+		case 6:  // cancelar convite
+		case 7:  // bloquear
+		case 8:  // desbloquear
+		case 9:  // perfil
+			if (msg.canRead(4)) {
+				details = std::format("--- accountId: {}", msg.getU32());
 			}
+			break;
+		case 4:   // aceitar
+		case 10:  // mudar de grupo
+			if (msg.canRead(5)) {
+				const uint32_t accountId = msg.getU32();
+				details = std::format("--- accountId: {}, group: {}", accountId, msg.getU8());
+			}
+			break;
+		case 11:  // buscar por nome
+			if (msg.canRead(2)) {
+				details = std::format("--- name: '{}'", msg.getString());
+			}
+			break;
+		case 13:  // mostrar ou esconder badge
+			if (msg.canRead(5)) {
+				const uint32_t badgeId = msg.getU32();
+				details = std::format("--- badgeId: {}, isVisible: {}", badgeId, msg.getU8());
+			}
+			break;
+		case 14:  // definir titulo
+			details = std::format("--- titleId {}", msg.getU8());
+			break;
+		case 16:  // alterar configuracoes de um grupo
+			if (msg.canRead(4)) {
+				const uint8_t group = msg.getU8();
+				const uint8_t showCharacter = msg.getU8();
+				const uint8_t showAccount = msg.getU8();
+				const uint8_t allowInspect = msg.getU8();
+				details = std::format("--- group: {}, showCharacter: {}, showAccount: {}, allowInspect: {}", group,
+				                      showCharacter, showAccount, allowInspect);
+			}
+			break;
+		default:
+			break;
+		}
+
+		if (printLog && !details.empty()) {
+			CyanLog log;
+			log.out << details;
 		}
 
 	} catch (const std::exception& e) {
@@ -1195,6 +1258,25 @@ void clientSendTalk(NetworkMessage& msg, bool printLog = true) {
 			                       static_cast<uint8_t>(type), channelId, receiver, text);
 		}
 
+		// 15.25+: magias com mira anexam o modo (0 = nenhum, 1 = cursor, 2 = mira) e a posicao escolhida
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_25 && msg.canRead(1)) {
+			const uint8_t aimMode = msg.getU8();
+			Position aimPosition{0, 0, 0};
+			uint8_t sequence = 0;
+			if (aimMode != 0 && msg.canRead(5)) {
+				aimPosition = msg.getPosition();
+				if (msg.canRead(1)) {
+					sequence = msg.getU8();
+				}
+			}
+
+			if (printLog) {
+				CyanLog log;
+				log.out << std::format("--- aimMode: {} aimPosition: ({},{},{}) sequence: {}", aimMode, aimPosition.x,
+				                       aimPosition.y, aimPosition.z, sequence);
+			}
+		}
+
 	} catch (const std::exception& e) {
 		logException(msg, e);
 	}
@@ -1250,6 +1332,22 @@ void clientSendPrivateChannel(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendSetTactics(NetworkMessage& msg, bool printLog = true) {
 	try {
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_25) {
+			// 15.25+: o modo de luta (ataque/equilibrado/defesa) deixou de existir
+			const uint8_t chaseMode = msg.getU8();
+			const uint8_t secureMode = msg.getU8();
+			const uint8_t pvpMode = msg.canRead(1) ? msg.getU8() : 0;
+
+			if (printLog) {
+				CyanLog log;
+				log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- chase: {} secure: {} pvp: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), chaseMode,
+				                       secureMode, pvpMode);
+			}
+			return;
+		}
+
 		uint8_t rawFightMode = msg.getU8();
 		uint8_t rawChaseMode = msg.getU8();
 		uint8_t rawSecureMode = msg.getU8();
@@ -1699,6 +1797,23 @@ void clientSendWeaponProficiency(NetworkMessage& msg, bool printLog = true) {
 					CyanLog log;
 					log.out << std::format("- proficiencyLevel {} perkPosition {}", proficiencyLevel, perkPosition);
 				}
+			}
+
+		} else if (type >= WeaponProficiency_t::WEAPON_PROFICIENCY_MODIFY_SLOT &&
+		           type <= WeaponProficiency_t::WEAPON_PROFICIENCY_CLEAR_SLOT) {
+			const uint16_t itemId = msg.getU16();
+			const uint8_t proficiencyLevel = msg.getU8();
+			const uint8_t perkPosition = msg.getU8();
+			const uint8_t offerIndex = type == WeaponProficiency_t::WEAPON_PROFICIENCY_PICK_OFFER ? msg.getU8() : 0;
+			if (msg.canRead(1)) {
+				msg.getU8();  // byte final de significado desconhecido
+			}
+
+			if (printLog) {
+				CyanLog log;
+				log.out << std::format(
+				    "--- {} itemId {} (itemNameDatabase: '{}') proficiencyLevel {} perkPosition {} offerIndex {}",
+				    magic_enum::enum_name(type), itemId, db.getItemName(itemId), proficiencyLevel, perkPosition, offerIndex);
 			}
 		}
 
@@ -3181,6 +3296,16 @@ void clientSendCyclopediaMapAction(NetworkMessage& msg, bool printLog = true) {
 			                       action);
 		}
 
+		if (action == 1 && msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30 && msg.canRead(6)) {
+			const uint16_t areaId = msg.getU16();
+			const uint32_t amount = msg.getU32();
+
+			if (printLog) {
+				CyanLog log;
+				log.out << std::format("--- doacao: areaId {} amount {}", areaId, amount);
+			}
+		}
+
 		// Consume remaining bytes (action-specific data, CipSoft-only structure)
 		size_t rem = msg.remaining();
 		if (rem > 0) {
@@ -3317,7 +3442,7 @@ void clientSendPartyAnalyzerAction(NetworkMessage& msg, bool printLog = true) {
 		// U8 action
 		// action 0: Sem dados adicionais (resetar/limpar)
 		// action 1: U8 priceType (definir tipo de preco)
-		// action 2: Sem dados adicionais (alternar)
+		// action 2: Sem dados adicionais (alternar). No Crystal Server, os mesmos dados da action 3
 		// action 3: U16 itemCount + [U16 itemId + U64 price] por item (definir precos customizados)
 		uint8_t action = msg.getU8();
 
@@ -3347,13 +3472,13 @@ void clientSendPartyAnalyzerAction(NetworkMessage& msg, bool printLog = true) {
 
 		if (action == 1) {  // SET_PRICE_TYPE
 			uint8_t priceType = msg.getU8();
-			const char* priceTypeName = (priceType == 0) ? "NPC_PRICE" : (priceType == 1) ? "MARKET_PRICE" : "CUSTOM";
+			const char* priceTypeName = (priceType == 0) ? "MARKET_PRICE" : (priceType == 1) ? "LEADER_PRICE" : "UNKNOWN";
 			if (printLog) {
 				CyanLog log;
 				log.out << std::format("--- priceType {} ({})", priceType, priceTypeName);
 			}
 
-		} else if (action == 3) {  // SET_CUSTOM_PRICES
+		} else if (action == 3 || (action == 2 && msg.canRead(2))) {  // SET_CUSTOM_PRICES
 			uint16_t size = msg.getU16();
 
 			if (printLog) {
@@ -3481,15 +3606,61 @@ void clientSendTeamFinderJoin(NetworkMessage& msg, bool printLog = true) {
 	}
 }
 
-void clientSendPacketUnknown(NetworkMessage& msg, bool printLog = true) {
+void clientSendSetClientOptions(NetworkMessage& msg, bool printLog = true) {
 	try {
-		const uint16_t unknownU16 = msg.getU16();  // 0
+		const uint8_t option = msg.getU8();  // 0 = virar para a direcao do movimento (1 no OTClient/OTCR)
+		const uint8_t enabled = msg.getU8();
 
 		if (printLog) {
 			CyanLog log;
-			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {} [NAO CATALOGADO NO TFS E NO CRYSTAL SERVER]"
-			                       "\n--- unknownU16: {}",
-			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), unknownU16);
+			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- option: {} enabled: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), option,
+			                       enabled);
+		}
+
+	} catch (const std::exception& e) {
+		logException(msg, e);
+	}
+}
+
+// CLIENT_GET_TEXT_FOR_REPORT // 0x9D // 157
+void clientSendGetTextForReport(NetworkMessage& msg, bool printLog = true) {
+	try {
+		const Position pos = msg.getPosition();
+		const uint16_t itemId = msg.getU16();
+		const uint8_t stackPos = msg.getU8();
+
+		if (printLog) {
+			auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
+			CyanLog log;
+			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- pos: ({},{},{}), itemId: {} (itemNameDatabase: '{}'), stackPos: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), pos.x, pos.y,
+			                       pos.z, itemId, db.getItemName(itemId), stackPos);
+		}
+
+	} catch (const std::exception& e) {
+		logException(msg, e);
+	}
+}
+
+// CLIENT_BOSS_DIFFICULTY_SELECTION // 0xC2 // 194 // 15.30+
+void clientSendBossDifficultySelection(NetworkMessage& msg, bool printLog = true) {
+	try {
+		const uint32_t context = msg.getU32();  // sempre 1 ate agora
+		const uint8_t action = msg.getU8();     // 0 = iniciar a luta, 2 = trocar a dificuldade, outros = cancelar
+		const uint16_t difficulty = (action == 0 || action == 2) && msg.canRead(2) ? msg.getU16() : 0;
+		if (msg.canRead(1)) {
+			msg.getU8();  // byte final de significado desconhecido
+		}
+
+		if (printLog) {
+			CyanLog log;
+			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {}"
+			                       "\n--- context: {} action: {} difficulty: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), context,
+			                       action, difficulty);
 		}
 
 	} catch (const std::exception& e) {
@@ -4535,8 +4706,16 @@ void readClientPacket(uint16_t protocolVersion, std::span<const uint8_t> payload
 		clientSendTeamFinderJoin(msg, printLog);
 		break;
 
-	case static_cast<uint8_t>(ClientOpcode::CLIENT_PACKET_UNKNOWN):
-		clientSendPacketUnknown(msg, printLog);
+	case static_cast<uint8_t>(ClientOpcode::CLIENT_SET_CLIENT_OPTIONS):
+		clientSendSetClientOptions(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ClientOpcode::CLIENT_GET_TEXT_FOR_REPORT):
+		clientSendGetTextForReport(msg, printLog);
+		break;
+
+	case static_cast<uint8_t>(ClientOpcode::CLIENT_BOSS_DIFFICULTY_SELECTION):
+		clientSendBossDifficultySelection(msg, printLog);
 		break;
 
 	case static_cast<uint8_t>(ClientOpcode::CLIENT_EXTENDED_OPCODE):

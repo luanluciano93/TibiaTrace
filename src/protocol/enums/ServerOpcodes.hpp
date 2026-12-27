@@ -29,6 +29,7 @@ enum class ServerOpcode : uint8_t {
 	SERVER_PARTY_ANALYZER = 0x2B,                 // 43
 	SERVER_TEAM_FINDER_LEADER = 0x2C,             // 44
 	SERVER_TEAM_FINDER_LIST = 0x2D,               // 45
+	SERVER_BOSS_DIFFICULTY_SELECTION = 0x2F,      // 47 // 15.30+
 	SERVER_EXTENDED_OPCODE = 0x32,                // 50
 	SERVER_CHANGE_MAP_AWARE_RANGE = 0x33,         // 51 // customizado
 	SERVER_ATTACHED_EFFECT = 0x34,                // 52 // customizado
@@ -43,6 +44,7 @@ enum class ServerOpcode : uint8_t {
 	SERVER_IMBUEMENT_DURATIONS = 0x5D,            // 93
 	SERVER_PASSIVE_COOLDOWN = 0x5E,               // 94
 	SERVER_OPEN_WHEEL = 0x5F,                     // 95
+	SERVER_SPELL_DATA_MODIFICATION = 0x60,        // 96 // 15.30+
 	SERVER_BOSSTIARY_DATA = 0x61,                 // 97
 	SERVER_BOSSTIARY_SLOTS = 0x62,                // 98
 	SERVER_SEND_CLIENT_CHECK = 0x63,              // 99
@@ -62,6 +64,7 @@ enum class ServerOpcode : uint8_t {
 	SERVER_CHANGE_IN_CONTAINER = 0x71,            // 113
 	SERVER_DELETE_IN_CONTAINER = 0x72,            // 114
 	SERVER_BOSSTIARY_INFO = 0x73,                 // 115
+	SERVER_FRIEND_SYSTEM_DATA = 0x74,             // 116
 	SERVER_SCREENSHOT_AND_BANNER = 0x75,          // 117
 	SERVER_ITEM_INSPECTION = 0x76,                // 118
 	SERVER_INSPECTION_STATE =
@@ -74,6 +77,7 @@ enum class ServerOpcode : uint8_t {
 	SERVER_OWN_TRADE = 0x7D,                // 125
 	SERVER_COUNTER_TRADE = 0x7E,            // 126
 	SERVER_CLOSE_TRADE = 0x7F,              // 127
+	SERVER_TEXT_FOR_REPORT = 0x81,          // 129
 	SERVER_WORLD_LIGHT = 0x82,              // 130
 	SERVER_MAGIC_EFFECT = 0x83,             // 131
 	SERVER_ANIMATED_TEXT = 0x84,            // 132
@@ -118,7 +122,7 @@ enum class ServerOpcode : uint8_t {
 	SERVER_CHANNELS_DIALOG = 0xAB,          // 171
 	SERVER_CHANNEL = 0xAC,                  // 172
 	SERVER_OPEN_PRIVATE_CHANNEL = 0xAD,     // 173
-	SERVER_RULE_VIOLATION_CHANNEL = 0xAE,   // 174
+	SERVER_RULE_VIOLATION_CHANNEL = 0xAE,   // 174 // 15.30+: edicao da mensagem da guild
 	SERVER_EXPERIENCE_TRACKER = 0xAF,       // 175
 	SERVER_GOLDEN_OUTFIT_MEMORIAL =
 	    0xB0,  // 176 - Custom: UI do Golden/Royal Outfit Memorial. Substitui o opcode legacy SERVER_RULE_VIOLATION_CANCEL (Tibia <=11)
@@ -132,7 +136,7 @@ enum class ServerOpcode : uint8_t {
 	SERVER_PVP_SITUATIONS = 0xB8,                    // 184
 	SERVER_BESTIARY_REFRESH_TRACKER = 0xB9,          // 185
 	SERVER_SOUL_SEALS_WINDOW = 0xBA,                 // 186
-	SERVER_TASK_HUNTING_DATA = 0xBB,                 // 187
+	SERVER_TASK_HUNTING_DATA = 0xBB,                 // 187 // 15.30+: ofertas de Reshape da proficiencia de arma
 	SERVER_BOSSTIARY_COOLDOWN_TIMER = 0xBD,          // 189
 	SERVER_FLOOR_CHANGE_UP = 0xBE,                   // 190
 	SERVER_FLOOR_CHANGE_DOWN = 0xBF,                 // 191
