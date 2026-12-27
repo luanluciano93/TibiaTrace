@@ -448,7 +448,7 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 
 		if (item.isContainer) {
 			bool containerActived = true;
-			if (OPENTIBIASERVER_TYPE == "CANARY") {
+			if (OPENTIBIASERVER_TYPE == "CRYSTAL") {
 				const uint8_t peekContainerType = msg.peekU8();
 				containerActived = false;
 				// ContainerSpecial_t: None=0, ContentCounter=2, LootHighlight=4, Manager=9, QuiverLoot=11
@@ -457,7 +457,7 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 					if (printLog) {
 						GreyLog log;
 						log.out << std::format(
-						    "[SERVER][getItem][{}][CANARY] itemId: {} (itemNameDatabase: '{}'), peekContainerType: {}",
+						    "[SERVER][getItem][{}][CRYSTAL] itemId: {} (itemNameDatabase: '{}'), peekContainerType: {}",
 						    msg.getOpcodeName(), itemId, itemNameDatabase, peekContainerType);
 					}
 					containerActived = true;
@@ -465,7 +465,7 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 					if constexpr (ttrace::utils::constants::PACKET_LOGGING_ENABLED) {
 						YellowLog yellowLog;
 						yellowLog.out << std::format(
-						    "[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), no object container in Canary!",
+						    "[SERVER][getItem][{}] itemId: {} (itemNameDatabase: '{}'), no object container in Crystal Server!",
 						    msg.getOpcodeName(), itemId, itemNameDatabase);
 					}
 				}
@@ -488,7 +488,7 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 				case 1: {  // LootContainer
 					// CipSoft Real Tibia 15.24+: containerType=1 envia
 					// 4 bytes adicionais (u32 LE, padrao observado:
-					// 0x80000000) que nao existem em TFS/Canary/OTClient.
+					// 0x80000000) que nao existem em TFS/Crystal Server/OTClient.
 					// Semantica desconhecida — possivelmente flags de
 					// loot / quick loot mode.
 					uint32_t cipsoftUnknown1 = 0;
@@ -547,7 +547,7 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 
 					break;
 				}
-				case 8: {  // Obtain (Canary default - no extra bytes)
+				case 8: {  // Obtain (Crystal Server default - no extra bytes)
 					if (printLog) {
 						GreyLog log;
 						log.out << std::format(
@@ -676,7 +676,7 @@ uint16_t getItem(uint16_t itemId, NetworkMessage& msg, bool printLog = false) {
 			}
 		}
 
-		if (item.isDecoKit) {  // deco_kit = 57 in TFS / wrapkit = 57 in Canary
+		if (item.isDecoKit) {  // deco_kit = 57 in TFS / wrapkit = 57 in Crystal Server
 			uint16_t decoKitId = msg.getU16();
 
 			if (printLog) {
@@ -913,7 +913,8 @@ void skipDailyRewardDay(NetworkMessage& msg, bool printLog = true) {
 						log.out << std::format("      [{}] bundleType: 3 (xpBoost), minutes: {}", i, boostMinutes);
 					}
 				} else {
-					// TFS / Canary classico: ainda leem name + count.
+					// TFS / servidores mais antigos: ainda leem name + count.
+					// O Crystal Server atual envia apenas u16 minutes, como a CipSoft.
 					const std::string boostName = msg.getString();
 					const uint8_t boostCount = msg.getU8();
 					if (printLog) {
@@ -931,7 +932,7 @@ void skipDailyRewardDay(NetworkMessage& msg, bool printLog = true) {
 	}
 }
 
-// Canary addImbuementInfo: U32 id + Str name + Str desc + U8 category + U16 icon
+// Crystal Server addImbuementInfo: U32 id + Str name + Str desc + U8 category + U16 icon
 // + U32 duration + U8 itemCount + [U16 itemId + Str name + U16 count] + U32 cost
 void skipImbuementEntry(NetworkMessage& msg, bool printLog = true) {
 	const uint32_t imbuementId = msg.getU32();
@@ -1167,7 +1168,7 @@ void serverSendUpdateNeeded(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_LOGIN_ERROR // 0x14 // 20
-// Canary 15.24+: adicionado byte de "reason" apos a string da mensagem.
+// Crystal Server: adicionado byte de "reason" apos a string da mensagem.
 // Valores conhecidos: 0 = Default, 1 = Notice, 2 = Outdated (client mostra
 // "Your client version is too old. Restart Tibia to update your client").
 // Em versoes < 1524 o pacote termina apos a string.
@@ -1305,7 +1306,7 @@ void serverSendBugReport(NetworkMessage& msg, bool printLog = true) {
 	}
 }
 
-// SERVER_LOGIN_CHALLENGE // 0x1F // 31 // REVISADO OTCLIENT E CANARY >=1405
+// SERVER_LOGIN_CHALLENGE // 0x1F // 31 // REVISADO OTCLIENT >=1405
 void serverSendLoginChallenge(NetworkMessage& msg, bool printLog = true) {
 	try {
 		// Layout: u32 timestamp + u8 random + (if version >= 1405) skip 1 byte
@@ -3184,7 +3185,7 @@ void serverSendScreenshotAndBanner(NetworkMessage& msg, bool printLog = true) {
 		} else if (screenshotAndBannerType == 11) {
 			// SCREENSHOT_AND_BANNER_TYPE_FINISH_BOUNTY_TASK = 11
 			// Estrutura: u16 raceId
-			// Adicao customizada (nao esta no enum oficial do canary que vai ate 10).
+			// No Crystal Server: SCREENSHOT_AND_BANNER_TYPE_BOUNTY_TASK.
 			const uint16_t raceId = msg.getU16();
 
 			if (printLog) {
@@ -3232,9 +3233,9 @@ void serverSendItemInspection(NetworkMessage& msg, bool printLog = true) {
 			                       itemNameDatabase);
 		}
 
-		uint8_t imbuimentSlots = msg.getU8();  // nao tem no canary
+		uint8_t imbuimentSlots = msg.getU8();  // o Crystal Server envia sempre 0
 
-		for (auto i = 0; i < imbuimentSlots; ++i) {  // nao tem no canary
+		for (auto i = 0; i < imbuimentSlots; ++i) {
 			uint16_t imbuimentId = msg.getU16();
 
 			if (printLog) {
@@ -3266,7 +3267,7 @@ void serverSendItemInspection(NetworkMessage& msg, bool printLog = true) {
 //   addByte(0x77)
 //   add<uint32_t> target->getID()
 //   addByte(inspectionFlag)      -- ASK_AND_INVITE / ALLOW / DISMISS_ALL / etc
-// Nao existe no Canary moderno (foi removido). Enviado quando o alvo muda o tipo de permissao de inspecao.
+// Nao existe no Crystal Server. Enviado quando o alvo muda o tipo de permissao de inspecao.
 void serverSendInspectionState(NetworkMessage& msg, bool printLog = true) {
 	try {
 		const uint32_t targetId = msg.getU32();
@@ -4343,7 +4344,7 @@ void serverSendPlayerHelpers(NetworkMessage& msg, bool printLog = true) {
 	}
 }
 
-// SERVER_CREATURE_TYPE // 0x95 // 149 // REVISADO OTCLIENT E CANARY >=1405
+// SERVER_CREATURE_TYPE // 0x95 // 149 // REVISADO OTCLIENT >=1405
 void serverSendCreatureType(NetworkMessage& msg, bool printLog = true) {
 	try {
 		uint32_t creatureId = msg.getU32();
@@ -4756,7 +4757,7 @@ void serverSendPlayerDataBasic(NetworkMessage& msg, bool printLog = true) {
 //   GamePlayerRegenerationTime>= 910  (regeneration U16)
 //   GameOfflineTrainingTime   >= 960  (training U16)
 // manaShield/maxManaShield: somente para version >= 1281
-// levelPercent: U16/100 em Canary >=1512, senao U8
+// levelPercent: U16/100 em >=1512 (inclui o Crystal Server), senao U8
 void serverSendPlayerStats(NetworkMessage& msg, bool printLog = true) {
 	try {
 		const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
@@ -4866,8 +4867,8 @@ void serverSendPlayerStats(NetworkMessage& msg, bool printLog = true) {
 //   GameSkillsBase    >= 910   (baseLevel presente)
 //   GameBaseSkillU16  >= 1035  (baseLevel U16 vs U8)
 //   >= 1281           base+loyalty U16 + levelPercent U16/100 (vs U8 legacy)
-// O loop de "magicLevelExtraElementsList" e uma extensao Canary (nao esta no otclient
-// upstream) — mantemos para compatibilidade com o servidor alvo.
+// O loop de "magicLevelExtraElementsList" nao esta no otclient
+// upstream — mantemos para compatibilidade com o servidor alvo.
 void serverSendPlayerSkills(NetworkMessage& msg, bool printLog = true) {
 	try {
 		const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
@@ -5217,7 +5218,7 @@ void serverSendTalk(NetworkMessage& msg, bool printLog = true) {
 		using ttrace::protocol::enums::SpeakClasses;
 
 		switch (messageModeByte) {
-		// sendCreatureSay (canary): U8 type + Position pos + String text
+		// sendCreatureSay (Crystal Server): U8 type + Position pos + String text
 		case SpeakClasses::TALKTYPE_SAY:
 		case SpeakClasses::TALKTYPE_WHISPER:
 		case SpeakClasses::TALKTYPE_YELL:
@@ -5242,7 +5243,7 @@ void serverSendTalk(NetworkMessage& msg, bool printLog = true) {
 			break;
 		}
 
-		// sendToChannel (canary): U8 type + U16 channelId + String text
+		// sendToChannel (Crystal Server): U8 type + U16 channelId + String text
 		case SpeakClasses::TALKTYPE_CHANNEL_MANAGER:
 		case SpeakClasses::TALKTYPE_CHANNEL_Y:
 		case SpeakClasses::TALKTYPE_CHANNEL_O:
@@ -5259,7 +5260,7 @@ void serverSendTalk(NetworkMessage& msg, bool printLog = true) {
 			break;
 		}
 
-		// sendPrivateMessage (canary): U8 type + String text
+		// sendPrivateMessage (Crystal Server): U8 type + String text
 		case SpeakClasses::TALKTYPE_PRIVATE_FROM:
 		case SpeakClasses::TALKTYPE_PRIVATE_TO:
 		case SpeakClasses::TALKTYPE_BROADCAST:
@@ -6420,10 +6421,10 @@ void serverSendCyclopediaHousesInfo(NetworkMessage& msg, bool printLog = true) {
 		uint8_t hasOwnedHouseData = msg.getU8();            // bool flag
 
 		uint32_t houseClientId2 = 0;
-		// Tanto Canary quanto CipSoft mandam um u32 extra com o id da casa
+		// Tanto Crystal Server quanto CipSoft mandam um u32 extra com o id da casa
 		// possuida — apenas quando hasOwnedHouseData != 0. Ler
 		// incondicionalmente causa drift de 4 bytes em chars sem casa.
-		const bool serverHasHouseExtra = (OPENTIBIASERVER_TYPE == "CANARY" || OPENTIBIASERVER_TYPE == "CIPSOFT");
+		const bool serverHasHouseExtra = (OPENTIBIASERVER_TYPE == "CRYSTAL" || OPENTIBIASERVER_TYPE == "CIPSOFT");
 		if (serverHasHouseExtra && hasOwnedHouseData != 0) {
 			houseClientId2 = msg.getU32();  // id da casa que o jogador possui
 		}
@@ -7299,7 +7300,7 @@ void serverSendBestiaryCharmsData(NetworkMessage& msg, bool printLog = true) {
 		uint32_t bestiaryCharmsList = 0;
 		if (OPENTIBIASERVER_TYPE == "CIPSOFT") {
 			bestiaryCharmsList = msg.getU32();
-		} else if (OPENTIBIASERVER_TYPE == "CANARY") {
+		} else if (OPENTIBIASERVER_TYPE == "CRYSTAL") {
 			bestiaryCharmsList = msg.getU8();
 		} else {
 			bestiaryCharmsList = msg.getU16();
@@ -7315,7 +7316,7 @@ void serverSendBestiaryCharmsData(NetworkMessage& msg, bool printLog = true) {
 
 		for (uint32_t i = 0; i < bestiaryCharmsList; ++i) {
 			uint8_t charmId = 0;
-			if (OPENTIBIASERVER_TYPE == "CANARY" || OPENTIBIASERVER_TYPE == "CIPSOFT") {
+			if (OPENTIBIASERVER_TYPE == "CRYSTAL" || OPENTIBIASERVER_TYPE == "CIPSOFT") {
 				charmId = msg.getU8();
 			}
 
@@ -7345,7 +7346,7 @@ void serverSendBestiaryCharmsData(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		uint8_t availableCharmSlots = 0;
-		if (OPENTIBIASERVER_TYPE == "CANARY") {
+		if (OPENTIBIASERVER_TYPE == "CRYSTAL") {
 			availableCharmSlots = msg.getU8();
 		}
 
@@ -7362,7 +7363,7 @@ void serverSendBestiaryCharmsData(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		for (int i = 0; i < selectableCreaturesList; ++i) {
-			if (OPENTIBIASERVER_TYPE == "CANARY") {
+			if (OPENTIBIASERVER_TYPE == "CRYSTAL") {
 				uint32_t tmpRaceId = msg.getU32();
 
 				if (printLog) {
@@ -7558,7 +7559,7 @@ void serverSendCyclopediaCharacterInfo(NetworkMessage& msg, bool printLog = true
 
 			const uint16_t outfitLooktype = getOutfit(msg);
 
-			// [recebe 1 do canary] Resumo da loja e titulos de personagem
+			// [recebe 1 do Crystal Server] Resumo da loja e titulos de personagem
 			const uint8_t unknownAppearance = msg.getU8();
 
 			const std::string currentTitle = msg.getString();
@@ -8481,7 +8482,7 @@ void serverSendCyclopediaCharacterInfo(NetworkMessage& msg, bool printLog = true
 
 			const uint8_t combatsCount = msg.getU8();
 			for (auto i = 0; i < combatsCount; ++i) {
-				const uint8_t unknownU8 = msg.getU8();  // recebe 4 no canary
+				const uint8_t unknownU8 = msg.getU8();  // recebe 4 no Crystal Server
 				const uint8_t elementCombatType = msg.getU8();
 				const double clientModifier = msg.getDouble();
 
@@ -8673,7 +8674,7 @@ void serverSendTutorial(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_TOURNAMENT_LEADERBOARD // 0xC5 // 197
-// Legacy. Removido no Canary moderno.
+// Legacy. No Crystal Server este opcode e outro pacote (gem revelada do Gem Atelier: U16 gemIndex).
 // Layout minimo conhecido:
 //   addByte(0xC5)
 //   addByte(0)      -- unknown flag
@@ -8699,7 +8700,6 @@ void serverSendTournamentLeaderboard(NetworkMessage& msg, bool printLog = true) 
 }
 
 // SERVER_HIRELING_NAME_CHANGE // 0xDB // 219
-// Legacy. Removido no Canary moderno.
 // Layout:
 //   addByte(0xDB)
 //   add<uint32_t> hirelingId
@@ -9145,7 +9145,7 @@ void serverSendRewardHistory(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_BOSSTIARY_ENTRY_CHANGED // 0xE6 // 230
-// Canary 15.24: sendBosstiaryEntryChanged - notifica o client que o estado
+// Crystal Server: sendBosstiaryEntryChanged - notifica o client que o estado
 // de um boss no bosstiary mudou (ex: matou um boss novo).
 // Layout: U32 bossId
 void serverSendBosstiaryEntryChanged(NetworkMessage& msg, bool printLog = true) {
@@ -9391,7 +9391,7 @@ void serverSendShowDescription(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_IMBUEMENT_DATA // 0xEB // 235
-// Canary openImbuementWindow (Imbuement_Window_t):
+// Crystal Server openImbuementWindow (Imbuement_Window_t):
 //   IMBUEMENT_WINDOW_CHOICE      = 0  -> U16(0) + U32(0)
 //   IMBUEMENT_WINDOW_SELECT_ITEM = 1  -> U16 itemId + [U8 tier se classificado] + U8 slotCount + slots + U16 imbCount + imbs + U32 matCount + mats
 //   IMBUEMENT_WINDOW_SCROLL      = 2  -> U8(0) + U8(0) + U16 imbCount + imbs + U32 matCount + mats
@@ -9685,10 +9685,10 @@ void serverSendQuestLine(NetworkMessage& msg, bool printLog = true) {
 }
 
 // SERVER_COIN_BALANCE_UPDATING // 0xF2 // 242
-// Canary/TFS: envia apenas U8(0x01) como flag "is updating".
+// Crystal Server/TFS: envia apenas U8(0x01) como flag "is updating".
 // Os dados reais de coins vem no pacote 0xDF (SERVER_COIN_BALANCE).
 // Nota: o OTClient real (CipSoft) parseia mais campos em version >= 1291,
-// mas servidores Canary/TFS enviam apenas 1 byte.
+// mas servidores Crystal Server/TFS enviam apenas 1 byte.
 void serverSendCoinBalanceUpdating(NetworkMessage& msg, bool printLog = true) {
 	try {
 		const uint8_t isUpdating = msg.getU8();

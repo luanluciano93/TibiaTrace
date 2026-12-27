@@ -76,7 +76,7 @@ personagem, prey, recursos, daily rewards, bestiary e forja.
 | 22 | 0xB9 | `SERVER_BESTIARY_REFRESH_TRACKER` | 3 | OK | isBoss=true,  trackerSize=0 |
 | 23 | 0x86 | `SERVER_FORGING_DATA` | 372 | OK | 4 classificações + tiers/multiplicadores |
 | 24 | 0x1A | `SERVER_BUG_REPORT` | 2 | OK | bug report: desativado |
-| 25 | 0xC6 | `SERVER_CYCLOPEDIA_HOUSES_INFO` | varia | OPCIONAL | só é enviado para personagem com casa; em CANARY/CIPSOFT, `houseClientId2` só é enviado quando `hasOwnedHouseData != 0` |
+| 25 | 0xC6 | `SERVER_CYCLOPEDIA_HOUSES_INFO` | varia | OPCIONAL | só é enviado para personagem com casa; em CRYSTAL/CIPSOFT, `houseClientId2` só é enviado quando `hasOwnedHouseData != 0` |
 | 26 | 0x0B | `SERVER_GM_ACTIONS` (UUID da sessão) | 39 | OK | A CipSoft 15.24+ reaproveitou o opcode 0x0B para enviar um UUID via `getString()` (ex.: `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`). Nos outros tipos de servidor, o parser legado de GM_ACTIONS continua valendo |
 
 > **Personagem sem casa**: o pacote #25 (`0xC6`) é omitido — fluxo observado nesta captura

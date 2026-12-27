@@ -18,7 +18,7 @@ enum class ServerOpcode : uint8_t {
 	SERVER_STORE_BUTTON_INDICATORS = 0x19,  // 25
 	SERVER_BUG_REPORT = 0x1A,               // 26
 	SERVER_MULTI_OFFLINE_TRAINING_DIALOG =
-	    0x1B,  // 27 - Canary 15.24: abre o dialogo de multi offline training (sem payload, dispara cliente a responder com 0x74)
+	    0x1B,  // 27 - Crystal Server: abre o dialogo de multi offline training (sem payload, dispara cliente a responder com 0x74)
 	SERVER_NPC_DIALOG_OPTIONS = 0x1C,             // 28
 	SERVER_PING_BACK = 0x1D,                      // 29
 	SERVER_PING = 0x1E,                           // 30
@@ -141,28 +141,28 @@ enum class ServerOpcode : uint8_t {
 	SERVER_MONSTER_PODIUM_WINDOW = 0xC2,             // 194
 	SERVER_CYCLOPEDIA_HOUSE_AUCTION_MESSAGE = 0xC3,  // 195
 	SERVER_WEAPON_PROFICIENCY_INFO = 0xC4,           // 196
-	SERVER_TOURNAMENT_LEADERBOARD = 0xC5,            // 197 - Legacy: tournament leaderboard (removido no Canary moderno)
-	SERVER_CYCLOPEDIA_HOUSES_INFO = 0xC6,            // 198
-	SERVER_CYCLOPEDIA_HOUSE_LIST = 0xC7,             // 199
-	SERVER_CHOOSE_OUTFIT = 0xC8,                     // 200
-	SERVER_UPDATE_EXIVA_SETTINGS = 0xCA,             // 202 // canary nao tem
-	SERVER_SEND_UPDATE_IMPACT_TRACKER = 0xCC,        // 204
-	SERVER_SEND_ITEMS_PRICE = 0xCD,                  // 205
-	SERVER_SEND_UPDATE_SUPPLY_TRACKER = 0xCE,        // 206
-	SERVER_SEND_UPDATE_LOOT_TRACKER = 0xCF,          // 207
-	SERVER_QUEST_TRACKER = 0xD0,                     // 208
-	SERVER_KILL_TRACKER = 0xD1,                      // 209
-	SERVER_VIP_ADD = 0xD2,                           // 210
-	SERVER_VIP_STATE = 0xD3,                         // 211
-	SERVER_VIP_LOGOUT = 0xD4,                        // 212
-	SERVER_BESTIARY_RACES = 0xD5,                    // 213
-	SERVER_BESTIARY_OVERVIEW = 0xD6,                 // 214
-	SERVER_BESTIARY_MONSTER_DATA = 0xD7,             // 215
-	SERVER_BESTIARY_CHARMS_DATA = 0xD8,              // 216
-	SERVER_BESTIARY_ENTRY_CHANGED = 0xD9,            // 217
-	SERVER_CYCLOPEDIA_CHARACTER_INFO_DATA = 0xDA,    // 218
+	SERVER_TOURNAMENT_LEADERBOARD = 0xC5,      // 197 - Legacy: tournament leaderboard (outro pacote no Crystal Server)
+	SERVER_CYCLOPEDIA_HOUSES_INFO = 0xC6,      // 198
+	SERVER_CYCLOPEDIA_HOUSE_LIST = 0xC7,       // 199
+	SERVER_CHOOSE_OUTFIT = 0xC8,               // 200
+	SERVER_UPDATE_EXIVA_SETTINGS = 0xCA,       // 202
+	SERVER_SEND_UPDATE_IMPACT_TRACKER = 0xCC,  // 204
+	SERVER_SEND_ITEMS_PRICE = 0xCD,            // 205
+	SERVER_SEND_UPDATE_SUPPLY_TRACKER = 0xCE,  // 206
+	SERVER_SEND_UPDATE_LOOT_TRACKER = 0xCF,    // 207
+	SERVER_QUEST_TRACKER = 0xD0,               // 208
+	SERVER_KILL_TRACKER = 0xD1,                // 209
+	SERVER_VIP_ADD = 0xD2,                     // 210
+	SERVER_VIP_STATE = 0xD3,                   // 211
+	SERVER_VIP_LOGOUT = 0xD4,                  // 212
+	SERVER_BESTIARY_RACES = 0xD5,              // 213
+	SERVER_BESTIARY_OVERVIEW = 0xD6,           // 214
+	SERVER_BESTIARY_MONSTER_DATA = 0xD7,       // 215
+	SERVER_BESTIARY_CHARMS_DATA = 0xD8,        // 216
+	SERVER_BESTIARY_ENTRY_CHANGED = 0xD9,      // 217
+	SERVER_CYCLOPEDIA_CHARACTER_INFO_DATA = 0xDA,  // 218
 	SERVER_HIRELING_NAME_CHANGE =
-	    0xDB,                // 219 - Legacy: janela de mudanca de nome do hireling (removido no Canary moderno)
+	    0xDB,                // 219 - Janela que permite a mudanca de nome do hireling (tambem existe no Crystal Server)
 	SERVER_TUTORIAL = 0xDC,  // 220
 	SERVER_CYCLOPEDIA_MAP_DATA = 0xDD,                 // 221
 	SERVER_SEND_DAILY_REWARD_COLLECTION_STATE = 0xDE,  // 222

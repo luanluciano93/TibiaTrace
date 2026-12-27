@@ -70,7 +70,7 @@ enum SpeakClasses : uint8_t {
 	TALKTYPE_MONSTER_SAY = 36,
 	TALKTYPE_MONSTER_YELL = 37,
 	TALKTYPE_MONSTER_LAST_OLDPROTOCOL = 38,
-	// Adicao customizada de alguns servidores (nao esta no canary oficial),
+	// Adicao customizada de alguns servidores (nao esta no Crystal Server),
 	// seguindo o mesmo layout de SAY/WHISPER/YELL: U8 type + Position + String.
 	TALKTYPE_CUSTOM_52 = 52,
 	TALKTYPE_CHANNEL_R2 = 0xFF
@@ -291,7 +291,7 @@ enum ResourceTypes : uint8_t {
 	RESOURCE_FORGE_CORES = 72,
 
 	// Tibia 15.20+: tipo novo, nome ainda nao identificado.
-	// Decodificacao da wire (log Canary 2026-05-03): 1 byte op + 1 byte type
+	// Decodificacao da wire (log de 2026-05-03): 1 byte op + 1 byte type
 	// + 4 bytes u32 = 6 bytes total (mesmo formato de BOUNTY/SOULSEALS).
 	RESOURCE_UNKNOWN_80 = 80,
 

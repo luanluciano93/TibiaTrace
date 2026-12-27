@@ -24,7 +24,7 @@
 │Tibia/CipSoft│<────│  TcpProxy:dinâmica    <──  SessionState         │<────│   do jogo    │
 │             │     │                                                  │     │              │
 └─────────────┘     │  ┌─────────────┐  ┌───────────┐  ┌───────────┐ │     └──────────────┘
-                    │  │ WebServer   │  │ Recorder  │  │ Extractor │ │     (CipSoft/Canary/TFS)
+                    │  │ WebServer   │  │ Recorder  │  │ Extractor │ │     (CipSoft/Crystal/TFS)
                     │  │ REST + SSE  │  │ arq. .oxr │  │ Saída     │ │
                     │  └──────┬──────┘  └───────────┘  └───────────┘ │
                     └─────────┼────────────────────────────────────────┘

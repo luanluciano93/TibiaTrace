@@ -199,15 +199,15 @@ ObjectInstance Extractor::extractGetItem(uint16_t itemId, NetworkMessage& msg) {
 
 	} else if (item.isContainer) {
 		bool containerActived = true;
-		if (OPENTIBIASERVER_TYPE == "CANARY") {
+		if (OPENTIBIASERVER_TYPE == "CRYSTAL") {
 			const uint8_t peekContainerType = msg.peekU8();
 			containerActived = false;
-			// enums cadastrados no canary
+			// enums cadastrados no Crystal Server
 			if (peekContainerType == 0 || peekContainerType == 2 || peekContainerType == 4 || peekContainerType == 9 ||
 			    peekContainerType == 11) {
 				containerActived = true;
 			} else {
-				spdlog::warn("[Extractor][extractGetItem] itemId: {}, no object container in Canary!", itemId);
+				spdlog::warn("[Extractor][extractGetItem] itemId: {}, no object container in Crystal Server!", itemId);
 			}
 		}
 
@@ -658,7 +658,7 @@ ItemData Extractor::extractGetItemData(uint16_t itemId, NetworkMessage& msg) {
 		itemData.isContainer = true;
 		bool containerActived = true;
 
-		if (OPENTIBIASERVER_TYPE == "CANARY") {
+		if (OPENTIBIASERVER_TYPE == "CRYSTAL") {
 			const uint8_t peekContainerType = msg.peekU8();
 			containerActived = false;
 			if (peekContainerType == 0 || peekContainerType == 2 || peekContainerType == 4 || peekContainerType == 9 ||

@@ -13,7 +13,7 @@ namespace ttrace::crypto {
 /**
  * Modo de compressao do canal (auto-detectado por sessao/direcao).
  * - PerPacket: cada pacote e um deflate independente, terminado com Z_FINISH.
- *   Usado por Canary/OTServ.
+ *   Usado por Crystal Server/OTServ.
  * - Stream: deflate continuo entre pacotes. Servidor usa Z_SYNC_FLUSH e
  *   omite o marcador final de 4 bytes (00 00 FF FF), que precisa ser
  *   re-anexado pelo receptor antes do inflate. Usado por CipSoft Real

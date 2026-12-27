@@ -7,9 +7,10 @@
 
 namespace ttrace::utils::constants {
 
-/// Tipo de servidor / fonte do protocolo ("TFS", "CANARY" ou "CIPSOFT").
+/// Tipo de servidor / fonte do protocolo ("TFS", "CRYSTAL" ou "CIPSOFT").
+/// CRYSTAL = Crystal Server (https://github.com/zimbadev/crystalserver).
 /// CIPSOFT = comportamento observado no cliente CipSoft Real Tibia 15.24+
-/// (alguns pacotes diferem do Canary classico — ver docs/LOGIN_SEQUENCE.md).
+/// (alguns pacotes diferem dos outros tipos — ver docs/LOGIN_SEQUENCE.md).
 /// Configuravel em runtime pela GUI antes de iniciar o sniffer.
 inline std::string OPENTIBIASERVER_TYPE = "TFS";
 
@@ -44,18 +45,20 @@ constexpr uint16_t LOGIN_PROXY_LISTEN_PORT = 8888;
 // Chaves RSA - Chaves compativeis com OpenTibia
 // ============================================================================
 
-// Chaves RSA do Canary/OTServ (primos p e q)
-// Estas sao as chaves padrao usadas pelo Canary e pela maioria dos servidores OT
-constexpr const char* CANARY_RSA_P = "142996239624163995200701773828988955507954033454661532174705160829347375827760388"
-                                     "82967213386204600674145392845853859217990626450972452084065728686565928113";
-constexpr const char* CANARY_RSA_Q = "763097919597040472189120184779200212553540129277912393720744757459669278851364717"
-                                     "9235335529307251350570728407373705564708871762033017096809910315212884101";
+// Chaves RSA do Crystal Server/OTServ (primos p e q)
+// Estas sao as chaves padrao usadas pelo Crystal Server e pela maioria dos servidores OT
+constexpr const char* CRYSTAL_RSA_P =
+    "142996239624163995200701773828988955507954033454661532174705160829347375827760388"
+    "82967213386204600674145392845853859217990626450972452084065728686565928113";
+constexpr const char* CRYSTAL_RSA_Q =
+    "763097919597040472189120184779200212553540129277912393720744757459669278851364717"
+    "9235335529307251350570728407373705564708871762033017096809910315212884101";
 
 // ============================================================================
 // Chaves RSA - Servidor (usadas para re-encriptacao)
 // ============================================================================
 
-// Modulo da chave publica RSA do OpenTibiaServer (Canary/OTServ)
+// Modulo da chave publica RSA do OpenTibiaServer (Crystal Server/OTServ)
 constexpr const char* OPENTIBIA_RSA_PUBLIC_KEY_MODULUS_HEX =
     "9B646903B45B07AC956568D87353BD7165139DD7940703B03E6DD079399661B4"
     "A837AA60561D7CCB9452FA0080594909882AB5BCA58A1A1B35F8B1059B72B1212"
@@ -114,7 +117,7 @@ constexpr uint8_t CREATURE_TYPE_SUMMON_OTHER = 4;
 // Constantes do Protocolo de Mapa do Tibia
 // ============================================================================
 
-// Dimensoes da area de visao do mapa (baseado no protocolo Canary/TFS)
+// Dimensoes da area de visao do mapa (baseado no protocolo Crystal Server/TFS)
 // A area de visao do cliente define quantos tiles sao visiveis ao redor do jogador
 constexpr int32_t MAP_MAX_CLIENT_VIEW_PORT_X = 8;  // 8 tiles para esquerda/direita
 constexpr int32_t MAP_MAX_CLIENT_VIEW_PORT_Y = 6;  // 6 tiles para cima/baixo

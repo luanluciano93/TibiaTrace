@@ -290,7 +290,7 @@ void clientSendCheckClient(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			CyanLog log;
-			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {} [NAO CATALOGADO NO TFS E NO CANARY]"
+			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {} [NAO CATALOGADO NO TFS E NO CRYSTAL SERVER]"
 			                       "\n--- size: {}",
 			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), size);
 		}
@@ -405,9 +405,9 @@ void clientSendTeleport(NetworkMessage& msg, bool printLog = true) {
 }
 
 // CLIENT_START_OFFLINE_TRAINING // 0x74 // 116
-// Canary 15.24: parseStartOfflineTraining - enviado quando o jogador escolhe
+// Crystal Server: parseStartOfflineTraining - enviado quando o jogador escolhe
 // uma skill no dialogo de multi offline training (opcode server 0x1B).
-// Layout: skillType(u8)  // 0=Fist, 1=Club, 2=Sword, 3=Axe, 4=Distance, 5=Magic
+// Layout: skillType(u8)  // 1=Club, 2=Sword, 3=Axe, 4=Distance, 5=Magic, 6=Fist (0=Fist em outros servidores)
 void clientSendStartOfflineTraining(NetworkMessage& msg, bool printLog = true) {
 	try {
 		uint8_t skillType = msg.getU8();
@@ -549,7 +549,7 @@ void clientSendMoveItem(NetworkMessage& msg, bool printLog = true) {
 		Position toPos = msg.getPosition();
 		uint8_t count = msg.getU8();
 
-		bool useManualSort = msg.getBool();  // nao existe no canary e no TFS
+		bool useManualSort = msg.getBool();  // nao existe no Crystal Server e no TFS
 
 		if (printLog) {
 			auto& db = ttrace::protocol::items::ItemDatabase::getInstance();
@@ -2068,7 +2068,7 @@ void clientSendGetOfferDescription(NetworkMessage& msg, bool printLog = true) {
 			                       itemNameDatabase, subType, index);
 		}
 
-		// Nota: Canary le como U32 offerId, mas o CipSoft real envia U8 subType + U16 itemId + U8 index (4 bytes)
+		// Nota: o Crystal Server le como U32 offerId, mas o CipSoft real envia U8 subType + U16 itemId + U8 index (4 bytes)
 
 	} catch (const std::exception& e) {
 		logException(msg, e);
@@ -2350,7 +2350,7 @@ void clientSendUpdateExivaOptions(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendApplyImbuement(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// protectionCharm so e enviado quando clientVersion < 1510 (removido no Canary 15.10+)
+		// protectionCharm so e enviado quando clientVersion < 1510 (removido no Crystal Server 15.10+)
 		const auto protocolVersion = static_cast<uint16_t>(msg.getProtocolVersion());
 
 		uint8_t slot = msg.getU8();
@@ -2648,7 +2648,7 @@ void clientSendSecondaryLogin(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendPerformanceMetrics(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// CipSoft client telemetry - FPS, ping, latency metrics (not in Canary)
+		// CipSoft client telemetry - FPS, ping, latency metrics (not in Crystal Server)
 		if (printLog) {
 			CyanLog log;
 			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {}", msg.getOpcode(),
@@ -3487,7 +3487,7 @@ void clientSendPacketUnknown(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			CyanLog log;
-			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {} [NAO CATALOGADO NO TFS E NO CANARY]"
+			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {} [NAO CATALOGADO NO TFS E NO CRYSTAL SERVER]"
 			                       "\n--- unknownU16: {}",
 			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), unknownU16);
 		}
@@ -3707,7 +3707,7 @@ void clientSendOperationSystemInfo(NetworkMessage& msg, bool printLog = true) {
 
 		if (printLog) {
 			CyanLog log;
-			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {} [NAO CATALOGADO NO TFS E NO CANARY]"
+			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {} [NAO CATALOGADO NO TFS E NO CRYSTAL SERVER]"
 			                       "\n--- operationSystemInfo: {}",
 			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(),
 			                       operationSystemInfo);
@@ -3728,7 +3728,7 @@ void clientSendClaimTournamentReward(NetworkMessage& msg, bool printLog = true) 
 
 void clientSendTournamentInformation(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Tournament feature (removed from game, not in Canary)
+		// Tournament feature (removed from game, not in Crystal Server)
 		if (printLog) {
 			CyanLog log;
 			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {}"
@@ -3751,7 +3751,7 @@ void clientSendTournamentInformation(NetworkMessage& msg, bool printLog = true) 
 
 void clientSendSubscribeToUpdates(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// Tournament update subscription (removed from game, not in Canary)
+		// Tournament update subscription (removed from game, not in Crystal Server)
 		if (printLog) {
 			CyanLog log;
 			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {}"
@@ -4079,16 +4079,16 @@ void clientSendBugReport(NetworkMessage& msg, bool printLog = true) {
 }
 
 // CLIENT_WHEEL_GEM_ACTION // 0xE7 // 231
-// Canary winter-update 2025: parseWheelGemAction
+// Crystal Server: parseWheelGemAction
 //   u8 action  -> WheelGemAction_t { Destroy=0, Reveal=1, SwitchDomain=2, ToggleLock=3, ImproveGrade=4 }
 //   u8 param   -> destroy/switch/lock: gemId; reveal: WheelGemQuality_t (Lesser/Regular/Greater); improveGrade: WheelFragmentType_t (Greater/Lesser)
 //   [if action == ImproveGrade] u8 pos
 //
 // Servidores mais antigos usam variantes condicionais
-// para destroy/switch/lock baseadas em version >= 1340 (u16 ao inves de u8). Em protocolo Canary
-// moderno (>= 1410) o param e sempre u8 — adotamos a versao moderna.
+// para destroy/switch/lock baseadas em version >= 1340 (u16 ao inves de u8). No Crystal Server
+// (>= 1410) o param e sempre u8 — adotamos a versao moderna.
 //
-// Substitui o antigo CLIENT_THANK_YOU (label incorreto, nao existia esse opcode em Canary moderno).
+// Substitui o antigo CLIENT_THANK_YOU (label incorreto, nao existia esse opcode em Crystal Server).
 void clientSendWheelGemAction(NetworkMessage& msg, bool printLog = true) {
 	try {
 		const uint8_t action = msg.getU8();
@@ -4392,7 +4392,7 @@ void clientSendMarkGameNewsAsRead(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendCharacterTradeConfigAction(NetworkMessage& msg, bool printLog = true) {
 	try {
-		// CipSoft character bazaar/trading action (not in Canary)
+		// CipSoft character bazaar/trading action (not in Crystal Server)
 		uint8_t action = msg.getU8();
 
 		if (printLog) {

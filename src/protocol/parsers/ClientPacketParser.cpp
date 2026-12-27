@@ -38,7 +38,7 @@ bool tryTranslateClientLoginRsa(
 
 	// Inicializa contexto RSA com chaves OpenTibia e chave publica do servidor destino
 	ttrace::crypto::RsaContext rsa;
-	if (!rsa.initialize(ttrace::utils::constants::CANARY_RSA_P, ttrace::utils::constants::CANARY_RSA_Q, rsaModulus,
+	if (!rsa.initialize(ttrace::utils::constants::CRYSTAL_RSA_P, ttrace::utils::constants::CRYSTAL_RSA_Q, rsaModulus,
 	                    ttrace::utils::constants::TIBIA_RSA_PUBLIC_KEY_EXPONENT)) {
 		spdlog::error("[{}] Failed to initialize RSA context", __FUNCTION__);
 		return false;

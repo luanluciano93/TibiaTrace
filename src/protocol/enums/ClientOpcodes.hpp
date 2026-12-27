@@ -47,7 +47,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_TURN_WEST = 0x72,                   // 114 - Virar para oeste
 	CLIENT_TELEPORT = 0x73,                    // 115 - Teleporte de GM
 	CLIENT_START_OFFLINE_TRAINING =
-	    0x74,  // 116 - Iniciar offline training (Canary 15.24) - payload: u8 skillType (0=Fist,1=Club,2=Sword,3=Axe,4=Distance,5=Magic)
+	    0x74,  // 116 - Iniciar offline training (Crystal Server) - payload: u8 skillType (1=Club,2=Sword,3=Axe,4=Distance,5=Magic,6=Fist)
 	CLIENT_CONTAINER_FILTERS = 0x75,              // 117 - Filtros/ordenacao de container (customizado)
 	CLIENT_CHARACTER_TRADE_CONFIG_ACTION = 0x76,  // 118 - Configuracao de troca de personagem
 	CLIENT_EQUIP_ITEM = 0x77,                     // 119 - Equipar item por hotkey
@@ -152,7 +152,7 @@ enum class ClientOpcode : uint8_t {
 	CLIENT_CYCLOPEDIA_BUY_CHARM = 0xE4,       // 228 - Comprar runa de charm
 	CLIENT_CYCLOPEDIA_CHARACTER_INFO = 0xE5,  // 229 - Info do personagem
 	CLIENT_BUG_REPORT = 0xE6,                 // 230 - Relatorio de bug
-	CLIENT_WHEEL_GEM_ACTION = 0xE7,           // 231 - Acao de gem do Wheel of Destiny (Canary winter-update)
+	CLIENT_WHEEL_GEM_ACTION = 0xE7,           // 231 - Acao de gem do Wheel of Destiny (Crystal Server)
 	CLIENT_GET_OFFER_DESCRIPTION = 0xE8,      // 232 - Obter descricao da oferta
 	CLIENT_STORE_EVENT = 0xE9,                // 233 - Evento da loja
 	CLIENT_FEATURE_EVENT = 0xEA,              // 234 - Evento de funcionalidade

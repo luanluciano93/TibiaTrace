@@ -43,7 +43,7 @@ body:
     attributes:
       label: Tipo de servidor
       options:
-        - Canary
+        - Crystal Server
         - TFS
         - CipSoft
         - Outro

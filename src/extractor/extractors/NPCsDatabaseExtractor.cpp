@@ -193,7 +193,7 @@ size_t NPCsDatabaseExtractor::getSpawnGroupCount() const {
 	return m_spawnGroups.size();
 }
 
-bool NPCsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
+bool NPCsDatabaseExtractor::exportToCrystalXml(const std::string& filepath) {
 	try {
 		// Agrupar NPCs antes de exportar
 		groupNPCsByProximity();
@@ -224,7 +224,7 @@ bool NPCsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 				file << "\t\t<npc name=\"" << ttrace::utils::strings::xmlEscape(spawn.name) << "\" x=\"" << offsetX << "\" y=\""
 				     << offsetY << "\" z=\"" << offsetZ << "\" spawntime=\"" << spawn.spawntime << "\"";
 
-				// Adicionar atributo direction se presente (opcional no formato Canary)
+				// Adicionar atributo direction se presente (opcional no formato Crystal Server)
 				if (spawn.direction != 0) {
 					file << " direction=\"" << static_cast<int>(spawn.direction) << "\"";
 				}
@@ -247,7 +247,7 @@ bool NPCsDatabaseExtractor::exportToCanaryXml(const std::string& filepath) {
 	}
 }
 
-bool NPCsDatabaseExtractor::loadFromCanaryXml(const std::string& filepath) {
+bool NPCsDatabaseExtractor::loadFromCrystalXml(const std::string& filepath) {
 	try {
 		spdlog::info("[NPCsExtractor] Loading NPCs from: {}", filepath);
 

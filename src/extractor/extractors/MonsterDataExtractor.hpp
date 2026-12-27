@@ -94,7 +94,7 @@ public:
 	void registerLoot(const std::string& monsterName, uint16_t lookType, uint16_t lookTypeEx,
 	                  const std::vector<std::pair<uint16_t, uint8_t>>& items);
 
-	// Exportar para arquivos Lua individuais (formato de monstro do servidor Canary)
+	// Exportar para arquivos Lua individuais (formato de monstro do Crystal Server)
 	// Cria um arquivo por monstro no diretorio especificado
 	bool exportToLuaFiles(const std::string& directory);
 
