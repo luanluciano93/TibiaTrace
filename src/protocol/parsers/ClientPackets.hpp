@@ -1258,12 +1258,13 @@ void clientSendTalk(NetworkMessage& msg, bool printLog = true) {
 			                       static_cast<uint8_t>(type), channelId, receiver, text);
 		}
 
-		// 15.25+: magias com mira anexam o modo (0 = nenhum, 1 = cursor, 2 = mira) e a posicao escolhida
+		// 15.25+: magias com mira anexam o modo e, nos modos 1 e 2 (mira e posicao do mouse), a posicao
+		// escolhida. Qual dos dois e qual ainda precisa de uma captura. Modo 0 = nenhum, 3 = alvo ou si mesmo.
 		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_25 && msg.canRead(1)) {
 			const uint8_t aimMode = msg.getU8();
 			Position aimPosition{0, 0, 0};
 			uint8_t sequence = 0;
-			if (aimMode != 0 && msg.canRead(5)) {
+			if ((aimMode == 1 || aimMode == 2) && msg.canRead(5)) {
 				aimPosition = msg.getPosition();
 				if (msg.canRead(1)) {
 					sequence = msg.getU8();
@@ -3343,7 +3344,16 @@ void clientSendHighscores(NetworkMessage& msg, bool printLog = true) {
 		uint8_t category = msg.getU8();
 		uint32_t vocation = msg.getU32();
 		std::string worldName = msg.getString();
-		uint8_t worldCategory = msg.getU8();
+		// 15.30+: lista de tipos de mundo filtrados. Antes: um unico byte.
+		std::string worldCategory;
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			const uint8_t worldTypeCount = msg.getU8();
+			for (auto i = 0; i < worldTypeCount; ++i) {
+				worldCategory += std::format("{}{}", i > 0 ? ", " : "", msg.getU8());
+			}
+		} else {
+			worldCategory = std::to_string(msg.getU8());
+		}
 		uint8_t battleyeType = msg.getU8();
 
 		const char* typeName = (highscoreType == enums::HIGHSCORE_GETENTRIES) ? "GET_ENTRIES" : "OUR_RANK";
@@ -3369,7 +3379,7 @@ void clientSendHighscores(NetworkMessage& msg, bool printLog = true) {
 		if (printLog) {
 			CyanLog log;
 			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {}"
-			                       "\n--- type: {} ({}) category: {} vocation: {} world: '{}' worldCat: {}"
+			                       "\n--- type: {} ({}) category: {} vocation: {} world: '{}' worldCat: [{}]"
 			                       "\n-- battleye: {} page: {} entriesPerPage: {}",
 			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), type,
 			                       typeName, category, vocation, worldName, worldCategory, battleyeType, page,
@@ -3858,13 +3868,22 @@ void clientSendForgeEnter(NetworkMessage& msg, bool printLog = true) {
 
 void clientSendForgeBrowseHistory(NetworkMessage& msg, bool printLog = true) {
 	try {
-		uint8_t page = msg.getU8();
+		// 15.30+: pagina em u16 (a partir de 0) e quantas entradas por pagina
+		uint16_t page = 0;
+		uint8_t entriesPerPage = 0;
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30 && msg.canRead(3)) {
+			page = msg.getU16();
+			entriesPerPage = msg.getU8();
+		} else {
+			page = msg.getU8();
+		}
 
 		if (printLog) {
 			CyanLog log;
 			log.out << std::format("[CLIENT] Opcode: 0x{:02X} ({}) - {}"
-			                       "\n--- page: {}",
-			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), page);
+			                       "\n--- page: {}, entriesPerPage: {}",
+			                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), page,
+			                       entriesPerPage);
 		}
 
 	} catch (const std::exception& e) {

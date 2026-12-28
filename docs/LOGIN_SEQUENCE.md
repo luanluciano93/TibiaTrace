@@ -185,11 +185,11 @@ não é drift; é comportamento intencional do servidor.
 ## Formatos que mudam depois da 15.24
 
 As tabelas acima vêm de uma captura 15.24. Os formatos abaixo vêm do código do
-[Crystal Server](https://github.com/zimbadev/crystalserver) e **ainda não foram
-conferidos com uma captura real**. O Crystal rotula parte das mudanças da 15.30 como
-15.25, mas o suporte dele à 15.25 (julho de 2026) não as enviava; se uma captura
-15.25 desalinhar em um pacote da segunda tabela, o corte de versão é o primeiro suspeito
-(`PROTOCOL_VERSION_15_30` em `src/utils/Constants.hpp`).
+[Crystal Server](https://github.com/zimbadev/crystalserver), comparado com o de outro
+servidor aberto testado com o cliente oficial 15.32, e **ainda não foram conferidos com
+uma captura real**. O salto da 15.30 para a 15.32 não mudou nenhum formato. Se uma
+captura 15.25 desalinhar em um pacote da segunda tabela, o corte de versão é o primeiro
+suspeito (`PROTOCOL_VERSION_15_30` em `src/utils/Constants.hpp`).
 
 A partir da **15.25**:
 
@@ -198,22 +198,36 @@ A partir da **15.25**:
 | 0xA7 | `SERVER_FIGHT_MODES` | sem o byte do modo de luta (idem no 0xA0 do cliente) |
 | 0xC1 | `SERVER_MONK_STATUS` | tipo 2: lista de posturas ativas (u8 quantidade, u16 cada) |
 | 0xDA | `SERVER_CYCLOPEDIA_CHARACTER_INFO_DATA` | defesa sem os dois bônus de táticas de combate |
-| 0x96 | fala (cliente) | modo de mira e posição opcionais no fim |
+| 0x86 / 0x87 | forja | limite de pó em um byte; 0x86 sem os custos fixos |
+| 0x96 | fala (cliente) | modo de mira no fim, com a posição nos modos 1 e 2 |
 
 A partir da **15.30**:
 
 | Opcode | Pacote | Mudança |
 |---|---|---|
-| — | descrição de criatura | um byte extra por ícone e uma segunda lista de ícones |
-| 0x86 / 0x87 | forja | limite de pó em um byte; 0x86 sem os custos fixos |
+| 0x17 | `SERVER_LOGIN_SUCCESS` | mesmos 3 bytes finais, agora pacote de moedas, campanha e tipo de mundo |
+| — | descrição de criatura | um byte extra por ícone e uma segunda lista, de um byte por ícone |
+| 0x8B | `SERVER_CREATURE_UPDATE_INFO` | tipo 15 novo: a segunda lista de ícones |
 | 0xA3 | `SERVER_CANCEL_ATTACK` | segundo u32 |
 | 0xAE | edição da mensagem da guild | opcode reaproveitado |
+| 0xB1 | ranking (servidor e cliente) | o tipo de mundo virou uma lista (u8 quantidade, u8 cada) |
 | 0xBB | ofertas de Reshape da proficiência | opcode reaproveitado |
+| 0xC0 | histórico da forja (cliente) | página em u16 e quantidade por página em u8 |
 | 0xC4 | `SERVER_WEAPON_PROFICIENCY_INFO` | lista de perks modificados no fim |
 | 0xC5 | gema revelada | opcode reaproveitado (u16) |
-| 0xD6 / 0xD7 | bestiário | campos do Echo Warden; 0xD7 sem detalhes quando não há progresso |
+| 0xD6 / 0xD7 | bestiário | campos do Echo Warden; dificuldade no 0xD6; 0xD7 sem detalhes quando não há progresso |
+| 0xDA | `SERVER_CYCLOPEDIA_CHARACTER_INFO_DATA` | ataque: sétimo valor na chance de crítico |
 | 0xDD | `SERVER_CYCLOPEDIA_MAP_DATA` | tipo 5 com um bool a mais; tipo 11 novo |
+| 0xEE | `SERVER_RESOURCE_BALANCE` | recurso 0x3C em u32 |
 | 0x2F / 0x60 | dificuldade do boss / modificações de magias | pacotes novos |
+
+Dois formatos dependem do tipo de servidor escolhido, porque o Crystal Server não envia
+o que o cliente oficial lê:
+
+| Opcode | `CIPSOFT` | `CRYSTAL` |
+|---|---|---|
+| 0xDA, chance de crítico | 7 valores | 6 valores |
+| 0xD7 sem progresso | termina no byte do Echo Warden | ainda traz o byte da dificuldade |
 
 ## Pendências / próximos pacotes a documentar
 

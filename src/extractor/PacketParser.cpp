@@ -348,6 +348,12 @@ static void extractGetCreatureIcon(NetworkMessage& msg) {
 	}
 }
 
+// [SYNC] getSecondIconList em ServerPackets (15.30+: um byte por icone)
+static void extractGetSecondIconList(NetworkMessage& msg) {
+	const uint8_t iconCount = msg.getU8();
+	msg.skipBytes(iconCount);
+}
+
 // Auxiliar: mapear tipo interno de criatura para enum
 static CreatureType mapCreatureType(uint8_t type) {
 	switch (type) {
@@ -441,7 +447,7 @@ void Extractor::extractGetCreature(uint16_t creatureType, NetworkMessage& msg, c
 
 		extractGetCreatureIcon(msg);
 		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
-			extractGetCreatureIcon(msg);  // segunda lista de icones
+			extractGetSecondIconList(msg);
 		}
 
 		creature.skull = msg.getU8();
@@ -796,9 +802,7 @@ CreatureData Extractor::extractGetCreatureData(uint16_t creatureType, NetworkMes
 		// Icones da criatura
 		data.icons = extractGetCreatureIconData(msg);
 		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
-			// Segunda lista de icones, no mesmo formato
-			const auto secondList = extractGetCreatureIconData(msg);
-			data.icons.icons.insert(data.icons.icons.end(), secondList.icons.begin(), secondList.icons.end());
+			extractGetSecondIconList(msg);
 		}
 
 		// Indicadores de status

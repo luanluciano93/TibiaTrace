@@ -92,9 +92,8 @@ inline const char* getRsaModulusForKeyType(RsaKeyType type) {
 // Constantes do Protocolo de Rede
 // ============================================================================
 
-// Versoes do protocolo que mudaram o formato de pacotes. Os formatos vem do
-// Crystal Server. Parte dos comentarios de la atribui a 15.25 mudancas que so
-// entraram com o suporte a 15.30; aqui elas valem a partir da 15.30.
+// Versoes do protocolo que mudaram o formato de pacotes. Os formatos vem do codigo
+// de servidores, nao de capturas; docs/LOGIN_SEQUENCE.md lista o que falta conferir.
 constexpr uint16_t PROTOCOL_VERSION_15_25 = 1525;
 constexpr uint16_t PROTOCOL_VERSION_15_30 = 1530;
 
