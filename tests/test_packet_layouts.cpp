@@ -105,8 +105,8 @@ Packet creaturePacket(bool is1530) {
 	packet.u8(0).u8(0).u16(134);      // luz e velocidade
 	packet.u8(1).u8(4).u8(1).u16(9);  // um icone
 	if (is1530) {
-		packet.u8(0);                           // byte extra do icone
-		packet.u8(1).u8(5).u8(1).u16(3).u8(0);  // segunda lista
+		packet.u8(1);              // byte extra do icone
+		packet.u8(2).u8(5).u8(6);  // segunda lista: so os ids
 	}
 	packet.u8(0).u8(0).u8(0);  // skull, party e guild
 	return packet.u8(1).u8(0).u8(0xFF).u8(0).u8(1);
@@ -132,6 +132,79 @@ TEST_CASE("Atualizacao de icones da criatura leva um byte por icone na 15.30", "
 	Packet current(0x8B);
 	current.u32(1).u8(14).u8(1).u8(4).u8(1).u16(9).u8(0);
 	CHECK_CONSUMED(parseServer(1530, current), current);
+
+	const Packet secondList = Packet(0x8B).u32(1).u8(15).u8(2).u8(5).u8(6);
+	CHECK_CONSUMED(parseServer(1530, secondList), secondList);
+}
+
+TEST_CASE("Fim do login na 15.30 tem moedas, campanha e tipo de mundo", "[layouts]") {
+	const auto login = [] { return Packet(0x17).u32(1).u16(50).real(3).u8(0).u8(0).text("url"); };
+	const Packet old = login().u16(25).u8(1);
+	const Parsed parsedOld = parseServer(1525, old);
+	CHECK_CONSUMED(parsedOld, old);
+	CHECK(parsedOld.contains("coinPacket: 25, exivaButtonEnabled: enabled"));
+
+	const Packet current = login().u8(25).u8(0).u8(2);
+	const Parsed parsed = parseServer(1530, current);
+	CHECK_CONSUMED(parsed, current);
+	CHECK(parsed.contains("coinPacket: 25, campaignId: 0, worldType: 2"));
+}
+
+TEST_CASE("Filtro de tipos de mundo do ranking vira lista na 15.30", "[layouts]") {
+	const auto server = [](bool is1530) {
+		Packet packet(0xB1);
+		packet.u8(0).u8(1).text("Antica").text("Antica");
+		is1530 ? packet.u8(2).u8(0).u8(3) : packet.u8(0xFF);
+		packet.u8(1).u8(1).u32(0xFFFFFFFF).text("(all)").u32(0xFFFFFFFF);
+		return packet.u8(1).u8(0).text("Experience").u8(0).u16(1).u16(1).u8(0).u8(0xFF).u8(0).u8(1).u32(0);
+	};
+	CHECK_CONSUMED(parseServer(1525, server(false)), server(false));
+	const Parsed parsed = parseServer(1530, server(true));
+	CHECK_CONSUMED(parsed, server(true));
+	CHECK(parsed.contains("gameWorldCategory: [0, 3], battlEyeWorldType: 1"));
+
+	const Packet oldClient = Packet(0xB1).u8(0).u8(0).u32(0).text("Antica").u8(0xFF).u8(1).u16(1).u8(20);
+	const Packet currentClient = Packet(0xB1).u8(0).u8(0).u32(0).text("Antica").u8(2).u8(0).u8(3).u8(1).u16(1).u8(20);
+	CHECK_CONSUMED(parseClient(1525, oldClient), oldClient);
+	const Parsed parsedClient = parseClient(1530, currentClient);
+	CHECK_CONSUMED(parsedClient, currentClient);
+	CHECK(parsedClient.contains("worldCat: [0, 3]"));
+}
+
+TEST_CASE("Saldo da moeda de troca com NPC passa a u32 na 15.30", "[layouts]") {
+	const Packet old = Packet(0xEE).u8(0x3C).u64(7);
+	const Packet current = Packet(0xEE).u8(0x3C).u32(7);
+	const Packet bank = Packet(0xEE).u8(0).u64(7);
+	CHECK_CONSUMED(parseServer(1525, old), old);
+	CHECK_CONSUMED(parseServer(1530, current), current);
+	CHECK_CONSUMED(parseServer(1530, bank), bank);
+}
+
+TEST_CASE("Historico da forja pede pagina e quantidade na 15.30", "[layouts]") {
+	const Packet old = Packet(0xC0).u8(2);
+	const Packet current = Packet(0xC0).u16(2).u8(9);
+	CHECK_CONSUMED(parseClient(1525, old), old);
+	const Parsed parsed = parseClient(1530, current);
+	CHECK_CONSUMED(parsed, current);
+	CHECK(parsed.contains("page: 2, entriesPerPage: 9"));
+}
+
+TEST_CASE("Chance de critico tem um setimo valor no cliente oficial", "[layouts]") {
+	const auto stats = [](int chanceValues) {
+		Packet packet(0xDA);
+		packet.u8(13).u8(0).real(chanceValues).real(6).real(5).real(5);  // critico (chance e dano) e leeches
+		packet.real(5).zeros(2 * 7).zeros(2 * 3);                        // investida, cleave, tiro perfeito e dano fixo
+		packet.u16(0).u16(0).u16(0).u8(11).u16(0).u16(0).u8(0).real().u8(0).u8(0);  // arma
+		packet.real().u16(0).u8(0).real(2).u8(0).real(2).u16(0).u16(0).u16(0).u16(0).u8(0).u8(0).u8(0);
+		return packet.real(3).u8(0);
+	};
+	{
+		const ServerType cipsoft("CIPSOFT");
+		CHECK_CONSUMED(parseServer(1524, stats(6)), stats(6));
+		CHECK_CONSUMED(parseServer(1532, stats(7)), stats(7));
+	}
+	const ServerType crystal("CRYSTAL");
+	CHECK_CONSUMED(parseServer(1530, stats(6)), stats(6));
 }
 
 TEST_CASE("Cancelar ataque", "[layouts]") {
@@ -153,7 +226,7 @@ TEST_CASE("Modos de luta perdem o primeiro byte na 15.25", "[layouts]") {
 	CHECK_CONSUMED(parseClient(1525, currentClient), currentClient);
 }
 
-TEST_CASE("Dados e janela da forja usam um byte para o limite de po na 15.30", "[layouts]") {
+TEST_CASE("Dados e janela da forja usam um byte para o limite de po na 15.25", "[layouts]") {
 	const auto prices = [] {
 		Packet packet(0x86);
 		packet.u8(1).u8(4).u8(1).u8(0).u64(25000);
@@ -163,15 +236,15 @@ TEST_CASE("Dados e janela da forja usam um byte para o limite de po na 15.30", "
 	};
 	const Packet old = prices().zeros(4).u16(100).u16(225).zeros(7);
 	const Packet current = prices().u8(5);
-	CHECK_CONSUMED(parseServer(1525, old), old);
-	const Parsed parsed = parseServer(1530, current);
+	CHECK_CONSUMED(parseServer(1524, old), old);
+	const Parsed parsed = parseServer(1525, current);
 	CHECK_CONSUMED(parsed, current);
 	CHECK(parsed.contains("limite de po: 200"));
 
 	const Packet oldWindow = Packet(0x87).u16(0).u16(0).u8(0).u8(0).u16(200);
 	const Packet currentWindow = Packet(0x87).u16(0).u16(0).u8(0).u8(0).u8(5);
-	const Parsed parsedOld = parseServer(1525, oldWindow);
-	const Parsed parsedCurrent = parseServer(1530, currentWindow);
+	const Parsed parsedOld = parseServer(1524, oldWindow);
+	const Parsed parsedCurrent = parseServer(1525, currentWindow);
 	CHECK_CONSUMED(parsedOld, oldWindow);
 	CHECK_CONSUMED(parsedCurrent, currentWindow);
 	CHECK(parsedOld.contains("dustLevel: 200"));
@@ -181,11 +254,11 @@ TEST_CASE("Dados e janela da forja usam um byte para o limite de po na 15.30", "
 TEST_CASE("Lista do bestiario", "[layouts]") {
 	const Packet old = Packet(0xD6).text("Mammal").u16(2).u16(21).u8(0).u16(0).u16(22).u8(3).u8(1).u16(0).u16(0);
 	const Packet current =
-	    Packet(0xD6).text("Mammal").u16(2).u16(21).u8(0).u8(0).u16(0).u16(22).u8(1).u8(3).u8(1).u8(0).u16(0).u16(0);
+	    Packet(0xD6).text("Mammal").u16(2).u16(21).u8(0).u8(0).u16(0).u16(22).u8(1).u8(3).u8(2).u8(1).u16(0).u16(0);
 	CHECK_CONSUMED(parseServer(1525, old), old);
 	const Parsed parsed = parseServer(1530, current);
 	CHECK_CONSUMED(parsed, current);
-	CHECK(parsed.contains("isLeaderKilled: 1, progress: 3, occurrence: 1"));
+	CHECK(parsed.contains("isLeaderKilled: 1, progress: 3, difficulty: 2, occurrence: 1"));
 }
 
 TEST_CASE("Criatura do bestiario", "[layouts]") {
@@ -200,6 +273,11 @@ TEST_CASE("Criatura do bestiario", "[layouts]") {
 
 	const Packet locked = header(0).u8(0).u8(1);
 	CHECK_CONSUMED(parseServer(1530, locked), locked);
+	{
+		const ServerType cipsoft("CIPSOFT");
+		const Packet officialLocked = header(0).u8(0);
+		CHECK_CONSUMED(parseServer(1530, officialLocked), officialLocked);
+	}
 
 	const Packet started = header(1).u8(7).u8(3).u8(2).u8(1).u16(0).u8(1).u8(0);
 	const Parsed parsed = parseServer(1530, started);
@@ -386,6 +464,10 @@ TEST_CASE("Fala do cliente com mira na 15.25", "[layouts]") {
 	const Parsed parsed = parseClient(1525, aimed);
 	CHECK_CONSUMED(parsed, aimed);
 	CHECK(parsed.contains("aimMode: 2 aimPosition: (1000,1001,7) sequence: 9"));
+
+	// Modo 3 (alvo ou si mesmo) nao leva posicao
+	const Packet onTarget = Packet(0x96).u8(1).text("exura sio").u8(3);
+	CHECK_CONSUMED(parseClient(1525, onTarget), onTarget);
 }
 
 TEST_CASE("Opcoes do cliente e treino offline", "[layouts]") {

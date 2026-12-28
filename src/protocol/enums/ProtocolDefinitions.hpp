@@ -293,9 +293,11 @@ enum ResourceTypes : uint8_t {
 	RESOURCE_MAX_MINOR_CHARM = 33,
 
 	RESOURCE_TASK_HUNTING = 50,
+	RESOURCE_NPC_TRADE_QUEST_FLAG_CURRENCY = 60,
 	RESOURCE_FORGE_DUST = 70,
 	RESOURCE_FORGE_SLIVER = 71,
 	RESOURCE_FORGE_CORES = 72,
+	RESOURCE_LUNAR_ASCENSION_ORB = 73,
 
 	// Tibia 15.20+: tipo novo, nome ainda nao identificado.
 	// Decodificacao da wire (log de 2026-05-03): 1 byte op + 1 byte type

@@ -722,7 +722,7 @@ void getCreatureIcon(NetworkMessage& msg, bool printLog = false) {
 			uint8_t iconCategory = msg.getU8();
 			uint16_t iconCount = msg.getU16();
 			if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
-				msg.getU8();  // byte extra por icone (o Crystal Server envia 0)
+				msg.getU8();  // se o contador aparece no icone (o Crystal Server envia sempre 0)
 			}
 
 			if (printLog) {
@@ -737,6 +737,20 @@ void getCreatureIcon(NetworkMessage& msg, bool printLog = false) {
 			YellowLog log;
 			log.out << std::format("[SERVER][getCreatureIcon][{}] Exception: {} at pos {}/{}", msg.getOpcodeName(), e.what(),
 			                       msg.getBufferPosition(), msg.getLength());
+		}
+	}
+}
+
+// Segunda lista de icones (15.30+): so o id de cada icone, sem categoria nem contador
+// [SYNC] extractGetSecondIconList
+void getSecondIconList(NetworkMessage& msg, bool printLog = false) {
+	const uint8_t count = msg.getU8();
+	for (auto i = 0; i < count; ++i) {
+		const uint8_t icon = msg.getU8();
+
+		if (printLog) {
+			GreyLog log;
+			log.out << std::format("- [SERVER][getSecondIconList][{}] [{}], icon: {}", msg.getOpcodeName(), i + 1, icon);
 		}
 	}
 }
@@ -783,7 +797,7 @@ void getCreature(uint16_t type, NetworkMessage& msg, bool printLog = false) {
 
 			getCreatureIcon(msg);
 			if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
-				getCreatureIcon(msg);  // segunda lista de icones, so na descricao completa da criatura
+				getSecondIconList(msg);
 			}
 
 			uint8_t skullClient = msg.getU8();
@@ -1248,6 +1262,27 @@ void serverSendLoginSuccess(NetworkMessage& msg, bool printLog = true) {
 		const uint8_t expertModeEnabled = msg.getU8();
 
 		const std::string storeImagesUrl = msg.getString();
+
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			// Mesmos 3 bytes de antes, mas o cliente passou a ler tres campos de um byte. O Crystal Server
+			// ainda escreve moedas em u16 e o botao de exiva, que o cliente interpreta como abaixo.
+			const uint8_t coinPacketSize = msg.getU8();
+			const uint8_t campaignId = msg.getU8();
+			const uint8_t worldType = msg.getU8();  // 0 = Open PvP, 1 = Optional PvP, 2 = Hardcore PvP
+
+			if (printLog) {
+				GreenLog log;
+				log.out << std::format("[SERVER] Opcode: 0x{:02X} ({}) - {}"
+				                       "\n--- playerId: {}, beat: {}, speedLaw: ({}, {}, {})"
+				                       "\n--- canChangePvpFrame: {}, expertMode: {}, storeUrl: '{}', coinPacket: {}, "
+				                       "campaignId: {}, worldType: {}",
+				                       msg.getOpcode(), static_cast<unsigned>(msg.getOpcode()), msg.getOpcodeName(), playerId,
+				                       serverBeat, speedA, speedB, speedC, canChangePvpFrame, expertModeEnabled, storeImagesUrl,
+				                       coinPacketSize, campaignId, worldType);
+			}
+			return;
+		}
+
 		const uint16_t coinPacketSize = msg.getU16();
 
 		const bool exivaButtonEnabled = msg.getBool();
@@ -3905,8 +3940,8 @@ void serverSendForgingData(NetworkMessage& msg, bool printLog = true) {
 			}
 		}
 
-		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
-			// 15.30+: os custos fixos sairam do pacote; resta o limite de po, em passos de 20 acima de 100
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_25) {
+			// 15.25+: os custos fixos sairam do pacote; resta o limite de po, em passos de 20 acima de 100
 			const uint8_t dustLevel = msg.getU8();
 
 			if (printLog) {
@@ -4037,8 +4072,8 @@ void serverSendTrappers(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		// Secao 5: Nivel de po do jogador
-		// 15.30+: um byte, em passos de 20 acima de 100. Antes: o proprio limite em u16.
-		const uint16_t dustLevel = msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30
+		// 15.25+: um byte, em passos de 20 acima de 100. Antes: o proprio limite em u16.
+		const uint16_t dustLevel = msg.getProtocolVersion() >= PROTOCOL_VERSION_15_25
 		                               ? static_cast<uint16_t>(100 + msg.getU8() * 20)
 		                               : msg.getU16();
 
@@ -4211,6 +4246,8 @@ void serverSendCreatureUpdateInfo(NetworkMessage& msg, bool printLog = true) {
 
 		} else if (infoType == 14) {  // creature icon
 			getCreatureIcon(msg);
+		} else if (infoType == 15 && msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			getSecondIconList(msg, printLog);
 		} else {
 			throw std::runtime_error(std::format("Unknown SERVER_CREATURE_UPDATE_INFO infoType: {} (0x{:02X}) for creature "
 			                                     "{} - cannot determine packet length",
@@ -5641,12 +5678,21 @@ void serverSendHighscores(NetworkMessage& msg, bool printLog = true) {
 		}
 
 		std::string selectedWorld = msg.getString();
-		uint8_t gameWorldCategory = msg.getU8();
+		// 15.30+: lista de tipos de mundo filtrados. Antes: um unico byte.
+		std::string gameWorldCategory;
+		if (msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30) {
+			const uint8_t worldTypeCount = msg.getU8();
+			for (auto i = 0; i < worldTypeCount; ++i) {
+				gameWorldCategory += std::format("{}{}", i > 0 ? ", " : "", msg.getU8());
+			}
+		} else {
+			gameWorldCategory = std::to_string(msg.getU8());
+		}
 		uint8_t battlEyeWorldType = msg.getU8();
 
 		if (printLog) {
 			GreenLog log;
-			log.out << std::format("--- selectedWorld: '{}', gameWorldCategory: {}, battlEyeWorldType: {}", selectedWorld,
+			log.out << std::format("--- selectedWorld: '{}', gameWorldCategory: [{}], battlEyeWorldType: {}", selectedWorld,
 			                       gameWorldCategory, battlEyeWorldType);
 		}
 
@@ -7250,13 +7296,14 @@ void serverSendBestiaryOverview(NetworkMessage& msg, bool printLog = true) {
 			uint16_t raceId = msg.getU16();
 			const uint8_t isLeaderKilled = isVersion1530 ? msg.getU8() : 0;  // Echo Warden ja derrotado
 			uint8_t progress = msg.getU8();
+			uint8_t difficulty = 0;
 			uint8_t occurrence = 0;
 
 			if (progress > 0) {
-				occurrence = msg.getU8();
 				if (isVersion1530) {
-					msg.getU8();  // byte de significado desconhecido (o Crystal Server envia 0)
+					difficulty = msg.getU8();  // o Crystal Server envia aqui a ocorrencia, e 0 no byte seguinte
 				}
+				occurrence = msg.getU8();
 			}
 
 			uint16_t animusMasteryBonus = msg.getU16();
@@ -7265,8 +7312,9 @@ void serverSendBestiaryOverview(NetworkMessage& msg, bool printLog = true) {
 				std::string creatureName = ttrace::extractor::AssetDataProvider::getInstance().getMonsterNameByRaceId(raceId);
 				GreenLog log;
 				log.out << std::format(
-				    "- [{}] raceId: {} ({}), isLeaderKilled: {}, progress: {}, occurrence: {}, animusMasteryBonus: {}", i + 1,
-				    raceId, creatureName, isLeaderKilled, progress, occurrence, animusMasteryBonus);
+				    "- [{}] raceId: {} ({}), isLeaderKilled: {}, progress: {}, difficulty: {}, occurrence: {}, "
+				    "animusMasteryBonus: {}",
+				    i + 1, raceId, creatureName, isLeaderKilled, progress, difficulty, occurrence, animusMasteryBonus);
 			}
 		}
 
@@ -7295,11 +7343,12 @@ void serverSendBestiaryMonsterData(NetworkMessage& msg, bool printLog = true) {
 		const uint16_t bestiaryFirstUnlock = msg.getU16();
 		const uint16_t bestiarySecondUnlock = msg.getU16();
 		const uint16_t bestiaryToUnlock = msg.getU16();
-		// 15.30+: pontos de charm recebidos do Echo Warden, e nada depois das estrelas se nao ha progresso
+		// 15.30+: pontos de charm recebidos do Echo Warden e, sem progresso, nenhum detalhe depois deles.
+		// O Crystal Server ainda envia as estrelas nesse caso.
 		const bool isVersion1530 = msg.getProtocolVersion() >= PROTOCOL_VERSION_15_30;
 		const uint8_t leaderCharmPoints = isVersion1530 ? msg.getU8() : 0;
-		const uint8_t bestiaryStars = msg.getU8();
 		const bool hasDetails = !isVersion1530 || currentProgress > 0;
+		const uint8_t bestiaryStars = hasDetails || OPENTIBIASERVER_TYPE != "CIPSOFT" ? msg.getU8() : 0;
 		const uint8_t bestiaryOccurrence = hasDetails ? msg.getU8() : 0;
 
 		uint8_t lootList = hasDetails ? msg.getU8() : 0;
@@ -7603,6 +7652,13 @@ void addCyclopediaSkills(NetworkMessage& msg, int8_t skillId, uint16_t protocolV
 		eventBonus = msg.getDouble();
 	} else if (skillId == SkillsEnums::SKILL_CRITICAL_HIT_CHANCE || skillId == SkillsEnums::SKILL_CRITICAL_HIT_DAMAGE) {
 		concoctionBonus = msg.getDouble();
+	}
+
+	// O cliente oficial le um setimo valor na chance de critico; o Crystal Server envia so seis.
+	// Visto na 15.32; o corte na 15.30 ainda nao foi conferido com uma captura.
+	if (skillId == SkillsEnums::SKILL_CRITICAL_HIT_CHANCE && protocolVersion >= PROTOCOL_VERSION_15_30 &&
+	    OPENTIBIASERVER_TYPE == "CIPSOFT") {
+		eventBonus = msg.getDouble();
 	}
 
 	const auto opt = magic_enum::enum_cast<SkillsEnums>(skillId);
@@ -9956,6 +10012,9 @@ void serverSendResourceBalance(NetworkMessage& msg, bool printLog = true) {
 		} else if (resourceType == ResourceTypes::RESOURCE_UNKNOWN_80 && protocolVersion >= 1520) {
 			// Tibia 15.20+: tipo 80 (nome ainda nao identificado). Wire dump
 			// confirma 6 bytes totais = u8 op + u8 type + u32 value.
+			valueBalance = msg.getU32();
+		} else if (resourceType == ResourceTypes::RESOURCE_NPC_TRADE_QUEST_FLAG_CURRENCY &&
+		           protocolVersion >= PROTOCOL_VERSION_15_30) {
 			valueBalance = msg.getU32();
 		} else {
 			valueBalance = msg.getU64();
